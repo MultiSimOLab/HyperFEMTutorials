@@ -38,6 +38,7 @@
 # ## Setup
 using HyperFEM
 using Gridap
+using GridapGmsh
 using HyperFEMKernels                                          # compiled backend (`backend=:compiled`)
 using LinearAlgebra: norm
 
