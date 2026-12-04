@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 530" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
+    </marker>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <defs>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f4e79"/>
+    </marker>
+    <marker id="arrowk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="150" y1="28" x2="150" y2="66" stroke="#444" stroke-width="1.5" marker-end="url(#arrowk)"/>
+  <line x1="220" y1="28" x2="220" y2="66" stroke="#444" stroke-width="1.5" marker-end="url(#arrowk)"/>
+  <line x1="290" y1="28" x2="290" y2="66" stroke="#444" stroke-width="1.5" marker-end="url(#arrowk)"/>
+  <line x1="360" y1="28" x2="360" y2="66" stroke="#444" stroke-width="1.5" marker-end="url(#arrowk)"/>
+  <line x1="430" y1="28" x2="430" y2="66" stroke="#444" stroke-width="1.5" marker-end="url(#arrowk)"/>
+  <line x1="500" y1="28" x2="500" y2="66" stroke="#444" stroke-width="1.5" marker-end="url(#arrowk)"/>
+  <text x="516" y="54" fill="#444">Λ B<tspan font-size="11" dy="4">a</tspan></text>
+  <polyline points="110.1,110.1 120.4,110.1 130.6,110.2 140.9,111.9 150.6,115.5 159.5,120.4 167.7,126.5 175.2,133.4 181.9,140.9 188.0,149.0 193.4,157.5 198.2,166.3 202.5,175.4 206.4,184.7 209.8,194.2 212.8,203.8 215.5,213.5 217.9,223.3 220.0,233.1 221.8,242.9 223.5,252.8 224.9,262.8 226.2,272.7 227.4,282.7 228.4,292.7 229.3,302.7 230.1,312.7 230.8,322.7 231.4,332.8 232.0,342.8 232.5,352.8 232.9,362.9 233.3,372.9 233.7,382.9 234.0,393.0 234.4,403.0 234.6,413.1 234.9,423.1 235.2,433.1 235.4,443.2 235.7,453.2" fill="none" stroke="#1f4e79" stroke-width="16" stroke-opacity="0.25" stroke-linejoin="round"/>
+  <polyline points="110.1,110.1 120.4,110.1 130.6,110.2 140.9,111.9 150.6,115.5 159.5,120.4 167.7,126.5 175.2,133.4 181.9,140.9 188.0,149.0 193.4,157.5 198.2,166.3 202.5,175.4 206.4,184.7 209.8,194.2 212.8,203.8 215.5,213.5 217.9,223.3 220.0,233.1 221.8,242.9 223.5,252.8 224.9,262.8 226.2,272.7 227.4,282.7 228.4,292.7 229.3,302.7 230.1,312.7 230.8,322.7 231.4,332.8 232.0,342.8 232.5,352.8 232.9,362.9 233.3,372.9 233.7,382.9 234.0,393.0 234.4,403.0 234.6,413.1 234.9,423.1 235.2,433.1 235.4,443.2 235.7,453.2" fill="none" stroke="#1f4e79" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="251.68845465185234" y="447.2041183582122" fill="#1f4e79" font-size="12">at 64 mT (computed)</text>
+  <rect x="110" y="102.0" width="400.0" height="16" fill="#cfe0f1" stroke="#1f4e79" stroke-width="2"/>
+  <line x1="135" y1="110" x2="169" y2="110" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <line x1="195" y1="110" x2="229" y2="110" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <line x1="255" y1="110" x2="289" y2="110" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <line x1="315" y1="110" x2="349" y2="110" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <line x1="375" y1="110" x2="409" y2="110" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <line x1="435" y1="110" x2="469" y2="110" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <text x="520.0" y="115" fill="#1f4e79">N (magnetisation)</text>
+  <rect x="110" y="119.0" width="20.0" height="12" fill="url(#hatch)" stroke="#888"/>
+  <text x="104" y="158.0" fill="#444" font-size="12">clamped on 2.5 mm</text>
+  <circle cx="104" cy="107" r="4" fill="none" stroke="#444"/>
+  <line x1="98" y1="98" x2="98" y2="116" stroke="#444" stroke-width="2"/>
+  <text x="94" y="94" text-anchor="end" fill="#444" font-size="12">u<tspan font-size="9" dy="3">x</tspan><tspan dy="-3"> = 0</tspan></text>
+  <line x1="110" y1="500" x2="510.0" y2="500" stroke="#444" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="310.0" y="518" text-anchor="middle">L = 50 mm   (thickness 2 mm, drawn thicker; plane strain)</text>
+  <line x1="560" y1="300" x2="600" y2="300" stroke="#444" marker-end="url(#axis)"/>
+  <line x1="560" y1="300" x2="560" y2="260" stroke="#444" marker-end="url(#axis)"/>
+  <text x="604" y="304">x</text><text x="556" y="254">y</text>
+</svg>

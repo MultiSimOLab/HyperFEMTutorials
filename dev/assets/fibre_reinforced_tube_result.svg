@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 340" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
+    </marker>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <line x1="70" y1="285.0" x2="560" y2="285.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="289.0" text-anchor="end" fill="#555" font-size="12">0</text>
+  <line x1="70" y1="234.5" x2="560" y2="234.5" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="238.5" text-anchor="end" fill="#555" font-size="12">2</text>
+  <line x1="70" y1="184.0" x2="560" y2="184.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="188.0" text-anchor="end" fill="#555" font-size="12">4</text>
+  <line x1="70" y1="133.6" x2="560" y2="133.6" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="137.6" text-anchor="end" fill="#555" font-size="12">6</text>
+  <line x1="70" y1="83.1" x2="560" y2="83.1" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="87.1" text-anchor="end" fill="#555" font-size="12">8</text>
+  <line x1="70" y1="32.6" x2="560" y2="32.6" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="36.6" text-anchor="end" fill="#555" font-size="12">10</text>
+  <line x1="70.0" y1="285" x2="70.0" y2="290" stroke="#555"/>
+  <text x="70.0" y="305" text-anchor="middle" fill="#555" font-size="12">0</text>
+  <line x1="168.0" y1="285" x2="168.0" y2="290" stroke="#555"/>
+  <text x="168.0" y="305" text-anchor="middle" fill="#555" font-size="12">0.1</text>
+  <line x1="266.0" y1="285" x2="266.0" y2="290" stroke="#555"/>
+  <text x="266.0" y="305" text-anchor="middle" fill="#555" font-size="12">0.2</text>
+  <line x1="364.0" y1="285" x2="364.0" y2="290" stroke="#555"/>
+  <text x="364.0" y="305" text-anchor="middle" fill="#555" font-size="12">0.3</text>
+  <line x1="462.0" y1="285" x2="462.0" y2="290" stroke="#555"/>
+  <text x="462.0" y="305" text-anchor="middle" fill="#555" font-size="12">0.4</text>
+  <line x1="560.0" y1="285" x2="560.0" y2="290" stroke="#555"/>
+  <text x="560.0" y="305" text-anchor="middle" fill="#555" font-size="12">0.5</text>
+  <line x1="70" y1="285" x2="560" y2="285" stroke="#555" stroke-width="1"/>
+  <line x1="70" y1="20" x2="70" y2="285" stroke="#555" stroke-width="1"/>
+  <text x="315.0" y="330" text-anchor="middle" fill="#222">radial displacement u<tspan font-size="10" dy="4">r</tspan><tspan dy="-4"> at mid-length (cm)</tspan></text>
+  <text transform="translate(18,152.5) rotate(-90)" text-anchor="middle" fill="#222">pressure (kPa)</text>
+  <polyline points="70.0,285.0 88.6,272.4 108.5,259.8 130.1,247.1 153.3,234.5 178.4,221.9 205.2,209.3 233.6,196.7 263.4,184.0 294.0,171.4 324.9,158.8" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="70.0" cy="285.0" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="88.6" cy="272.4" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="108.5" cy="259.8" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="130.1" cy="247.1" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="153.3" cy="234.5" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="178.4" cy="221.9" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="205.2" cy="209.3" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="233.6" cy="196.7" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="263.4" cy="184.0" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="294.0" cy="171.4" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="324.9" cy="158.8" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <polyline points="70.0,285.0 108.5,259.8 153.3,234.5 205.2,209.3 263.4,184.0 324.9,158.8 384.7,133.6 437.9,108.3 482.3,83.1 518.3,57.9 547.5,32.6" fill="none" stroke="#257de0" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+  <polyline points="70.0,285.0 90.4,272.4 112.7,259.8 137.5,247.1 165.0,234.5 195.8,221.9 230.5,209.3 269.6,196.7 313.7,184.0 363.3,171.4 419.1,158.8" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="3 3" stroke-linejoin="round"/>
+  <line x1="90" y1="30" x2="118" y2="30" stroke="#257de0" stroke-width="2"/>
+  <circle cx="104" cy="30" r="4" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+  <text x="126" y="34" fill="#222" font-size="13">computed</text>
+  <line x1="90" y1="52" x2="118" y2="52" stroke="#257de0" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="126" y="56" fill="#222" font-size="13">p = 10 kPa (Try it yourself)</text>
+  <line x1="90" y1="74" x2="118" y2="74" stroke="#888" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="126" y="78" fill="#222" font-size="13">without helices (Try it yourself)</text>
+</svg>
