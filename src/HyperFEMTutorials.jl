@@ -18,10 +18,15 @@ The short tutorials, in the order of learning: script `file` (in `tutorials/`), 
 validation example that solves the same problem in full (a file of [`TUTORIALS`](@ref)).
 """
 const SHORT_TUTORIALS = [
-  (file="poisson.jl",              title="Poisson equation",                          example="E01_Poisson.jl"),
-  (file="hyperelastic_stretch.jl", title="Stretching a hyperelastic bar",             example="E02_Hyperelastic_stretch.jl"),
-  (file="dielectric_plate.jl",     title="Bending a dielectric plate with a voltage", example="E04_ElectroMechanics.jl"),
-  (file="cantilever_vibration.jl", title="Free vibration of a cantilever",            example="E15_Elastodynamics.jl"),
+  (file="poisson.jl",                title="Poisson equation",                           example="E01_Poisson.jl"),
+  (file="hyperelastic_stretch.jl",   title="Stretching a hyperelastic bar",              example="E02_Hyperelastic_stretch.jl"),
+  (file="dielectric_plate.jl",       title="Bending a dielectric plate with a voltage",  example="E04_ElectroMechanics.jl"),
+  (file="cantilever_vibration.jl",   title="Free vibration of a cantilever",             example="E15_Elastodynamics.jl"),
+  (file="constitutive_models.jl",    title="Choosing and writing a constitutive model",  example="E19_Constitutive_models.jl"),
+  (file="fibre_reinforced_tube.jl",  title="A fibre-reinforced tube under pressure",     example="E03_Fibre_reinforced_cylinder.jl"),
+  (file="magnetic_beam.jl",          title="A magnetic soft beam in a field",            example="E08_MagnetoMechanical_beam.jl"),
+  (file="viscoelastic_creep.jl",     title="Creep of a viscoelastic actuator",           example="E16_ViscoElectroMechanics.jl"),
+  (file="heated_bar.jl",             title="Heating a constrained bar",                  example="E17_ThermoMechanics.jl"),
 ]
 
 """

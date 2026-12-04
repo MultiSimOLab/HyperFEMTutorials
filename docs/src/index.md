@@ -30,6 +30,11 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2
 | 2 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.md) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
 | 3 | [Bending a dielectric plate with a voltage](tutorials/dielectric_plate.md) | two fields, a coupled electro-mechanical model, its weak form |
 | 4 | [Free vibration of a cantilever](tutorials/cantilever_vibration.md) | transient problems: mass, time scheme, time stepping, a history in time |
+| 5 | [Choosing and writing a constitutive model](tutorials/constitutive_models.md) | calling a model, stresses and tangents at a point, writing your own model and checking it |
+| 6 | [A fibre-reinforced tube under pressure](tutorials/fibre_reinforced_tube.md) | an anisotropic model, fibre directions as fields, a pressure that follows the surface |
+| 7 | [A magnetic soft beam in a field](tutorials/magnetic_beam.md) | a hard-magnetic material: a magnetic load written by hand and taken at the previous increment, a Gmsh mesh |
+| 8 | [Creep of a viscoelastic actuator](tutorials/viscoelastic_creep.md) | viscoelasticity: internal variables at the quadrature points, a time loop without inertia |
+| 9 | [Heating a constrained bar](tutorials/heated_bar.md) | thermo-mechanics: a coupled temperature field and transient heat conduction |
 
 More tutorials are on the way; until then, the validation examples cover the rest of HyperFEM.
 
