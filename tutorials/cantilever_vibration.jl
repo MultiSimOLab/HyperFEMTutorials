@@ -17,7 +17,7 @@
 # \quad \text{for all } \boldsymbol v ,
 # ```
 # with the neo-Hookean material of tutorial 2, the end ``x = 0`` clamped, ``\boldsymbol u = \boldsymbol 0`` at
-# ``t = 0`` and the initial velocity ``\dot u_z = V_0\,\phi_1(x)/\phi_1(L)``. Here ``\phi_1`` is the first bending
+# ``t = 0`` and the initial velocity ``\dot u_z = v_0\,\phi_1(x)/\phi_1(L)``. Here ``\phi_1`` is the first bending
 # mode of a beam, and beam theory (Euler–Bernoulli) gives its period
 # ```math
 # T_1 = \frac{2\pi}{\omega_1}, \qquad \omega_1 = (\beta_1 L)^2 \sqrt{\frac{E I}{\rho A L^4}} , \qquad
@@ -40,8 +40,7 @@ add_tag_from_tags!(labels, "tip", CartesianTags.face1YZ)
 dΩ = Measure(Ω, 4)                                  # quadrature of degree 4, for quadratic elements
 
 # ## 2. Material model and beam theory
-# The material (``\nu = 0.3``) and density, and the period and mode shape of beam theory. `φ₁` is evaluated at the
-# nodes to build the initial velocity, so it reads only its argument and `const` globals.
+# The material (``\nu = 0.3``) and density, and the period and mode shape of beam theory.
 const λ, μ, ρ = 1.5, 1.0, 1.0
 material = NeoHookean3D(λ=λ, μ=μ)
 kinematics = Kinematics(Mechano, Solid)
@@ -52,8 +51,8 @@ const ω₁ = β₁L^2 * sqrt(E * (W * H^3 / 12) / (ρ * W * H * L^4))
 const T₁ = 2π / ω₁
 const σ₁ = (cosh(β₁L) + cos(β₁L)) / (sinh(β₁L) + sin(β₁L))
 φ₁(x) = (b = β₁L * x / L; cosh(b) - cos(b) - σ₁ * (sinh(b) - sin(b)))
-const V0 = 1e-3 * L * ω₁                            # small: the tip moves by about L/1000
-initial_velocity(X) = VectorValue(0.0, 0.0, V0 * φ₁(X[1]) / φ₁(L))
+const v0 = 1e-3 * L * ω₁                            # small: the tip moves by about L/1000
+initial_velocity(X) = VectorValue(0.0, 0.0, v0 * φ₁(X[1]) / φ₁(L))
 
 # ## 3. Boundary conditions and finite element spaces
 # Quadratic elements: linear ones are far too stiff in bending. The initial velocity is interpolated in the
@@ -104,7 +103,7 @@ println("period: computed ", T, ", beam theory ", T₁, "   (difference ", 100 *
 # ## Try it yourself
 # - Take four times larger steps, `Δt=T₁ / 10` (and remove the `@assert`): the trapezoidal rule lengthens the
 #   period, here by about 3 %.
-# - Make the velocity 250 times larger, `const V0 = 0.25 * L * ω₁`: the tip now moves by a quarter of the length,
+# - Make the velocity 250 times larger, `const v0 = 0.25 * L * ω₁`: the tip now moves by a quarter of the length,
 #   and also towards the clamp as the beam bends (about 0.36, see it in ParaView); the period changes little.
 #md # - Validation example [E15](E15_Elastodynamics.md): energy conservation, several time schemes and adaptive
 #md #   time steps.

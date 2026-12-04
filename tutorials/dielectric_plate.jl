@@ -19,15 +19,13 @@
 # \Psi(\boldsymbol F, \boldsymbol E_0) = \Psi_{\text{nH}}(\boldsymbol F)
 #   - \frac{\varepsilon}{2J}\,|\boldsymbol H \boldsymbol E_0|^2 , \qquad \boldsymbol H = J\boldsymbol F^{-T} ,
 # ```
-# and equilibrium and Gauss's law, together, read: find ``(\boldsymbol u, \varphi)`` such that for all
-# ``(\boldsymbol v, \delta\varphi)``
+# and equilibrium and Gauss's law read: find ``(\boldsymbol u, \varphi)`` such that for all ``(\boldsymbol v, \delta\varphi)``
 # ```math
 # \int_\Omega \nabla_0 \boldsymbol v : \partial_{\boldsymbol F}\Psi \,\mathrm dV
 #   - \int_\Omega \nabla_0 \delta\varphi \cdot \partial_{\boldsymbol E_0}\Psi \,\mathrm dV = 0 .
 # ```
-# The end ``z = 0`` is clamped, ``\varphi = 0`` on the mid-plane and ``\varphi = \Lambda V`` on the top face, with the
-# load factor ``\Lambda`` from 0 to 1. The values are non-dimensional (``\mu = 1``, ``\varepsilon = 1``). Both fields are
-# solved together by Newton's method, with the voltage applied in increments.
+# The end ``z = 0`` is clamped, ``\varphi = 0`` on the mid-plane and ``\varphi = \Lambda V_0`` on the top face (``\Lambda``
+# from 0 to 1; non-dimensional values). Both fields are solved together by Newton's method, in increments of ``\Lambda``.
 #
 # ## 1. Mesh
 # A plate of 8 × 0.8 × 40 (width, thickness, length) with one element per layer across the thickness. The
@@ -91,9 +89,10 @@ solve!(problem; stepping=LoadStepping(nsteps=20), ProjectDirichlet=true, post)
 #md # ![Deflection of the free end against the voltage](../assets/dielectric_plate_result.svg)
 #nb # ![Deflection of the free end against the voltage](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/dielectric_plate_result.svg)
 #
-# The electric stresses are quadratic in the field, so at small voltages the deflection grows as ``V^2``: twice the
-# voltage, four times the deflection. At larger voltages the curve bends over: the plate curls, and its end, which
-# has dropped by most of the length, moves more towards the clamp than downwards.
+# The electric stresses are quadratic in the field, so at small voltages the deflection grows as the square of the
+# voltage: twice the voltage, four times the deflection. Between 0.1 and 0.25 the computed curve rises slightly
+# above the parabola (the plate grows softer); beyond, it bends over and falls below it: the plate curls, and its
+# end, which has dropped by most of the length, moves more towards the clamp than downwards.
 history = get_history(post)
 for (v, d) in zip(history.voltage, history.deflection)
   println("V = ", round(v, digits=3), "   deflection = ", round(d, sigdigits=5))

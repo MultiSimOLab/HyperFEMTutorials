@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="white"/>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
@@ -19,7 +20,7 @@
   <!-- electrodes -->
   <line x1="110" y1="130" x2="530" y2="130" stroke="#d1495b" stroke-width="3"/>
   <line x1="110" y1="150" x2="530" y2="150" stroke="#444" stroke-width="3"/>
-  <text x="540" y="135" fill="#d1495b">top: φ = Λ V</text>
+  <text x="540" y="135" fill="#d1495b">top: φ = Λ V<tspan font-size="11" dy="4">0</tspan></text>
   <text x="540" y="155" fill="#444">middle: φ = 0</text>
   <text x="320.0" y="120" text-anchor="middle" fill="#1f4e79" font-size="12">active layer (field)</text>
   <text x="320.0" y="186" text-anchor="middle" fill="#1f4e79" font-size="12">passive layer</text>

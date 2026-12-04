@@ -57,12 +57,13 @@ V = TestFESpace(Ω, reffe, bcs, conformity=:H1)
 U = TrialFESpace(V, bcs)
 
 # ## 4. Solve
-# `StaticLinearModel` assembles the matrix and the right-hand side and factorises the matrix; `solve!` solves
-# and `get_state` returns the solution as a finite element function. Loading HyperFEMKernels makes
+# `StaticLinearModel` assembles the matrix and the right-hand side and factorises the matrix; `solve!` with
+# `Assembly=false` solves with them, without assembling again, and `get_state` returns the solution as a finite
+# element function. Loading HyperFEMKernels makes
 # `backend=:compiled` available: the weak form is compiled once into fast, threaded assembly code, with the same
 # result as Gridap's own assembly. All the tutorials use it, because the gain grows with the size of the problem.
 problem = StaticLinearModel(l, a, U, V, bcs; backend=:compiled)
-solve!(problem)
+solve!(problem; Assembly=false)
 uh = get_state(problem)
 
 # ## 5. Results
@@ -74,9 +75,9 @@ writevtk(Ω, "results/poisson/poisson", cellfields=["u" => uh, "error" => uh - u
 #md # ![Computed and exact solution on the side x = π](../assets/poisson_result.svg)
 #nb # ![Computed and exact solution on the side x = π](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/poisson_result.svg)
 #
-# On the side ``x = \pi`` nothing was prescribed, yet the computed values follow the exact ones. A finite element
+# Inside the side ``x = \pi`` nothing was prescribed, yet the computed values follow the exact ones. A finite element
 # function can be evaluated at any point of the mesh:
-for y in range(-π / 2, π / 2, length=4)
+for y in range(-π / 3, π / 3, length=4)
   println("y = ", round(y, digits=3), "   u = ", round(uh(Point(π, y)), digits=5),
           "   exact = ", round(u₀(Point(π, y)), digits=5))
 end
