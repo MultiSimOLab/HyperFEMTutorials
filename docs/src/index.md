@@ -40,7 +40,7 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2
 | 12 | [Changing the linear solver](tutorials/linear_solvers.md) | an iterative solver from PETSc: conjugate gradients with algebraic multigrid and the rigid-body modes |
 | 13 | [Contact through a third medium](tutorials/third_medium_contact.md) | contact without contact search: two subdomains, a facet (skeleton) term, a line search that keeps elements valid |
 
-More tutorials are on the way; until then, the validation examples cover the rest of HyperFEM.
+The validation examples cover the rest of HyperFEM; the staggered solution of coupled fields (E09) is, for now, only a validation example.
 
 ## Validation examples
 

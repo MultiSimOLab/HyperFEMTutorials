@@ -1,7 +1,8 @@
 # # Stokes flow around a cylinder
 #
-# A slow, viscous liquid flows through a channel past a cylinder. With so little inertia the flow is *creeping*
-# (Stokes) flow: velocity and pressure balance viscous forces alone. We compute both, and the drag on the cylinder.
+# A viscous liquid flows through a channel past a cylinder. We neglect its inertia: this *creeping* (Stokes) flow,
+# where velocity and pressure balance viscous forces alone, is the limit Re → 0 of the benchmark flow that tutorial 11
+# computes with inertia. We compute velocity, pressure and the drag on the cylinder.
 #
 #md # ![The channel, the cylinder and the boundary conditions](../assets/stokes_cylinder_problem.svg)
 #nb # ![The channel, the cylinder and the boundary conditions](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/stokes_cylinder_problem.svg)
@@ -37,7 +38,7 @@ model = GmshDiscreteModel(joinpath(@__DIR__, "..", "data", "models", "turek2d.ms
 dΩ = Measure(Ω, 4)
 
 # ## 2. Weak form
-# The water-like data of the benchmark (SI units). The inflow profile is evaluated at every inlet node, so it reads
+# The data of the benchmark (SI units). The inflow profile is evaluated at every inlet node, so it reads
 # only its argument and `const` globals.
 const μ, Um, H, D = 1e-3, 0.3, 0.41, 0.1
 u_in(x) = VectorValue(4Um * x[2] * (H - x[2]) / H^2, 0.0)
@@ -79,18 +80,20 @@ Fc = -sum(∫((μ * (∇(uh) + ∇(uh)') - ph * I2D) ⋅ nc)Measure(Γc, 4))
 println("C_D = ", 2Fc[1] / ((2Um / 3)^2 * D), "   Δp = ", ph(Point(0.15, 0.2)) - ph(Point(0.25, 0.2)), " Pa")
 
 # Testing the continuity equation with ``q = 1`` gives
-# ``\int_{\partial\Omega}\boldsymbol u\cdot\boldsymbol n\,\mathrm ds = 0``: the discrete flow loses no liquid, and the
-# flow rate through the outlet is that of the inlet profile, ``2U_m H/3``, up to round-off.
+# ``\int_{\partial\Omega}\boldsymbol u\cdot\boldsymbol n\,\mathrm ds = 0``: the discrete flow loses no liquid. The inlet
+# parabola is exact in the quadratic space, so the flow rate through the outlet is ``2U_m H/3``, up to round-off.
 Γout = BoundaryTriangulation(model, tags="outlet")
 Q = sum(∫(uh ⋅ get_normal_vector(Γout))Measure(Γout, 4))
 println("outflow rate = ", Q, " m²/s   inflow rate = ", 2Um * H / 3, " m²/s")
-@assert abs(Q - 2Um * H / 3) < 1e-10
+@assert abs(Q / (2Um * H / 3) - 1) < 1e-8
 
 # ## Try it yourself
-# - Use linear velocities, `ReferenceFE(lagrangian, VectorValue{2,Float64}, 1)`: the P1–P1 pair is unstable, the
-#   pressure drop is 13 % off and the outflow no longer matches the inflow (remove the `@assert`).
+# - Use linear velocities, `ReferenceFE(lagrangian, VectorValue{2,Float64}, 1)`: the P1–P1 pair is unstable, and it
+#   shows in the pressure (``\Delta p`` 13 % higher). No liquid is lost, but the linear interpolant of the inlet
+#   parabola carries 1/21² less flow than ``2U_m H/3`` (21 inlet edges), so the `@assert` fails: remove it.
 # - Double the inflow, `Um = 0.6`: without inertia everything is linear, and the drag force doubles (``C_D``,
 #   divided by ``\bar U^2``, halves).
-#md # - Validation example [E10](E10_Stokes.md): the exact Poiseuille flow, and equal-order elements stabilised with PSPG.
+#md # - Validation example [E10](E10_Stokes.md): the exact
+#md #   Poiseuille flow, and equal-order elements stabilised with PSPG.
 #nb # - Validation example [E10](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E10_Stokes/): the exact
 #nb #   Poiseuille flow, and equal-order elements stabilised with PSPG.

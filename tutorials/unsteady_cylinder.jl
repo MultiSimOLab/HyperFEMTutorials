@@ -13,11 +13,13 @@
 # ## The problem
 # Find ``\boldsymbol u``, ``p`` with ``\rho(\partial_t\boldsymbol u + (\nabla\boldsymbol u)\boldsymbol u) = \nabla\cdot\boldsymbol\sigma``,
 # ``\nabla\cdot\boldsymbol u = 0``, ``\boldsymbol\sigma = -p\boldsymbol I + 2\mu\boldsymbol\varepsilon(\boldsymbol u)``, and the boundary
-# conditions of tutorial 10 (``\boldsymbol\sigma\boldsymbol n = \boldsymbol 0`` at the outlet). `BDF(2)` writes ``\partial_t\boldsymbol u``
-# with the two previous states, and the convection is linearised with ``\boldsymbol w = 2\boldsymbol u^n - \boldsymbol u^{n-1}``:
-# every step is one linear (Oseen) problem. Linear velocities and pressures are cheaper than Taylor–Hood but
-# unstable; terms with the momentum residual ``\boldsymbol R = \rho\,\partial_t\boldsymbol u + \rho(\nabla\boldsymbol u)\boldsymbol w + \nabla p``
-# stabilise them (SUPG, PSPG, LSIC):
+# conditions of tutorial 10, except at the outlet: the natural condition of this symmetric form is
+# ``\boldsymbol\sigma\boldsymbol n = \boldsymbol 0`` (instead of ``\mu\,\partial_{\boldsymbol n}\boldsymbol u - p\boldsymbol n = \boldsymbol 0``).
+# `BDF(2)` writes ``\partial_t\boldsymbol u`` with the two previous states, and the convection is linearised with
+# ``\boldsymbol w = 2\boldsymbol u^n - \boldsymbol u^{n-1}``: every step is one linear (Oseen) problem. Linear velocities and
+# pressures are cheaper than Taylor–Hood but unstable; terms with the momentum residual
+# ``\boldsymbol R = \rho\,\partial_t\boldsymbol u + \rho(\nabla\boldsymbol u)\boldsymbol w + \nabla p`` (its viscous term vanishes in
+# linear elements) stabilise them (SUPG, PSPG, LSIC):
 # ```math
 # \begin{aligned}
 # r = {} & \int_\Omega \rho\,\partial_t\boldsymbol u\cdot\boldsymbol v + 2\mu\,\boldsymbol\varepsilon(\boldsymbol u):\boldsymbol\varepsilon(\boldsymbol v)
@@ -28,8 +30,8 @@
 # ```
 # with ``\tau_s = ((2|\boldsymbol u^n|/h)^2 + 9(4\mu/\rho h^2)^2)^{-1/2}``, ``\tau_p = \tau_s/\rho``,
 # ``\tau_l = \rho|\boldsymbol u^n|h/2`` (Tezduyar 1992) and ``h`` the size of each triangle. ``r`` is linear: its tangent is
-# ``r`` with ``(\boldsymbol u, p, \partial_t\boldsymbol u)`` replaced by ``(\Delta\boldsymbol u, \Delta p, c_0\Delta\boldsymbol u)``.
-# ``U_m = 0.3`` m/s gives ``Re = \rho\bar U D/\mu = 20``: the case 2D-1 of the benchmark.
+# ``r`` with ``(\boldsymbol u, p, \partial_t\boldsymbol u)`` replaced by ``(\Delta\boldsymbol u, \Delta p, c_0\Delta\boldsymbol u)``,
+# ``c_0 = 3/(2\Delta t)`` (``1/\Delta t`` in the first step). ``U_m = 0.3`` m/s gives ``Re = \rho\bar U D/\mu = 20`` (case 2D-1).
 #
 # ## 1. Mesh
 # The mesh of tutorial 10, and the size ``h = \sqrt{2|K|}`` of each triangle as a field.
