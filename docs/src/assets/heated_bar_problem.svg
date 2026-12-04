@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
+    </marker>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <defs>
+    <linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#e76f51"/><stop offset="0.3" stop-color="#cfe0f1"/>
+      <stop offset="0.7" stop-color="#cfe0f1"/><stop offset="1" stop-color="#e76f51"/>
+    </linearGradient>
+  </defs>
+  <rect x="120" y="110" width="380" height="60" fill="url(#heat)" stroke="#1f4e79" stroke-width="2"/>
+  <rect x="104" y="70" width="14" height="140" fill="url(#hatch)" stroke="#888"/>
+  <rect x="502" y="70" width="14" height="140" fill="url(#hatch)" stroke="#888"/>
+  <text x="110" y="60" text-anchor="middle" fill="#d1495b">u<tspan font-size="11" dy="4">x</tspan><tspan dy="-4"> = 0, ϑ = ΔT</tspan></text>
+  <text x="510" y="60" text-anchor="middle" fill="#d1495b">u<tspan font-size="11" dy="4">x</tspan><tspan dy="-4"> = 0, ϑ = ΔT</tspan></text>
+  <text x="310.0" y="98" text-anchor="middle" fill="#444" font-size="13">sides free and insulated</text>
+  <line x1="190" y1="140.0" x2="250" y2="140.0" stroke="#d1495b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="430" y1="140.0" x2="370" y2="140.0" stroke="#d1495b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="310.0" y="145.0" text-anchor="middle" fill="#1f4e79">heat flows in</text>
+  <text x="310.0" y="194" text-anchor="middle" fill="#444" font-size="13">ϑ = 0 at t = 0</text>
+  <line x1="120" y1="230" x2="500" y2="230" stroke="#444" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="310.0" y="248" text-anchor="middle">L = 1   (section 0.2 × 0.2; a quarter is modelled)</text>
+  <line x1="30" y1="280" x2="70" y2="280" stroke="#444" marker-end="url(#axis)"/>
+  <line x1="30" y1="280" x2="30" y2="240" stroke="#444" marker-end="url(#axis)"/>
+  <text x="74" y="284">x</text><text x="26" y="234">y</text>
+</svg>
