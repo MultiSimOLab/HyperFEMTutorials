@@ -166,12 +166,12 @@ function flow_outputs(uh, ph)
   (; cD, cL, Δp, Qin, Qout)
 end
 
-# Each solve writes its velocity and pressure through a `PostProcessor` (called once by `solve!` of a
-# linear model).
-function vtk_writer(name, model_)
-  record(post) = (get_pvd(post)[0.0] = createvtk(Ω, joinpath(outdir, name),
-                    cellfields=["u" => get_state(model_)[1], "p" => get_state(model_)[2]]))
-  PostProcessor(model_, record; is_vtk=true, filepath=outdir)
+# Each solve writes its velocity and pressure through a `PostProcessor` (tutorial 02; `solve!` of a linear model
+# calls it once), with its own `name`: its own files and `.pvd`. Of the quadratic velocity of Taylor–Hood, the
+# writer keeps the values at the vertices.
+vtk_writer(name, model_) = PostProcessor(model_; filepath=outdir, name) do post
+  uh, ph = get_state(post)
+  write_step(post, Ω, "u" => uh, "p" => ph)
 end
 
 # ### Taylor–Hood P2–P1

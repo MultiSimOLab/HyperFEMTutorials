@@ -82,7 +82,7 @@
 #
 # ## Setup
 using HyperFEM
-using Gridap, GridapGmsh
+using Gridap, GridapGmsh                                       # GridapGmsh: GmshDiscreteModel
 using HyperFEMKernels                                          # compiled backend (`backend=:compiled`)
 using Gridap.FESpaces: assemble_vector!, zero_free_values
 using Gridap.CellData: get_cell_points
@@ -253,15 +253,20 @@ cm_vac = StaticNonlinearModel(res_vac, jac_vac, Uu_vacuum⁺, Vu_vacuum, Du_vacu
 comp_model = StaggeredModel((cm_mag, cm_mech, cm_vac), (φh⁺, uh_solid⁺, uh_vacuum⁺), (φh⁻, uh_solid⁻, uh_vacuum⁻))
 
 # ## Post-processing
-# `on_step` runs after every accepted step: it writes the deformed beam and the vacuum with the field
-# ``\boldsymbol{\mathcal H}_0 = -\nabla_0\varphi``.
-pvd_solid = createpvd(joinpath(outdir, "solid"))
-pvd_vacuum = createpvd(joinpath(outdir, "vacuum"))
-nvtk = Ref(0)
-function write_step(τ, Δτ, nsub)
-  n = (nvtk[] += 1)
-  pvd_solid[τ] = createvtk(Ωsolid, joinpath(outdir, "solid_$n"), cellfields=["u" => uh_solid⁺, "H0" => -∇(φh⁺)])
-  pvd_vacuum[τ] = createvtk(Ωvacuum, joinpath(outdir, "vacuum_$n"), cellfields=["u" => uh_vacuum⁺, "H0" => -∇(φh⁺)])
+# The post-processor of the `StaggeredModel` (tutorial 02) runs after every accepted step, at its stage ``\tau``;
+# its state is the tuple of the three fields. It writes the deformed beam and the vacuum with the field
+# ``\boldsymbol{\mathcal H}_0 = -\nabla_0\varphi``. The two parts live on different triangulations, so each gets
+# its own `name=`: files `solid_<step>.vtu` and `vacuum_<step>.vtu`, both listed at the same ``\tau`` in one
+# `hmre.pvd`. ``\boldsymbol{\mathcal H}_0`` is the gradient of a linear field, constant in each triangle: as in
+# tutorial 06, it is interpolated into piecewise constants (P0, exact) on the steps that are written.
+reffeH = ReferenceFE(lagrangian, VectorValue{2,Float64}, 0)
+VH_solid = FESpace(Ωsolid, reffeH, conformity=:L2)
+VH_vacuum = FESpace(Ωvacuum, reffeH, conformity=:L2)
+post = PostProcessor(comp_model; filepath=outdir, name="hmre") do post
+  is_write_step(post) || return
+  φ, us, uv = get_state(post)                                 # (φh⁺, uh_solid⁺, uh_vacuum⁺)
+  write_step(post, Ωsolid, "u" => us, "H0" => interpolate_everywhere(-∇(φ), VH_solid); name="solid")
+  write_step(post, Ωvacuum, "u" => uv, "H0" => interpolate_everywhere(-∇(φ), VH_vacuum); name="vacuum")
 end
 
 # ## Solve
@@ -276,8 +281,7 @@ stepping = FAST ? StaggeredStepping(nsteps=4, max_substeps=1, maxbisec=1) :
 kargsolve = ((stepping=LoadStepping(nsteps=1, maxbisec=5), ProjectDirichlet=true),
              (stepping=LoadStepping(nsteps=1, maxbisec=5),),
              (stepping=LoadStepping(nsteps=1, maxbisec=5), ProjectDirichlet=true))
-x, flag = solve!(comp_model; stepping=stepping, kargsolve=kargsolve, verbose=true, on_step=write_step)
-savepvd(pvd_solid); savepvd(pvd_vacuum)
+x, flag = solve!(comp_model; stepping=stepping, kargsolve=kargsolve, verbose=true, post)   # also closes the .pvd
 
 # `get_log` returns the record of the solve: per accepted step, the passes, the coupling error of every field
 # after the last pass (the relative change of its free values in that pass) and the time spent in each problem.

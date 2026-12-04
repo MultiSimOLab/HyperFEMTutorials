@@ -162,7 +162,8 @@ println(@sprintf("ω_max = %.6f, Δt_crit = 2/ω_max = %.6f = %.4f h/c", ωmax, 
 # The post-processing runs after every accepted step: it records the mean displacement of the two end
 # faces (two dot products) and, optionally, the stored and kinetic energies (`energies=true`, one Gridap
 # integral each, for the short unstable run: the stored energy of the new state plus the kinetic energy of
-# the previous step, enough to see it grow) and a VTK frame every `vtk_every` steps. Its time is measured
+# the previous step, enough to see it grow) and a VTK frame every `vtk_every` steps (`write_step` of tutorial 02;
+# with `vtk_every = 0` the post-processor has no `filepath` and writes nothing). Its time is measured
 # apart, so that the time per step is that of the solver. The bar starts at rest and unloaded, so the
 # initial acceleration is zero (`initial_acceleration=:zero`, the default).
 function wave_run(scheme, Δt, t_end; lumped, energies=false, vtk_every=0, name="run")
@@ -173,17 +174,15 @@ function wave_run(scheme, Δt, t_end; lumped, energies=false, vtk_every=0, name=
   x = get_free_dof_values(uh)
   t, s0, sL, E = [0.0], [0.0], [0.0], [0.0]
   tpost = Ref(0.0)
-  function record(post)
+  filepath = vtk_every > 0 ? outdir : nothing
+  post = PostProcessor(m; filepath, name, when=Every(max(vtk_every, 1))) do post
     tpost[] += @elapsed begin
-      push!(t, post.Λ[post.iter]); push!(s0, dot(ℓ0, x)); push!(sL, dot(ℓL, x))
+      push!(t, get_time(post)); push!(s0, dot(ℓ0, x)); push!(sL, dot(ℓL, x))
       energies && push!(E, stored(uh) + 0.5 * sum(mass(get_velocity(m), get_velocity(m))))   # Π(uₙ₊₁) + K(vₙ)
-      if vtk_every > 0 && post.iter % vtk_every == 0
-        pvd = get_pvd(post)
-        pvd[t[end]] = createvtk(Ω, joinpath(outdir, "$(name)_$(post.iter).vtu"), cellfields=["u" => uh])
-      end
+      write_step(post, Ω, "u" => uh)
     end
+    nothing
   end
-  post = PostProcessor(m, record; is_vtk=vtk_every > 0, filepath=outdir)
   time = @elapsed (_, flag) = solve!(m; stepping=TimeStepping(; Δt, t_end), post)
   nsteps = length(t) - 1
   (; flag, t, s0, sL, E, m, lumped, nsteps, time, time_per_step=(time - tpost[]) / nsteps)
@@ -244,7 +243,7 @@ wave_run(Newmark(), Δtim, 2Δtim; lumped=false)
 im_run = wave_run(Newmark(), Δtim, 2L / c; lumped=false)
 
 # ## Efficiency
-# `work_summary` of the compiled operators (internal fields of the model: HyperFEM 0.3.0 has no accessor
+# `work_summary` of the compiled operators (internal fields of the model: HyperFEM 0.4.0 has no accessor
 # for them, so these lines may change): the volume groups of the stage forms and the mass form take the
 # fast `:linear_maps` path and nothing falls back to Gridap (the traction is a small boundary group on the
 # general `:duals` path). The counters of the explicit run show that at every step the forms are only
@@ -254,7 +253,7 @@ im_run = wave_run(Newmark(), Δtim, 2L / c; lumped=false)
 # No matrix is assembled or factorised inside the explicit loop: the explicit stage has no stiffness term
 # (its coefficient ``s_K`` is zero), so its tangent is the lumped mass alone, assembled and factorised once
 # for the run (again only if Δt changes), and every step is one evaluation of the internal forces plus one
-# solve with the factors of that diagonal matrix. HyperFEM 0.3.0 does this with the linear solver of `nls`
+# solve with the factors of that diagonal matrix. HyperFEM 0.4.0 does this with the linear solver of `nls`
 # (here `LUSolver`) on a matrix with the sparsity pattern of the stiffness: negligible here, but on a large
 # mesh the factorisation costs as much as many steps (0.6 s for a 3D mesh of 26 000 dofs, about a hundred
 # steps, measured on the same machine), so keep Δt fixed in an explicit run.

@@ -8,7 +8,7 @@
 # - choosing a constitutive model (`NeoHookean3D`) and getting its weak form (`residual`, `jacobian`);
 # - Dirichlet conditions by components (`BoundaryCondition(...; mask)`) that grow with the load factor;
 # - `StaticNonlinearModel`, `NewtonRaphson` and the load increments of `LoadStepping`;
-# - recording results at every increment with a `PostProcessor`.
+# - recording results at every increment with a `PostProcessor`: `write_step`, `when` and `get_history`.
 #
 # Measured on a Mac M5 Max (Julia 1.13.0, 4 threads, 4 BLAS threads; HyperFEM 0.3.0, HyperFEMKernels 0.2.6,
 # Gridap 0.20.8; compiled backend), whole run including compilation:
@@ -91,28 +91,35 @@ comp_model = StaticNonlinearModel(res, jac, U, V, D_bc; nls=nls, backend=:compil
 uh = get_state(comp_model)                                     # FE function of the current state
 
 # ## Post-processing
-# The function below runs after every converged increment: it stores the stretch and the force on the
-# pulled face, ``\int_{\Gamma} (\boldsymbol P \boldsymbol N)_x \,\mathrm dA``, and writes the displacement.
+# A `PostProcessor` holds a function (the `do` block) that `solve!` calls after every converged increment, with
+# the post-processor `post` as argument: `get_state(post)` is the current state, `get_step(post)` the number of the
+# increment and `get_time(post)` its load factor ``\Lambda`` (the time, in a transient problem). Inside it:
+# - `write_step(post, Ω, "u" => uh)` writes the fields to `<filepath>/<name>_<step>.vtu` and lists the file, with
+#   its ``\Lambda``, in `<name>.pvd`, which ParaView opens as a time series. It writes only at the increments
+#   selected by `when`: every one by default, `Every(n)` for every n-th, `At(times)` at given stages or times, or a
+#   tuple of them. Without `filepath` nothing is written.
+# - A `NamedTuple` returned by the function is kept for every increment: after the solve, `get_history(post)` gives
+#   its entries as columns, with the increments (`step`) and their stages (`time`).
+#
+# Here it stores the stretch and the force on the pulled face, ``\int_{\Gamma} (\boldsymbol P \boldsymbol N)_x
+# \,\mathrm dA``, and writes the displacement.
 _, ∂Ψ∂F, _ = physmodel()
 F, _, _ = get_Kinematics(kinematics)
 Γ = BoundaryTriangulation(model, tags="x1")
 dΓ = Measure(Γ, 2 * order)
 N = get_normal_vector(Γ)
-stretch, force = Float64[], Float64[]
-function record(post)
-  Λ = post.Λ[post.iter]
-  push!(stretch, 1 + Λ * δ / L)
-  push!(force, sum(∫((∂Ψ∂F ∘ (F ∘ ∇(uh)')) ⋅ N)dΓ)[1])
-  pvd = get_pvd(post)
-  pvd[Λ] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"), cellfields=["u" => uh])
+post = PostProcessor(comp_model; filepath=outdir, name="stretch") do post
+  uh = get_state(post)
+  write_step(post, Ω, "u" => uh)
+  (; stretch=1 + get_time(post) * δ / L, force=sum(∫((∂Ψ∂F ∘ (F ∘ ∇(uh)')) ⋅ N)dΓ)[1])
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # Five equal increments; an increment whose Newton iteration fails is halved (three times in a row at most).
 # `ProjectDirichlet=true` starts every increment from a linear prediction of the effect of the new boundary
 # values; without it Newton starts with only the boundary nodes moved and diverges for increments this large.
-x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=5, maxbisec=3), ProjectDirichlet=true, post=post)   # also closes the .pvd
+x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=5, maxbisec=3), ProjectDirichlet=true, post)   # also closes the .pvd
+stretch, force = get_history(post).stretch, get_history(post).force
 
 # ## Checks
 # The numerical force–stretch curve against the closed form (the mesh represents the homogeneous

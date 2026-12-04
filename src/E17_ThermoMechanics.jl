@@ -263,9 +263,12 @@ function θ_exact(t)
   end
 end
 
-# After every accepted step we store the time, the change of length (mean ``u_x`` on the end faces) and its
-# estimate from the reciprocal theorem; at the check times also the error of the temperature,
-# ``\lVert\vartheta_h - \vartheta\rVert_{L^2} / (\Delta T\,|\Omega|^{1/2})``, and the VTK files.
+# After every accepted step (the post-processor of tutorial 02) we store the time, the change of length (mean
+# ``u_x`` on the end faces) and its estimate from the reciprocal theorem; at the check times also the error of the
+# temperature, ``\lVert\vartheta_h - \vartheta\rVert_{L^2} / (\Delta T\,|\Omega|^{1/2})``, and the VTK files
+# (`when=At(...)`). The files are written with `createvtk(...; order=2)` and added to the collection of the
+# post-processor (`get_pvd(post)`), instead of `write_step`, which keeps only the values at the vertices: with
+# `order=2` ParaView shows the quadratic fields inside the elements.
 Γ0 = BoundaryTriangulation(geometry, tags="hot")
 Γ1 = BoundaryTriangulation(geometry, tags="cold")
 dΓ0, dΓ1 = Measure(Γ0, 4), Measure(Γ1, 4)
@@ -282,22 +285,22 @@ checks = Dict{Float64,NamedTuple}()
 x_005 = zeros(num_free_dofs(U))                                # state at t = 0.05 (for the check of the tangent)
 work_2 = Ref(HyperFEMKernels.counters())                       # kernel counters after the second step
 time_post = Ref(0.0)                                           # time spent in the post-processing
-function record(post)
+post = PostProcessor(comp_model; filepath=outdir, name="thermo", when=At((t_check..., t_end))) do post
   time_post[] += @elapsed begin
-    t = post.Λ[post.iter]
+    t = get_time(post)
     push!(wall, time())                                        # wall clock, for the time per step
-    post.iter == 2 && (work_2[] = HyperFEMKernels.counters())
+    get_step(post) == 2 && (work_2[] = HyperFEMKernels.counters())
     push!(times, t); push!(Δℓ, elongation(uh)); push!(Δℓ_th, elongation_thermal(θh))
     tc = findfirst(s -> isapprox(t, s; atol=1e-12), (t_check..., t_end))
     if tc !== nothing
       checks[t] = (err=θ_error(θh, t), σ=stress_norm(uh, θh), Δℓ=Δℓ[end], Δℓ_th=Δℓ_th[end])
       t == 0.05 && (x_005 .= get_free_dof_values(xh))
-      pvd = get_pvd(post)
-      pvd[t] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"), cellfields=["u" => uh, "theta" => θh], order=2)
     end
+    is_write_step(post) && (get_pvd(post)[t] = createvtk(Ω, joinpath(outdir, "thermo_$(get_step(post)).vtu");
+                                                         cellfields=["u" => uh, "theta" => θh], order=2))
   end
+  nothing
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # Most of the run time is compilation: of the compiled kernels when the model is built, of the first
@@ -321,7 +324,7 @@ println(@sprintf("%d steps, Δt ∈ [%.2e, %.2e]; solve %.1f s (post-processing 
 # built; the counters, reset before `solve!`, show that the time loop rebinds them to the new state at every
 # attempt (`update_fast`). The moving Dirichlet values of the ramp need one more kernel (their contribution
 # to the inertia term), generated once in the first step (`codegen`, `update_full`); after that nothing is
-# generated or rebuilt: the counters after the second step and at the end agree. HyperFEM 0.3.0
+# generated or rebuilt: the counters after the second step and at the end agree. HyperFEM 0.4.0
 # has no accessor for the operators of a `TransientModel`: the two lines below read internal fields, and
 # may change.
 fallbacks = 0

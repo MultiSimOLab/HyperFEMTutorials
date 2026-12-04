@@ -9,7 +9,8 @@ julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
 ```
 
 Every script is self-contained. Results (VTK files, CSV tables) are written to `data/sims/<tutorial>/`, which is
-not versioned; open the `.pvd` collections with [ParaView](https://www.paraview.org/). Several tutorials assemble
+not versioned; open the `.pvd` collections with [ParaView](https://www.paraview.org/). The files of a run are named
+by its post-processor and the step, `<name>_<step>.vtu`, and listed with their load factor or time in `<name>.pvd`. Several tutorials assemble
 or solve with threads: start Julia with `-t 4` or `-t auto`.
 
 From the Julia REPL the same can be done with
