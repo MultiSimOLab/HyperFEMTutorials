@@ -272,7 +272,7 @@ end
 # ## Solve
 # `StaggeredStepping` controls the outer loop: `nsteps` equal load steps, and in each one `max_substeps` passes
 # through the three problems. Without `coupling_tol` this is the **fixed loop**: every step makes exactly that number
-# of passes, whatever the remaining coupling error (the paper's setting; see *Going further* for the converged loop).
+# of passes, whatever the remaining coupling error (the paper's setting).
 # `kargsolve` holds the keywords of the inner `solve!` of each problem: one load increment per pass, bisected up to
 # five times if Newton fails, and `ProjectDirichlet=true` for the two problems with moving Dirichlet data (the
 # potential and the interface of the vacuum).
@@ -336,17 +336,6 @@ else
 end
 
 # ## Going further
-# - **Converged staggered loop.** With a coupling tolerance every step makes passes until the relative change of
-#   every field is below it, and a step that does not converge in `max_substeps` passes is rejected and bisected.
-#   The plain iteration converges slowly here (the field and the beam pull on each other); a quasi-Newton update of
-#   the beam displacement built from the passes of the step, `IQNILS()`, accelerates it (one relaxation per field):
-#   ```julia
-#   stepping = StaggeredStepping(nsteps=20, max_substeps=30, coupling_tol=1e-6, maxbisec=4,
-#                                relaxation=(:none, IQNILS(), :none))
-#   ```
-#   `get_log(comp_model)` then shows how many passes every step needed. Compare the tip deflection with the fixed loop.
-# - `Aitken()` is a cheaper scalar relaxation; `StaggeredStepping(grow=1.5)` lets the steps grow when they converge in
-#   few passes.
 # - Tutorial 08 solves the same beam without the vacuum (the field applied directly in the beam), in one problem.
 # - Paper and original scripts: Perez-Garcia et al., Adv. Mater. (2025), doi:10.1002/adma.202518489; the
 #   repository `MultiSimOLab/Adv_Mater_Ultra_Soft_Magnet` (`src/hMRE_Vacuum_2D.jl`).

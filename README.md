@@ -37,6 +37,8 @@ julia -t 4 --project=. tutorials/poisson.jl
 julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
 ```
 
+On Linux, PETSc has crashed with several threads: run tutorial 12 (`linear_solvers.jl`) with one thread there (`julia -t 1`).
+
 The tutorials write their results (VTK files for [ParaView](https://www.paraview.org/)) to `results/<tutorial>/`, the
 validation examples (VTK files, CSV tables) to `data/sims/<example>/`.
 With `HYPERFEM_TUTORIALS_FAST=1` every validation example runs a reduced case that finishes in a few minutes at most. When several
@@ -56,6 +58,11 @@ otherwise compete for the cores and become many times slower.
 | 7 | [A magnetic soft beam in a field](tutorials/magnetic_beam.jl) | a hard-magnetic material: a magnetic load written by hand and taken at the previous increment, a Gmsh mesh |
 | 8 | [Creep of a viscoelastic actuator](tutorials/viscoelastic_creep.jl) | viscoelasticity: internal variables at the quadrature points, a time loop without inertia |
 | 9 | [Heating a constrained bar](tutorials/heated_bar.jl) | thermo-mechanics: a coupled temperature field and transient heat conduction |
+| 10 | [Stokes flow around a cylinder](tutorials/stokes_cylinder.jl) | a mixed velocity–pressure problem: Taylor–Hood elements, a field without boundary conditions, forces on a body |
+| 11 | [Unsteady flow around a cylinder](tutorials/unsteady_cylinder.jl) | transient Navier–Stokes: forms with the time context of a step, stabilised linear elements, a benchmark value |
+| 12 | [Changing the linear solver](tutorials/linear_solvers.jl) | an iterative solver from PETSc: conjugate gradients with algebraic multigrid and the rigid-body modes |
+| 13 | [Contact through a third medium](tutorials/third_medium_contact.jl) | contact without contact search: two subdomains, a facet (skeleton) term, a line search that keeps elements valid |
+| 14 | [Solving two fields in turn](tutorials/staggered_two_fields.jl) | a staggered solution: three problems solved in turn (`StaggeredModel`), states shared between them, values moved between meshes |
 
 ## Validation examples
 

@@ -27,7 +27,8 @@ jobs:
     env:
       HYPERFEM_TUTORIALS_GROUP: ${{ matrix.group }}
       HYPERFEM_TUTORIALS_PETSC: '0'
-      JULIA_NUM_THREADS: '4'
+      # the short tutorials include one with PETSc, which crashed on Linux with several threads (see the petsc job)
+      JULIA_NUM_THREADS: ${{ matrix.group == 'tutorials' && '1' || '4' }}
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2

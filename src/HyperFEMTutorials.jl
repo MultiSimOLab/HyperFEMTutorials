@@ -27,6 +27,11 @@ const SHORT_TUTORIALS = [
   (file="magnetic_beam.jl",          title="A magnetic soft beam in a field",            example="E08_MagnetoMechanical_beam.jl"),
   (file="viscoelastic_creep.jl",     title="Creep of a viscoelastic actuator",           example="E16_ViscoElectroMechanics.jl"),
   (file="heated_bar.jl",             title="Heating a constrained bar",                  example="E17_ThermoMechanics.jl"),
+  (file="stokes_cylinder.jl",        title="Stokes flow around a cylinder",              example="E10_Stokes.jl"),
+  (file="unsteady_cylinder.jl",      title="Unsteady flow around a cylinder",            example="E11_NavierStokes_transient.jl"),
+  (file="linear_solvers.jl",         title="Changing the linear solver",                 example="E13_Solvers.jl"),
+  (file="third_medium_contact.jl",   title="Contact through a third medium",             example="E06_ThirdMedium_contact.jl"),
+  (file="staggered_two_fields.jl",   title="Solving two fields in turn",                 example="E09_hMRE_vacuum_staggered.jl"),
 ]
 
 """
