@@ -56,6 +56,10 @@ otherwise compete for the cores and become many times slower.
 | 7 | [A magnetic soft beam in a field](tutorials/magnetic_beam.jl) | a hard-magnetic material: a magnetic load written by hand and taken at the previous increment, a Gmsh mesh |
 | 8 | [Creep of a viscoelastic actuator](tutorials/viscoelastic_creep.jl) | viscoelasticity: internal variables at the quadrature points, a time loop without inertia |
 | 9 | [Heating a constrained bar](tutorials/heated_bar.jl) | thermo-mechanics: a coupled temperature field and transient heat conduction |
+| 10 | [Stokes flow around a cylinder](tutorials/stokes_cylinder.jl) | a mixed velocity–pressure problem: Taylor–Hood elements, a field without boundary conditions, forces on a body |
+| 11 | [Unsteady flow around a cylinder](tutorials/unsteady_cylinder.jl) | transient Navier–Stokes: forms with the time context of a step, stabilised linear elements, a benchmark value |
+| 12 | [Changing the linear solver](tutorials/linear_solvers.jl) | an iterative solver from PETSc: conjugate gradients with algebraic multigrid and the rigid-body modes |
+| 13 | [Contact through a third medium](tutorials/third_medium_contact.jl) | contact without contact search: two subdomains, a facet (skeleton) term, a line search that keeps elements valid |
 
 ## Validation examples
 
