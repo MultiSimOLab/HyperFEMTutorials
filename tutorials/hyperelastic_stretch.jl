@@ -28,8 +28,8 @@
 #
 # ## 1. Mesh
 # A box of 20 × 4 × 10 trilinear hexahedra. `CartesianTags` names the faces of the box (the `⁺` variants include
-# their edges and vertices), and we give them our own names. Loading HyperFEMKernels lets the model assemble with
-# compiled kernels (`backend=:compiled` below): the same result as Gridap's assembly, many times faster.
+# their edges and vertices), and we give them our own names. As in tutorial 1, HyperFEMKernels is loaded for the
+# compiled assembly (`backend=:compiled` below).
 using Gridap
 using HyperFEM
 using HyperFEMKernels

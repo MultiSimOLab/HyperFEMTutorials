@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
+    </marker>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect x="140" y="50" width="360" height="180" fill="#cfe0f1"/>
+  <text x="320.0" y="134.0" text-anchor="middle" fill="#1f4e79" font-size="18">Ω</text>
+  <text x="320.0" y="158.0" text-anchor="middle" fill="#1f4e79">−Δu = f</text>
+  <!-- Dirichlet sides -->
+  <polyline points="500,50 140,50 140,230 500,230" fill="none" stroke="#1f4e79" stroke-width="4"/>
+  <!-- Neumann side -->
+  <line x1="500" y1="50" x2="500" y2="230" stroke="#d1495b" stroke-width="4" stroke-dasharray="8 5"/>
+  <text x="320.0" y="38" text-anchor="middle" fill="#1f4e79">Γ<tspan font-size="11" dy="4">D</tspan><tspan dy="-4">: u = u</tspan><tspan font-size="11" dy="4">0</tspan></text>
+  <text x="320.0" y="254" text-anchor="middle" fill="#1f4e79">Γ<tspan font-size="11" dy="4">D</tspan><tspan dy="-4">: u = u</tspan><tspan font-size="11" dy="4">0</tspan></text>
+  <text x="130" y="145.0" text-anchor="end" fill="#1f4e79">Γ<tspan font-size="11" dy="4">D</tspan><tspan dy="-4">: u = u</tspan><tspan font-size="11" dy="4">0</tspan></text>
+  <text x="510" y="136.0" fill="#d1495b">Γ<tspan font-size="11" dy="4">N</tspan><tspan dy="-4">:</tspan></text>
+  <text x="510" y="156.0" fill="#d1495b">∇u · n = 0</text>
+  <!-- coordinates -->
+  <text x="140" y="274" text-anchor="middle" fill="#444" font-size="12">x = −π</text>
+  <text x="500" y="274" text-anchor="middle" fill="#444" font-size="12">x = π</text>
+  <text x="510" y="234" fill="#444" font-size="12">y = −π/2</text>
+  <text x="510" y="54" fill="#444" font-size="12">y = π/2</text>
+  <!-- axes -->
+  <line x1="30" y1="290" x2="70" y2="290" stroke="#444" marker-end="url(#axis)"/>
+  <line x1="30" y1="290" x2="30" y2="250" stroke="#444" marker-end="url(#axis)"/>
+  <text x="74" y="294">x</text><text x="26" y="244">y</text>
+</svg>

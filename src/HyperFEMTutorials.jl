@@ -18,7 +18,10 @@ The short tutorials, in the order of learning: script `file` (in `tutorials/`), 
 validation example that solves the same problem in full (a file of [`TUTORIALS`](@ref)).
 """
 const SHORT_TUTORIALS = [
-  (file="hyperelastic_stretch.jl", title="Stretching a hyperelastic bar", example="E02_Hyperelastic_stretch.jl"),
+  (file="poisson.jl",              title="Poisson equation",                          example="E01_Poisson.jl"),
+  (file="hyperelastic_stretch.jl", title="Stretching a hyperelastic bar",             example="E02_Hyperelastic_stretch.jl"),
+  (file="dielectric_plate.jl",     title="Bending a dielectric plate with a voltage", example="E04_ElectroMechanics.jl"),
+  (file="cantilever_vibration.jl", title="Free vibration of a cantilever",            example="E15_Elastodynamics.jl"),
 ]
 
 """
