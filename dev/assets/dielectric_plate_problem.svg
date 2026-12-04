@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
+    </marker>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <!-- deformed plate (dashed) -->
+  <polygon points="110.0,130.0 120.8,130.1 131.6,130.3 142.4,130.7 153.2,131.3 163.9,132.0 174.7,132.9 185.5,134.0 196.2,135.2 206.9,136.6 217.6,138.1 228.3,139.8 238.9,141.6 249.5,143.6 260.1,145.8 270.6,148.1 281.1,150.6 291.6,153.3 302.0,156.1 312.4,159.0 322.8,162.2 333.1,165.4 343.3,168.8 353.5,172.4 363.6,176.2 373.7,180.0 383.7,184.1 393.7,188.2 403.6,192.6 413.4,197.1 423.2,201.7 432.9,206.4 442.5,211.4 452.0,216.4 461.5,221.6 470.9,227.0 480.2,232.4 489.4,238.1 498.5,243.8 507.6,249.7 516.5,255.8 494.0,288.8 485.5,283.1 476.9,277.5 468.3,272.1 459.6,266.8 450.8,261.6 442.0,256.5 433.0,251.6 424.0,246.8 414.9,242.2 405.8,237.7 396.6,233.3 387.3,229.1 377.9,225.0 368.5,221.1 359.1,217.3 349.5,213.6 340.0,210.1 330.3,206.7 320.7,203.5 311.0,200.4 301.2,197.4 291.4,194.6 281.5,192.0 271.6,189.5 261.7,187.1 251.8,184.9 241.8,182.9 231.7,181.0 221.7,179.2 211.6,177.6 201.5,176.2 191.4,174.9 181.3,173.7 171.1,172.8 161.0,171.9 150.8,171.2 140.6,170.7 130.4,170.3 120.2,170.1 110.0,170.0" fill="none" stroke="#1f4e79" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="506" y="293" fill="#1f4e79" font-size="12">deformed</text>
+  <!-- undeformed plate: lower and upper (active) layers -->
+  <rect x="110" y="150" width="420" height="20" fill="#cfe0f1" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="110" y="130" width="420" height="20" fill="#9fc2e3" stroke="#1f4e79" stroke-width="1.5"/>
+  <!-- electrodes -->
+  <line x1="110" y1="130" x2="530" y2="130" stroke="#d1495b" stroke-width="3"/>
+  <line x1="110" y1="150" x2="530" y2="150" stroke="#444" stroke-width="3"/>
+  <text x="540" y="135" fill="#d1495b">top: φ = Λ V<tspan font-size="11" dy="4">0</tspan></text>
+  <text x="540" y="155" fill="#444">middle: φ = 0</text>
+  <text x="320.0" y="120" text-anchor="middle" fill="#1f4e79" font-size="12">active layer (field)</text>
+  <text x="320.0" y="186" text-anchor="middle" fill="#1f4e79" font-size="12">passive layer</text>
+  <!-- clamp -->
+  <rect x="96" y="100" width="12" height="100" fill="url(#hatch)" stroke="#888"/>
+  <text x="90" y="90" text-anchor="middle" fill="#444">z = 0: clamped</text>
+  <text x="524" y="90" text-anchor="middle" fill="#444">z = 40: tip</text>
+  <!-- dimensions -->
+  <line x1="110" y1="320" x2="530" y2="320" stroke="#444" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="320.0" y="338" text-anchor="middle">40 (width 8 into the page, thickness 0.8: not to scale)</text>
+  <!-- axes -->
+  <line x1="30" y1="320" x2="70" y2="320" stroke="#444" marker-end="url(#axis)"/>
+  <line x1="30" y1="320" x2="30" y2="280" stroke="#444" marker-end="url(#axis)"/>
+  <text x="74" y="324">z</text><text x="26" y="274">y</text>
+</svg>
