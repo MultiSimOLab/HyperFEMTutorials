@@ -37,6 +37,8 @@ julia -t 4 --project=. tutorials/poisson.jl
 julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
 ```
 
+On Linux, PETSc has crashed with several threads: run tutorial 12 (`linear_solvers.jl`) with one thread there (`julia -t 1`).
+
 The tutorials write their results (VTK files for [ParaView](https://www.paraview.org/)) to `results/<tutorial>/`, the
 validation examples (VTK files, CSV tables) to `data/sims/<example>/`.
 With `HYPERFEM_TUTORIALS_FAST=1` every validation example runs a reduced case that finishes in a few minutes at most. When several

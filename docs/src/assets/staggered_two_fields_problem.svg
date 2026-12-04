@@ -22,11 +22,13 @@
   <line x1="60.0" y1="30.0" x2="60.0" y2="329.0" stroke="#222" stroke-width="1" stroke-dasharray="8 3 2 3"/>
   <text x="54.0" y="345.0" fill="#222" font-size="12">symmetry x = 0</text>
   <rect x="60.0" y="129.38" width="31.0" height="6" fill="#1f4e79"/>
-  <text x="97.19999999999999" y="138.0" fill="#1f4e79" font-size="13">beam, 50 × 2 mm</text>
+  <text x="64.0" y="155.0" fill="#1f4e79" font-size="13">beam, 50 × 2 mm</text>
+  <line x1="91.0" y1="119.36" x2="62.48" y2="119.36" stroke="#f47230" stroke-width="2" marker-end="url(#arrowb)"/>
+  <text x="64.0" y="110.67999999999999" fill="#f47230" font-size="12">magnetisation (along −N)</text>
   <text x="168.5" y="32.0" text-anchor="middle" fill="#d1495b" font-size="13">φ = 0</text>
   <text x="168.5" y="337.0" text-anchor="middle" fill="#d1495b" font-size="13">φ = Λ φ<tspan font-size="10" dy="4">b</tspan></text>
-  <text x="208.79999999999998" y="133.0" fill="#557" font-size="13">vacuum</text>
-  <text x="208.79999999999998" y="149.0" fill="#557" font-size="12">(moves with the beam)</text>
+  <text x="184.0" y="160.9" fill="#557" font-size="13">vacuum</text>
+  <text x="184.0" y="176.9" fill="#557" font-size="12">(moves with the beam)</text>
   <line x1="153.0" y1="257.0" x2="153.0" y2="207.4" stroke="#d1495b" stroke-width="2" marker-end="url(#arrow)"/>
   <line x1="196.4" y1="257.0" x2="196.4" y2="207.4" stroke="#d1495b" stroke-width="2" marker-end="url(#arrow)"/>
   <line x1="239.79999999999998" y1="257.0" x2="239.79999999999998" y2="207.4" stroke="#d1495b" stroke-width="2" marker-end="url(#arrow)"/>
@@ -661,5 +663,5 @@
   <text x="630.0" y="242.8" text-anchor="end" fill="#1f4e79" font-size="12">tip: u<tspan font-size="10" dy="4">y</tspan><tspan dy="-4"> = −15.9 mm</tspan></text>
   <text x="340" y="154.0" fill="#555" font-size="12">clamped for x &lt; 2.5 mm</text>
   <line x1="348" y1="142.0" x2="347.2" y2="123.0" stroke="#555" stroke-width="0.8"/>
-  <line x1="91.0" y1="133.0" x2="330" y2="110" stroke="#888" stroke-width="0.8"/>
+  <line x1="93.0" y1="133.0" x2="330" y2="110" stroke="#888" stroke-width="0.8"/>
 </svg>

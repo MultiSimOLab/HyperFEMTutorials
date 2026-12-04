@@ -18,24 +18,31 @@
 # potential ``\varphi`` on the whole box, with the Lagrangian field ``\boldsymbol{\mathcal H}_0 = -\nabla_0\varphi``, and the
 # displacement ``\boldsymbol u``, of the beam and, fictitiously, of the vacuum (``\boldsymbol F = \boldsymbol I + \nabla_0\boldsymbol u``,
 # ``\boldsymbol H = \operatorname{cof}\boldsymbol F``, ``J = \det\boldsymbol F``). ``\varphi = \Lambda\varphi_b`` at the bottom of the box and
-# ``\varphi = 0`` at the top apply a vertical field. The energies of the vacuum and of the beam are
+# ``\varphi = 0`` at the top apply an upward field ``\mathcal H_0 \approx \Lambda\varphi_b/0.45`` m; with the study's
+# ``\varphi_b = 0.2 \cdot 5200 = 1040`` A it is 2.3 kA/m (``\mu_0\mathcal H_0 \approx 2.9`` mT) at ``\Lambda = 1``.
+# The energies of the vacuum and of the beam are
 # ```math
 # \Psi_v = -\frac{\mu_0}{2J}\,|\boldsymbol H\boldsymbol{\mathcal H}_0|^2 , \qquad
 # \Psi_s = \Psi_{\mathrm{mec}}(\boldsymbol F, \boldsymbol N) + \Psi_v + \frac{\mu_0}{J}\,(\boldsymbol H\boldsymbol{\mathcal H}_0)\cdot(\boldsymbol H\boldsymbol{\mathcal H}_r) ,
 # ```
 # with the matrix of tutorial 7 (``\Psi_{\mathrm{mec}}``) and the remanent field ``\boldsymbol{\mathcal H}_r = \alpha_r\boldsymbol N`` along
-# ``\boldsymbol N = (1, 0)``: a field across ``\boldsymbol N`` turns the beam. Three problems are solved in turn at every step:
+# ``\boldsymbol N = (1, 0)``. With this sign convention (the induction is ``\mu_0(\boldsymbol{\mathcal H}_0 - \boldsymbol{\mathcal H}_r)``
+# in the undeformed beam) the remanent magnetisation points along ``-\boldsymbol N``: the upward field turns it clockwise,
+# as a compass needle, and the free end moves down. Three problems are solved in turn at every step:
 # 1. the magnetic potential, displacements fixed (Gauss's law):
 #    ``-\int_{\Omega_s} \partial_{\boldsymbol{\mathcal H}_0}\Psi_s\cdot\nabla_0\delta\varphi - \int_{\Omega_v} \partial_{\boldsymbol{\mathcal H}_0}\Psi_v\cdot\nabla_0\delta\varphi = 0``;
 # 2. the beam, field fixed, loaded on its boundary ``\Gamma`` by the magnetic (Maxwell) stress of the vacuum:
 #    ``\int_{\Omega_s} \partial_{\boldsymbol F}\Psi_s : \nabla_0\delta\boldsymbol u + \int_\Gamma \boldsymbol t_M\cdot\delta\boldsymbol u = 0``, where the
 #    traction ``\boldsymbol t_M`` reproduces at the nodes of ``\Gamma`` the nodal forces ``\int_{\Omega_v} \partial_{\boldsymbol F}\Psi_v : \nabla_0\delta\boldsymbol u``;
 # 3. the motion of the vacuum, a soft fictitious solid ``\Psi_a(\boldsymbol F)`` that follows the beam on ``\Gamma``:
-#    ``\int_{\Omega_v} \partial_{\boldsymbol F}\Psi_a : \nabla_0\delta\boldsymbol u = 0``, so that its mesh never inverts.
+#    one linearised step per pass towards ``\int_{\Omega_v} \partial_{\boldsymbol F}\Psi_a : \nabla_0\delta\boldsymbol u = 0`` (not
+#    solved to equilibrium), enough for its mesh to follow the beam without inverting its elements.
+#
 # Each tangent is the derivative of its residual in its own unknown (as in tutorials 2 and 3); ``\boldsymbol t_M`` is a load.
 #
 # ## 1. Mesh
-# The Gmsh mesh of tutorial 7, now with its vacuum (`vacuumb`) and the interface (`Interface`). SI units.
+# The Gmsh mesh of tutorial 7, now with its vacuum (`vacuumb`) and the interface (`Interface`). SI units. The vacuum
+# includes a region kept for a magnet in other variants of the study; its edges do not move (`Fixed_Air`).
 using Gridap
 using GridapGmsh
 using HyperFEM
@@ -67,7 +74,8 @@ F, _, _ = get_Kinematics(Kinematics(Mechano, Solid))
 # ## 3. Boundary conditions, spaces and states
 # A staggered solve keeps two states of every field: the current one (⁺) and its value at the previous pass (⁻).
 # `StageBlend(us⁻, us⁺)` is the beam displacement between the two, at the stage ``\tau \in [0, 1]`` of an inner
-# solve, and `Coupling` prescribes it on the `Interface` nodes of the vacuum.
+# solve; it is an object because `Coupling` needs it to prescribe it on the `Interface` nodes of the vacuum. The other
+# blends are only read in the forms, so plain closures do.
 reffeφ, reffeu = ReferenceFE(lagrangian, Float64, 1), ReferenceFE(lagrangian, VectorValue{2,Float64}, 1)
 bcφ = BoundaryConditions(BoundaryCondition("phibot", 0.2 * 5200, Λ -> Λ), BoundaryCondition("phitop", 0.0, Λ -> Λ))
 bcs = BoundaryConditions(BoundaryCondition("Fixed_Solid", [0.0, 0.0]),
@@ -85,7 +93,7 @@ bcv = BoundaryConditions(BoundaryCondition("Fixed_Air", [0.0, 0.0]),
 Vv = TestFESpace(Ωv, reffeu, bcv, conformity=:H1)
 Uv⁺, Uv⁻ = TrialFESpace(Vv, bcv), TrialFESpace(Vv, bcv)
 uv⁺, uv⁻ = FEFunction(Uv⁺, zero_free_values(Uv⁺)), FEFunction(Uv⁻, zero_free_values(Uv⁻))
-uvh(τ) = uv⁻ + (uv⁺ - uv⁻) * τ                     # the same blend, as a closure
+uvh(τ) = uv⁻ + (uv⁺ - uv⁻) * τ
 φh(τ) = φ⁻ + (φ⁺ - φ⁻) * τ
 Nh = interpolate_everywhere(x -> VectorValue(1.0, 0.0), TestFESpace(Ωs, reffeu))
 
@@ -93,15 +101,16 @@ Nh = interpolate_everywhere(x -> VectorValue(1.0, 0.0), TestFESpace(Ωs, reffeu)
 # on ``\Gamma`` (`Transfer`) and turned into a traction with the mass matrix of ``\Gamma`` (`MΓ(x)` solves in place).
 VM = TestFESpace(Ωv, reffeu)
 fM = FEFunction(VM, zero_free_values(VM))
-UΓ = FESpace(Γs, reffeu)
-tM = interpolate_everywhere(fM, UΓ)
-TM = Transfer(VM, UΓ)
 VΓ = TestFESpace(Γs, reffeu)
+tM = interpolate_everywhere(fM, VΓ)
+TM = Transfer(VM, VΓ)
 MΓ = StaticLinearModel((u, v) -> ∫(u ⋅ v)dΓs, TrialFESpace(VΓ), VΓ, NothingBC(); backend=:compiled)
 
 # ## 4. Solve
-# The forms of each problem are functions of the stage ``\tau`` of its inner solve: the fields solved earlier in the same
-# pass are read between their two states (`us(τ)`, `φh(τ)`, `uvh(τ)`), so that their change is applied gradually.
+# The forms of each problem are functions of the stage ``\tau`` of its inner solve. A field solved earlier in the same
+# pass is read between its previous and new states: ``\varphi`` in the beam (`φh(τ)`), the beam on the interface of the
+# vacuum (`us`). A field solved later is read at its last value (there ⁻ and ⁺ coincide). If an inner solve is
+# bisected, the change of the other fields is then applied in smaller increments too.
 res_φ(τ) = (φ, δφ) -> -1.0 * ∫(∇(δφ) ⋅ (∂Ψs∂ℋ ∘ (F ∘ ∇(us(τ))', ℋ₀ ∘ ∇(φ), Nh)))dΩs -
                       ∫(∇(δφ) ⋅ (∂Ψv∂ℋ ∘ (F ∘ ∇(uvh(τ))', ℋ₀ ∘ ∇(φ))))dΩv
 jac_φ(τ) = (φ, Δφ, δφ) -> ∫(∇(δφ) ⋅ ((∂Ψs∂ℋℋ ∘ (F ∘ ∇(us(τ))', ℋ₀ ∘ ∇(φ), Nh)) ⋅ ∇(Δφ)))dΩs +
@@ -129,7 +138,7 @@ problem = StaggeredModel((m_φ, m_s, m_v), (φ⁺, us⁺, uv⁺), (φ⁻, us⁻,
 
 # After every step: the beam and the vacuum for ParaView, and the displacement of the tip (mean over the end face).
 χ = CellField(x -> x[1] > 0.05 - 1e-6 ? 1.0 : 0.0, Γs)
-post = PostProcessor(problem; filepath="results/staggered_two_fields", name="beam") do post
+post = PostProcessor(problem; filepath="results/staggered_two_fields", name="beam_and_vacuum") do post
   φp, usp, uvp = get_state(post)
   write_step(post, Ωs, "u" => usp; name="beam")
   write_step(post, Ωv, "u" => uvp, "φ" => φp; name="vacuum")
@@ -140,28 +149,30 @@ end
 # 20 load steps of two passes through the three problems each (the study's setting); every pass is one increment of
 # each inner solve.
 inner = (stepping=LoadStepping(nsteps=1, maxbisec=5),)
-solve!(problem; stepping=StaggeredStepping(nsteps=20, max_substeps=2, maxbisec=1), post,
+_, flag = solve!(problem; stepping=StaggeredStepping(nsteps=20, max_substeps=2, maxbisec=1), post,
        kargsolve=((inner..., ProjectDirichlet=true), inner, (inner..., ProjectDirichlet=true)))
 
 # ## 5. Results
-# Open `results/staggered_two_fields/beam.pvd` in ParaView; `φ` on the vacuum shows the field.
+# Open `results/staggered_two_fields/beam_and_vacuum.pvd` in ParaView; `φ` on the vacuum shows the field.
 #
 #md # ![Tip displacement against the load factor](../assets/staggered_two_fields_result.svg)
 #nb # ![Tip displacement against the load factor](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/staggered_two_fields_result.svg)
 #
-# `get_log` records the coupling error of every field after the last pass of a step: the relative change of its
-# values in that pass, i.e. how far the three fields still are from agreeing with each other.
+# `get_log` records the error of every field after the last pass of a step: the relative change of its values in
+# that pass. From the second pass on it measures how far the three fields still are from agreeing with each other
+# (with one pass per step it is just the increment of the step).
 history, slog = get_history(post), get_log(problem)
 println("coupling errors after the last step (φ, beam, vacuum): ", slog.errors[end])
 println("tip displacement: (", round(1e3 * history.ux[end], digits=3), ", ",
         round(1e3 * history.uy[end], digits=3), ") mm")
 
-# The check: the tip deflection of the same case in validation example E09, −15.854 mm, to 0.1 %.
-@assert abs(history.uy[end] / -1.5853670013e-2 - 1) < 1e-3
+# The check: every inner solve converged (`flag == 1`; a failed one does not stop the loop), and the tip deflection
+# is that of the same case in validation example E09, −15.854 mm, to 0.1 %.
+@assert flag == 1 && abs(history.uy[end] / -1.5853670013e-2 - 1) < 1e-3
 
 # ## Try it yourself
-# - One pass per step, `max_substeps=1`: the coupling errors stay at 5 % instead of 0.2 %, and the tip ends at
-#   −15.826 mm, 0.2 % short (the `@assert` fails; the figure shows how close the two paths are).
+# - One pass per step, `max_substeps=1`: the tip ends at −15.826 mm instead of −15.854 mm, 0.2 % less (the `@assert`
+#   fails; the figure shows how close the two paths are).
 # - Half the field, `0.1 * 5200` in `bcφ`: −8.70 mm, more than half of −15.85 mm, because the torque on the
 #   magnetisation falls as the beam turns (remove the `@assert`).
 # - Reverse the field, `-0.2 * 5200`: the beam bends up, to +15.20 mm (remove the `@assert`).

@@ -58,6 +58,7 @@ U = TrialFESpace(V, bcs, 0.0)
 # algebraic multigrid; `near_nullspace(U)` gives it the six rigid-body modes of `U`, and `rtol` is the relative
 # tolerance of CG. The Newton tolerance is tight, so that the solution does not depend on where it stops. HyperFEM
 # starts PETSc when it is first used; the message "objects still not finalized" that may appear at exit is harmless.
+# On Linux PETSc has crashed with several threads: there, run this tutorial with one thread (`julia -t 1`).
 cg_gamg = PETScSolver(:cg, :gamg; rtol=1e-10, maxiter=1000, nullspace=near_nullspace(U))
 nls = NewtonRaphson(cg_gamg; atol=1e-14, rtol=1e-10)
 problem = StaticNonlinearModel(res, jac, U, V, bcs; nls, backend=:compiled)
