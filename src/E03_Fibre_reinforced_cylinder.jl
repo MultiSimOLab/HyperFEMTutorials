@@ -212,7 +212,7 @@ end
 # (a) The isotropic tube matches Lamé's solution within 0.5 % (measured: 0.13 % FAST, 0.19 % full; the rest is
 # discretisation and the small geometric nonlinearity; trilinear elements, about 1.5 % too stiff, would fail). (b) The discrete problem is invariant under rotations about the axis, so the radial
 # displacement is the same at the three probes and there is no twist. (c) A regression value of the
-# final radial displacement (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# final radial displacement (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 @assert flag_lame == 1 && flag == 1 "the load stepping did not reach Λ = 1"
 @assert abs(ur_lame[2] / (A * Ri + B / Ri) - 1) < 0.005 "isotropic tube away from Lamé's solution"
 ur_end = ur_history[end]

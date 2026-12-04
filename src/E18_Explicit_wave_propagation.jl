@@ -286,7 +286,7 @@ end
 
 # On this problem the explicit run costs more in all than the implicit one (about 0.3 s against 0.1 s in the
 # FAST case, 1.2 s against 0.7 s in the full one), although it is the more accurate of the two. The reason is
-# the time per step: about 1.3 ms, almost all of it fixed overhead of HyperFEM 0.3.0 (the stage forms,
+# the time per step: about 1.3 ms, almost all of it fixed overhead of HyperFEM 0.4.0 (the stage forms,
 # residual and Jacobian, are rebound at every step, and the diagonal mass is solved with the LU factors of a
 # matrix with the pattern of the stiffness), against 0.03–0.09 ms for the internal forces that an explicit
 # step really needs. A 1D bar of a few hundred dofs is also the best case for the implicit scheme: its
@@ -337,7 +337,7 @@ println(@sprintf("momentum: impulse %.6e; explicit %.6e (sampled impulse %.6e), 
 @assert isdiag(ML) "the lumped mass is not diagonal"
 @assert work_ex.update_full == 0 && work_ex.update_fast == ex_run.nsteps "the explicit loop compiled forms again"
 
-# (c) Regression values (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# (c) Regression values (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 println(@sprintf("regression: Δtcrit = %.10e, t½ ex = %.10e, t½ im = %.10e, uL ex = %.10e",
                  Δtcrit, half_time(ex_run), half_time(im_run), ex_run.sL[end]))
 reference = FAST ? (Δtcrit=5.3452248382e-02, t_ex=5.8812024050e+00, t_im=6.0252310222e+00, uL_ex=1.9999358513e-03) :

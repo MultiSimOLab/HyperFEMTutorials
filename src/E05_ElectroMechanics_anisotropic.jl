@@ -146,7 +146,7 @@ println("asymmetry max|u(p) - mirrored u(p')| = $(asym)   tip u = $(tip_u[end])"
 @assert tip_uy < 0 "the plate does not bend towards -y"
 @assert asym > 1e-2 * abs(tip_uy) "the fibres do not break the symmetry about x = 4"
 
-# **Regression** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# **Regression** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 nu = norm(get_free_dof_values(uh))
 println("‖u‖ = $(nu)")
 nu_ref, tip_ref = FAST ? (41.0162661692127, [0.03549296225574539, -3.9131266697605196, -0.08863170134311517]) :

@@ -191,7 +191,7 @@ models = [
   (name="Yeoh3D",             model=Yeoh3D(λ=100.0, C10=0.5, C20=0.02, C30=0.001),            args=()),
   (name="EightChain+Vol",     model=EightChain(μ=1.0, N=8.0) + VolumetricEnergy(λ=100.0),    args=()),
   (name="IncompNeoHookean3D", model=IncompressibleNeoHookean3D(λ=100.0, μ=1.0),             args=()),
-  (name="Gent3D (user)",      model=MyGent3D(μ=1.0, Jm=20.0, λ=100.0),                       args=()),
+  (name="MyGent3D (user)",      model=MyGent3D(μ=1.0, Jm=20.0, λ=100.0),                       args=()),
   (name="NH+TransvIso",       model=nh + TransverseIsotropy3D(μ=0.5, α1=1.5, α2=1.3),        args=(N_fibre,)),
   (name="NH+HGO_1Fiber",      model=nh + HGO_1Fiber(c1=1.0, c2=0.2),                         args=(N_fibre,)),
   (name="NH+HGO_4Fibers",     model=nh + HGO_4Fibers(c1=[2.0, 1.0, 1.0, 1.0], c2=[0.5, 0.5, 0.5, 0.5]), args=N4),
@@ -298,7 +298,7 @@ closed_forms = [
   ("NeoHookean3D",   NeoHookean3D(λ=100.0, μ=1.0),                    (I1, I2) -> (0.5, 0.0)),
   ("MooneyRivlin3D", MooneyRivlin3D(λ=100.0, μ1=0.7, μ2=0.3),         (I1, I2) -> (0.35, 0.15)),
   ("Yeoh3D",         Yeoh3D(λ=100.0, C10=0.5, C20=0.02, C30=0.001),    (I1, I2) -> (0.5 + 0.04 * (I1 - 3) + 0.003 * (I1 - 3)^2, 0.0)),
-  ("Gent3D (user)",  MyGent3D(μ=1.0, Jm=20.0, λ=100.0),                (I1, I2) -> (0.5 / (1 - (I1 - 3) / 20.0), 0.0)),
+  ("MyGent3D (user)",  MyGent3D(μ=1.0, Jm=20.0, λ=100.0),                (I1, I2) -> (0.5 / (1 - (I1 - 3) / 20.0), 0.0)),
 ]
 max_err_a = 0.0
 for (name, model, W) in closed_forms
@@ -401,12 +401,12 @@ let (Ψa, Pa, Aa) = models[end-1].model(), (Ψb, Pb, Ab) = models[end].model(), 
   @assert Ψa(F, N4...) ≈ Ψb(F, N4...) && Pa(F, N4...) ≈ Pb(F, N4...) && Aa(F, N4...) ≈ Ab(F, N4...)
 end
 
-# **(c) Regression values** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64):
+# **(c) Regression values** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64):
 # the nominal stress at ``\lambda = 2`` in uniaxial tension with free lateral faces. Point arithmetic without
 # BLAS: the tolerance is tighter than in the FE tutorials.
 P11_ref = Dict("NeoHookean3D" => 1.748762315869, "MooneyRivlin3D" => 1.487635363752,
                "Yeoh3D" => 2.071539451067, "EightChain+Vol" => 1.844431004853,
-               "IncompNeoHookean3D" => 1.731210061009, "Gent3D (user)" => 1.943697469481,
+               "IncompNeoHookean3D" => 1.731210061009, "MyGent3D (user)" => 1.943697469481,
                "NH+TransvIso" => 3.705533075008, "NH+HGO_1Fiber" => 38.046647102346)
 for (j, m) in enumerate(iso_models)
   @printf("%-20s  P11(λ = 2) = %.12f kPa   λt = %.12f\n", m.name, table_uni[end, j], table_lat[end, j])
@@ -460,7 +460,7 @@ end
 # ## Going further
 # - `SecondPiola(model)` gives ``\Psi``, ``\boldsymbol S`` and ``\partial\boldsymbol S/\partial\boldsymbol C``
 #   as functions of ``\boldsymbol C = \boldsymbol F^T\boldsymbol F`` for the models that implement it
-#   (`IsochoricNeoHookean3D` in 0.3.0).
+#   (`IsochoricNeoHookean3D` in 0.4.0).
 # - Coupled models follow the same pattern with more arguments: `ElectroMechModel` returns derivatives with
 #   respect to ``(\boldsymbol F, \boldsymbol E)`` (tutorials 04 and 05), `MagnetoMechModel` with respect to
 #   ``(\boldsymbol F, \boldsymbol{\mathcal H})`` (tutorials 08 and 09), and the viscous models take the previous

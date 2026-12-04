@@ -256,7 +256,7 @@ comp_model = StaggeredModel((cm_mag, cm_mech, cm_vac), (φh⁺, uh_solid⁺, uh_
 # The post-processor of the `StaggeredModel` (tutorial 02) runs after every accepted step, at its stage ``\tau``;
 # its state is the tuple of the three fields. It writes the deformed beam and the vacuum with the field
 # ``\boldsymbol{\mathcal H}_0 = -\nabla_0\varphi``. The two parts live on different triangulations, so each gets
-# its own `name=`: files `solid_<step>.vtu` and `vacuum_<step>.vtu`, both listed at the same ``\tau`` in one
+# its own `name=`: files `solid_0001.vtu`, `vacuum_0001.vtu`, ..., both listed at the same ``\tau`` in one
 # `hmre.pvd`. ``\boldsymbol{\mathcal H}_0`` is the gradient of a linear field, constant in each triangle: as in
 # tutorial 06, it is interpolated into piecewise constants (P0, exact) on the steps that are written.
 reffeH = ReferenceFE(lagrangian, VectorValue{2,Float64}, 0)
@@ -322,7 +322,7 @@ nφ, ns, nv = norm(get_free_dof_values(φh⁺)), norm(get_free_dof_values(uh_sol
 @assert u_tip[2] < 0 && u_tip[1] < 0 "the tip should move down and towards the clamp (clockwise rotation)"
 # (c) Regression. FAST is the reduced case of the test suite of HyperFEM (`test/SimulationsTests/HMREVacuumSimulation.jl`,
 # half of the potential, 4 steps of one pass); the same values here show that `StaggeredStepping` reproduces it.
-# The full case: our own values (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# The full case: our own values (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 if FAST
   @assert isapprox(nφ, 2.0940145799e4; rtol=1e-6) "‖φ‖ = $nφ differs from the HyperFEM test"
   @assert isapprox(ns, 1.0426282896e-1; rtol=1e-6) "‖u_s‖ = $ns differs from the HyperFEM test"

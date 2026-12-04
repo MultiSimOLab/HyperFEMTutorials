@@ -269,7 +269,7 @@ imax = argmax(fpiston)
 @printf("maximum force f/f_cr = %.4f at u_y/d = %.3f\n", fpiston[imax], uy_d[imax])
 @printf("‖u‖ = %.10f   f/f_cr at the end = %.10f\n", norm(get_free_dof_values(uh)), fpiston[end])
 
-# **Regression** (FAST; HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64), and,
+# **Regression** (FAST; HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64), and,
 # in the full run, the **first snap**: the column touches the walls, the force rises steeply and then drops when the
 # column snaps into a new shape: the maximum of the force is reached before ``3.4\,d``, and the force at ``4\,d`` is
 # below it.

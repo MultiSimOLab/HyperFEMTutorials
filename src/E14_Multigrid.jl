@@ -217,7 +217,7 @@ println("CG + hMG iterations per Newton iteration on $(levels) levels: ", round.
 @assert norm(q2_pmg.x - q2_lu.x) ≤ 1e-6 * norm(q2_lu.x) "p-MG: solution away from LU"
 @assert all(≤(40), q2_pmg.lin) "p-MG: more than 40 GMRES iterations in a Newton iteration"
 @assert ws.jacobian === :matrixfree "the p-MG run assembled the tangent"
-# (c) Regression values of the LU solutions (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
+# (c) Regression values of the LU solutions (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
 # macOS arm64). The finest Q1 mesh of the full run is the bar of tutorial 13: the same value.
 xref_hmg, xref_q2 = FAST ? (1.7082045249535511, 0.4520311508708429) : (4.59603534564497, 1.707304750168487)
 println("‖x‖ Q1 finest = $(norm(hmg[("LU", last(levels))].x)), ‖x‖ Q2 = $(norm(q2_lu.x))")

@@ -399,7 +399,7 @@ println(@sprintf("reciprocal theorem: max relative difference %.2e; steady state
 @assert σ_steady < 1e-4 "the bar is not free of stress at steady state ($σ_steady)"
 @assert checks[t_check[1]].σ / (E * αth * ΔT) > 1e-2 "no thermal stress during the transient"
 
-# (c) Regression values (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# (c) Regression values (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 println(@sprintf("regression: err(0.05) = %.10e, σ(0.05) = %.10e, Δℓ(0.2) = %.10e, Δℓ(end) = %.10e",
                  checks[0.05].err, checks[0.05].σ, checks[0.2].Δℓ, Δℓ[end]))
 reference = FAST ? (err=1.1898517676e-03, σ=1.9909595440e-05, Δℓ02=4.4218746895e-04, Δℓend=5.0102569875e-04) :

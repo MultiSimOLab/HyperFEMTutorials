@@ -187,7 +187,7 @@ println("tip u_y = $(tip_uy[end])   u_y(2ΔV)/u_y(ΔV) = $(ratio)   mean u_x = $
 @assert abs(ratio - 4) < 0.05 "the deflection does not grow as V² at small voltages (ratio $ratio)"
 @assert abs(ux_mean) < 1e-8 * abs(tip_uy[end]) "the solution is not symmetric about x = 4"
 
-# **Regression** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): norm of the
+# **Regression** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): norm of the
 # final displacement (free values) and mean deflection of the free end.
 nu = norm(get_free_dof_values(uh))
 println("‖u‖ = $(nu)")

@@ -222,7 +222,7 @@ println("P1–P1 + PSPG ($(num_free_dofs(U1)) dofs): C_D = $(ps.cD), C_L = $(ps.
 # ## Checks
 # Part 0 reproduces the exact solution; in part 1 the flow rate is conserved by both elements (up to
 # round-off), the two elements agree on the drag and the pressure drop, and the Taylor–Hood values are
-# kept as regression values (HyperFEM 0.3.0, Gridap 0.20.8, Julia 1.13.0, macOS arm64). The two elements
+# kept as regression values (HyperFEM 0.4.0, Gridap 0.20.8, Julia 1.13.0, macOS arm64). The two elements
 # give ``C_D \approx 3.13`` and ``3.10``, ``\Delta p \approx 0.0456`` and ``0.0453`` Pa: without inertia the drag is
 # well below the ``C_D = 5.58`` of the same inflow with the Navier–Stokes equations (tutorial 11).
 @assert eu0 < 1e-9 && ep0 < 1e-9 "Poiseuille flow not reproduced (errors $eu0, $ep0)"

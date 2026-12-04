@@ -342,7 +342,7 @@ Pall = reduce(vcat, hist.Pout)
 @assert all(p -> 50mmHg < p < 180mmHg, hist.pin) "inlet pressure out of the physiological range"
 @assert maximum(hist.umax) < 3000 "velocity above 3 m/s"
 
-# **Regression values** of the final state (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
+# **Regression values** of the final state (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
 # macOS arm64): the norm of the vector of free values (dominated by the pressures, in Pa) and the mean inlet
 # pressure (Pa), after 10 steps (FAST) and after one cycle.
 println("regression: ‖x‖ = $(norm(x)), Pc = $(hist.Pc[end]), P_in = $(hist.pin[end])")
@@ -429,8 +429,8 @@ end
 #   P2–P1 problem with Gridap and with HyperFEMKernels.
 # - `backend=:lazy` assembles with Gridap: same solution, slower steps.
 # - Smaller output for long runs: `PostProcessor(...; writer=(; format=:vtkhdf, precision=Float32))` writes every
-#   step into one file, `aorta.vtkhdf`, with the mesh written once and the values in single precision (it needs
-#   `using HDF5`; ParaView 5.12 or later reads it).
+#   step into one file, `aorta.vtkhdf`, with the mesh written once and the values in single precision (it needs the
+#   HDF5 package, added to the environment and loaded with `using HDF5`; ParaView 5.12 or later reads it).
 # - Tutorial 11 validates the same formulation against the cylinder benchmark.
 # - References: I. E. Vignon-Clementel et al., *Outflow boundary conditions for three-dimensional finite element
 #   modeling of blood flow and pressure in arteries*, Comput. Methods Appl. Mech. Eng. 195 (2006) 3776–3796,

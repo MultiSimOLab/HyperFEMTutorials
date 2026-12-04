@@ -94,7 +94,7 @@ uh = get_state(comp_model)                                     # FE function of 
 # A `PostProcessor` holds a function (the `do` block) that `solve!` calls after every converged increment, with
 # the post-processor `post` as argument: `get_state(post)` is the current state, `get_step(post)` the number of the
 # increment and `get_time(post)` its load factor ``\Lambda`` (the time, in a transient problem). Inside it:
-# - `write_step(post, Ω, "u" => uh)` writes the fields to `<filepath>/<name>_<step>.vtu` and lists the file, with
+# - `write_step(post, Ω, "u" => uh)` writes the fields to `<filepath>/<name>_<step>.vtu` (step with four digits, `stretch_0001.vtu`) and lists the file, with
 #   its ``\Lambda``, in `<name>.pvd`, which ParaView opens as a time series. It writes only at the increments
 #   selected by `when`: every one by default, `Every(n)` for every n-th, `At(times)` at given stages or times, or a
 #   tuple of them. Without `filepath` nothing is written.

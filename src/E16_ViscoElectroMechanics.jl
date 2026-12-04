@@ -236,6 +236,7 @@ t_end = FAST ? 250.0 : 400.0                                   # s: about 6 λ�
 Δtmax = 10.0
 stepping = FAST ? TimeStepping(; Δt=0.1, t_end, grow=1.3, Δtmax, tstops=(t_r,), maxbisec=4) :
                   TimeStepping(; Δt=0.05, t_end, grow=1.1, Δtmax, tstops=(t_r,), maxbisec=4)
+# Of the quadratic fields, `write_step` keeps the values at the vertices.
 post = PostProcessor(creep; filepath=outdir, name="creep", when=(Every(5), At(t_end))) do post
   uh, φh = get_state(post)
   t = get_time(post)
@@ -332,7 +333,7 @@ println("  Gridap fallbacks: residual $(ws.fallback_residual), Jacobian $(ws.fal
 @assert work.update_full == 0 "the compiled forms were compiled again during the time loop"
 @assert work.update_fast == nsteps "the compiled forms were not rebound once per step"
 
-# **Regression** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): deflection at
+# **Regression** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): deflection at
 # the end of the ramp and at the end of the hold, and the equilibrium deflection.
 println("regression: tip u_z(t_r) = $(tip_uz[i_r]), u_z(t_end) = $(tip_uz[end]), u_z,eq = $(tip_eq), steps = $(nsteps)")
 tipr_ref, tipend_ref, tipeq_ref, nsteps_ref = FAST ?
