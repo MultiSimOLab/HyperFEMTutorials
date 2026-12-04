@@ -10,21 +10,21 @@
 # (`BoundaryCondition`), the nonlinear driver (`StaticNonlinearModel`, `solve!`) and a `PostProcessor`.
 #
 # ## The problem
-# The unknown is the displacement ``\boldsymbol u`` of the bar ``\Omega = (0,L)\times(0,W)\times(0,T)``.
-# The material stores the energy (compressible neo-Hookean model)
+# The unknown is the displacement ``\boldsymbol u`` of the bar ``\Omega = (0,L)\times(0,W)\times(0,T)``, whose material
+# stores the compressible neo-Hookean energy
 # ```math
 # \Psi(\boldsymbol F) = \frac{\mu}{2}\,(\boldsymbol F:\boldsymbol F - 3) - \mu \ln J + \frac{\lambda}{2}\,(J-1)^2 ,
 # \qquad \boldsymbol F = \boldsymbol I + \nabla_0 \boldsymbol u , \quad J = \det \boldsymbol F ,
 # ```
-# and equilibrium is the weak form: find ``\boldsymbol u`` such that
+# and equilibrium is the weak form: find ``\boldsymbol u`` such that, for all ``\boldsymbol v``,
 # ```math
-# \int_\Omega \boldsymbol P(\boldsymbol F) : \nabla_0 \boldsymbol v \,\mathrm dV = 0 \quad \text{for all } \boldsymbol v ,
-# \qquad \boldsymbol P = \frac{\partial \Psi}{\partial \boldsymbol F} \quad \text{(first Piola–Kirchhoff stress)} .
+# \int_\Omega \nabla_0 \boldsymbol v : \frac{\partial \Psi}{\partial \boldsymbol F} \,\mathrm dV = 0 ,
+# \qquad \text{with the tangent} \quad \int_\Omega \nabla_0 \boldsymbol v : \frac{\partial^2\Psi}{\partial\boldsymbol F\,\partial\boldsymbol F} : \nabla_0 \Delta\boldsymbol u \,\mathrm dV ,
 # ```
-# The face ``x = 0`` does not move along ``x``; the faces ``y = 0`` and ``z = 0`` are symmetry planes; the face
-# ``x = L`` is pulled, ``u_x = \Lambda\,\delta``, with the load factor ``\Lambda`` going from 0 to 1. The equation is
-# nonlinear in ``\boldsymbol u``: HyperFEM applies the load in increments and solves each one with Newton's method,
-# using the tangent ``\partial^2\Psi/\partial\boldsymbol F\,\partial\boldsymbol F`` that the model provides.
+# where ``\boldsymbol P = \partial\Psi/\partial\boldsymbol F`` is the first Piola–Kirchhoff stress. The face ``x = 0`` does
+# not move along ``x``; ``y = 0`` and ``z = 0`` are symmetry planes; the face ``x = L`` is pulled, ``u_x = \Lambda\,\delta``,
+# with the load factor ``\Lambda`` from 0 to 1. The equation is nonlinear: HyperFEM applies the load in increments
+# and solves each one with Newton's method, whose matrix is the tangent (derivative along ``\Delta\boldsymbol u``).
 #
 # ## 1. Mesh
 # A box of 20 × 4 × 10 trilinear hexahedra. `CartesianTags` names the faces of the box (the `⁺` variants include
@@ -47,10 +47,13 @@ dΩ = Measure(Ω, 2)                                  # quadrature of degree 2
 # ## 2. Material model
 # A model is a small struct with the material parameters, here the two Lamé-type constants ``\lambda`` (bulk
 # penalty) and ``\mu`` (shear modulus), in kPa. `Kinematics(Mechano, Solid)` says that the unknown is a
-# displacement and ``\boldsymbol F = \boldsymbol I + \nabla_0\boldsymbol u``.
+# displacement and ``\boldsymbol F = \boldsymbol I + \nabla_0\boldsymbol u``. Calling the model gives ``\Psi`` and its
+# two derivatives as functions of ``\boldsymbol F``; the kinematics gives ``\boldsymbol F`` as a function of ``\nabla_0\boldsymbol u``.
 λ, μ = 100.0, 1.0
 material = NeoHookean3D(λ=λ, μ=μ)
 kinematics = Kinematics(Mechano, Solid)
+Ψ, ∂Ψ∂F, ∂Ψ∂FF = material()
+F, _, _ = get_Kinematics(kinematics)
 
 # ## 3. Boundary conditions and finite element spaces
 # A `BoundaryCondition` is a face tag, a value and, optionally, how the value evolves with the load factor
@@ -68,20 +71,18 @@ V = TestFESpace(Ω, reffe, bcs, conformity=:H1)
 U = TrialFESpace(V, bcs, 0.0)                       # Dirichlet values at Λ = 0
 
 # ## 4. Solve
-# `residual` and `jacobian` build the weak form and its tangent from the model. The driver takes them as
+# The weak form and its tangent, one integral each. `∇(u)'` is ``\nabla_0\boldsymbol u`` (Gridap's gradient is its
+# transpose); `∘` evaluates a function at every quadrature point (`F ∘ ∇(u)'` is ``\boldsymbol F``); `⊙` is the double
+# contraction ``:``, and `⋅²` contracts a fourth-order tensor with a second-order one. The driver takes the forms as
 # functions of the load factor (here they do not depend on it).
-res(Λ) = (u, v) -> residual(material, kinematics, u, v, dΩ)
-jac(Λ) = (u, du, v) -> jacobian(material, kinematics, u, du, v, dΩ)
+res(Λ) = (u, v) -> ∫(∇(v)' ⊙ (∂Ψ∂F ∘ (F ∘ ∇(u)')))dΩ
+jac(Λ) = (u, Δu, v) -> ∫(∇(v)' ⊙ ((∂Ψ∂FF ∘ (F ∘ ∇(u)')) ⋅² ∇(Δu)'))dΩ
 problem = StaticNonlinearModel(res, jac, U, V, bcs; backend=:compiled)
 
 # The function given to the `PostProcessor` runs after every converged increment. Here it writes the displacement
 # for ParaView (folder `results/`, created where you run the script) and returns the stretch
 # ``\lambda_1 = 1 + \Lambda\delta/L`` and the force on the pulled face,
-# ``\int_\Gamma (\boldsymbol P \boldsymbol N)_x \,\mathrm dA``. Calling the model gives ``\Psi`` and its derivatives;
-# `get_time(post)` is the load factor ``\Lambda``, and `∇(uh)'` is ``\nabla_0\boldsymbol u`` (Gridap's gradient
-# transposed).
-_, ∂Ψ∂F, _ = material()
-F, _, _ = get_Kinematics(kinematics)
+# ``\int_\Gamma (\boldsymbol P \boldsymbol N)_x \,\mathrm dA``; `get_time(post)` is the load factor ``\Lambda``.
 Γ = BoundaryTriangulation(model, tags="x1")
 dΓ = Measure(Γ, 2)
 N = get_normal_vector(Γ)

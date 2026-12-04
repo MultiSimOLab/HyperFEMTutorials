@@ -13,7 +13,7 @@
 # Find the displacement ``\boldsymbol u(\boldsymbol X, t)`` of the beam ``\Omega = (0,L)\times(0,W)\times(0,H)`` such that
 # ```math
 # \int_\Omega \rho\,\ddot{\boldsymbol u}\cdot\boldsymbol v \,\mathrm dV
-# + \int_\Omega \boldsymbol P(\boldsymbol F) : \nabla_0 \boldsymbol v \,\mathrm dV = 0
+# + \int_\Omega \nabla_0 \boldsymbol v : \frac{\partial\Psi}{\partial\boldsymbol F} \,\mathrm dV = 0
 # \quad \text{for all } \boldsymbol v ,
 # ```
 # with the neo-Hookean material of tutorial 2, the end ``x = 0`` clamped, ``\boldsymbol u = \boldsymbol 0`` at
@@ -43,7 +43,8 @@ dΩ = Measure(Ω, 4)                                  # quadrature of degree 4, 
 # The material (``\nu = 0.3``) and density, and the period and mode shape of beam theory.
 const λ, μ, ρ = 1.5, 1.0, 1.0
 material = NeoHookean3D(λ=λ, μ=μ)
-kinematics = Kinematics(Mechano, Solid)
+Ψ, ∂Ψ∂F, ∂Ψ∂FF = material()
+F, _, _ = get_Kinematics(Kinematics(Mechano, Solid))
 
 const E = μ * (3λ + 2μ) / (λ + μ)                   # Young's modulus
 const β₁L = 1.8751040687119611
@@ -64,10 +65,10 @@ U = TrialFESpace(V, bcs, 0.0)
 vh = interpolate(initial_velocity, U)
 
 # ## 4. Solve
-# The static forms are those of tutorial 2, now functions of the time ``t``; the inertia comes from the
-# bilinear `mass` form, which the model assembles once into the mass matrix.
-res(t) = (u, v) -> residual(material, kinematics, u, v, dΩ)
-jac(t) = (u, du, v) -> jacobian(material, kinematics, u, du, v, dΩ)
+# The second integral and its tangent are the forms of tutorial 2, now functions of the time ``t``. The first, the
+# inertia, is the bilinear `mass` form in the acceleration `a`: the model assembles it once into the mass matrix.
+res(t) = (u, v) -> ∫(∇(v)' ⊙ (∂Ψ∂F ∘ (F ∘ ∇(u)')))dΩ
+jac(t) = (u, Δu, v) -> ∫(∇(v)' ⊙ ((∂Ψ∂FF ∘ (F ∘ ∇(u)')) ⋅² ∇(Δu)'))dΩ
 mass(a, v) = ∫(ρ * (a ⋅ v))dΩ
 problem = TransientModel(res, jac, U, V, bcs; scheme=Newmark(), mass, vh, backend=:compiled)
 
