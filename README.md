@@ -33,7 +33,7 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 Run a tutorial or a validation example from the root of the repository (several use threads):
 
 ```
-julia -t 4 --project=. tutorials/hyperelastic_stretch.jl
+julia -t 4 --project=. tutorials/poisson.jl
 julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
 ```
 
@@ -47,7 +47,10 @@ otherwise compete for the cores and become many times slower.
 
 | | Tutorial | What you learn |
 |:--:|:--|:--|
-| 1 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.jl) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
+| 1 | [Poisson equation](tutorials/poisson.jl) | mesh and tags, boundary conditions, finite element spaces, a linear problem, VTK output |
+| 2 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.jl) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
+| 3 | [Bending a dielectric plate with a voltage](tutorials/dielectric_plate.jl) | two fields, a coupled electro-mechanical model, its weak form |
+| 4 | [Free vibration of a cantilever](tutorials/cantilever_vibration.jl) | transient problems: mass, time scheme, time stepping, a history in time |
 
 ## Validation examples
 

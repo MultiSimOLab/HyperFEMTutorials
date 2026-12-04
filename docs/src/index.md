@@ -16,7 +16,7 @@ repository. Every page links to its source and to a Jupyter notebook generated f
 git clone https://github.com/MultiSimOLab/HyperFEMTutorials.git
 cd HyperFEMTutorials
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
-julia -t 4 --project=. tutorials/hyperelastic_stretch.jl
+julia -t 4 --project=. tutorials/poisson.jl
 ```
 
 The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2.6 and Gridap 0.20.8. See
@@ -26,7 +26,10 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2
 
 | | Tutorial | What you learn |
 |:--:|:--|:--|
-| 1 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.md) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
+| 1 | [Poisson equation](tutorials/poisson.md) | mesh and tags, boundary conditions, finite element spaces, a linear problem, VTK output |
+| 2 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.md) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
+| 3 | [Bending a dielectric plate with a voltage](tutorials/dielectric_plate.md) | two fields, a coupled electro-mechanical model, its weak form |
+| 4 | [Free vibration of a cantilever](tutorials/cantilever_vibration.md) | transient problems: mass, time scheme, time stepping, a history in time |
 
 More tutorials are on the way; until then, the validation examples cover the rest of HyperFEM.
 
