@@ -68,7 +68,7 @@
   <line x1="470" y1="210" x2="470" y2="50" stroke="#444" stroke-dasharray="5 4"/>
   <text x="633" y="214" fill="#444" font-size="12">y = 0</text>
   <text x="470" y="45" text-anchor="middle" fill="#444" font-size="12">x = 0</text>
-  <text x="577.781" y="100.219" fill="#1f4e79" font-size="12">R<tspan font-size="9" dy="3">o</tspan><tspan dy="-3"> = 1.1</tspan></text>
-  <text x="510" y="230" fill="#1f4e79" font-size="12">R<tspan font-size="9" dy="3">i</tspan><tspan dy="-3"> = 1</tspan></text>
+  <text x="577.781" y="100.219" fill="#1f4e79" font-size="12">R<tspan font-size="9" dy="3">o</tspan><tspan dy="-3"> = 1.1 cm</tspan></text>
+  <text x="510" y="230" fill="#1f4e79" font-size="12">R<tspan font-size="9" dy="3">i</tspan><tspan dy="-3"> = 1 cm</tspan></text>
   <text x="540" y="258" text-anchor="middle" fill="#444" font-size="12">quarter of the section</text>
 </svg>

@@ -87,8 +87,8 @@ end
 #nb # ![Shear stress against shear](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/constitutive_models_result.svg)
 #
 # ## 4. Checking the derivatives
-# A mistake in ``\boldsymbol P`` gives wrong results; a mistake in ``\mathbb A`` only slows Newton down, so it can go
-# unnoticed. Both are easy to check once, against central finite differences at a general ``\boldsymbol F`` in a
+# A mistake in ``\boldsymbol P`` gives wrong results; a mistake in ``\mathbb A`` slows Newton down or stops it from
+# converging, and a small one can go unnoticed. Both are easy to check once, against central finite differences at a general ``\boldsymbol F`` in a
 # general direction ``\mathrm d\boldsymbol F`` (the arguments of `TensorValue` go column by column).
 Ψg, Pg, Ag = gent()
 F = TensorValue(1.2, 0.1, 0.0, 0.3, 0.9, 0.1, 0.0, 0.2, 1.1)

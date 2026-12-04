@@ -15,8 +15,8 @@
 # temperature ``\theta_r``. The free energy is the neo-Hookean one of tutorial 2, a thermal part, and a coupling
 # term that makes a free body expand by the strain ``\alpha_{th}\vartheta``,
 # ``\Psi(\boldsymbol F, \vartheta) = \Psi_{\mathrm{NH}}(\boldsymbol F) + \Psi_t(\vartheta) - 3\alpha\,(J^2-1)\,\vartheta``, with
-# ``\alpha = K\alpha_{th}/2`` and the bulk modulus ``K = \lambda + 2\mu/3``. Mechanical equilibrium (without inertia) and heat conduction, with the heat
-# capacity ``c_v`` and the conductivity ``\kappa``, read: for all ``(\boldsymbol v, \delta\vartheta)``,
+# ``\alpha = K\alpha_{th}/2`` and the bulk modulus ``K = \lambda + 2\mu/3``. Mechanical equilibrium (without inertia) and heat
+# conduction, with the heat capacity ``c_v`` and the conductivity ``\kappa``, read: for all ``(\boldsymbol v, \delta\vartheta)``,
 # ```math
 # \int_\Omega \nabla_0\boldsymbol v : \Psi_{\boldsymbol F} \,\mathrm dV
 # + \int_\Omega c_v\,\dot\vartheta\,\delta\vartheta \,\mathrm dV + \int_\Omega \kappa\,\nabla_0\vartheta\cdot\nabla_0\delta\vartheta \,\mathrm dV = 0 ,
@@ -27,7 +27,8 @@
 # + \int_\Omega \nabla_0\boldsymbol v : \Psi_{\boldsymbol F\vartheta}\,\Delta\vartheta \,\mathrm dV
 # + \int_\Omega \kappa\,\nabla_0\Delta\vartheta\cdot\nabla_0\delta\vartheta \,\mathrm dV .
 # ```
-# The ends ``x = 0`` and ``x = L`` keep ``u_x = 0`` and ``\vartheta = \Delta T`` from ``t = 0``; the sides are free and insulated.
+# As in E17, the heat produced by the deformation (thermo-elastic heating) is neglected and Fourier's law is written in
+# the reference configuration, so the temperature does not depend on ``\boldsymbol u``. The ends ``x = 0`` and ``x = L`` keep ``u_x = 0`` and ``\vartheta = \Delta T`` from ``t = 0``; the sides are free and insulated.
 #
 # ## 1. Mesh
 # A quarter of a bar of section 0.2 × 0.2 and length 1 (dimensionless units): the planes ``y = 0`` and ``z = 0`` are
@@ -57,7 +58,8 @@ material = ThermoMechModel(ThermalModel(Cv=cv, θr=293.15, α=(λ + 2μ / 3) * �
 F, _, _ = get_Kinematics(Kinematics(Mechano, Solid))
 
 # ## 3. Boundary conditions and finite element spaces
-# A node on several tags takes the condition of the first one: the ends come first. Quadratic displacements and
+# A node on several tags takes the condition of the first one: the ends come first, so the end nodes on the symmetry
+# planes lose ``u_y = 0`` or ``u_z = 0`` (harmless here: the exact solution has them anyway). Quadratic displacements and
 # linear temperatures, so that the thermal strain and the strain of the displacement are of the same degree.
 bcu = BoundaryConditions(BoundaryCondition("ends", [0.0, 0.0, 0.0]; mask=(true, false, false)),
                          BoundaryCondition("y0", [0.0, 0.0, 0.0]; mask=(false, true, false)),

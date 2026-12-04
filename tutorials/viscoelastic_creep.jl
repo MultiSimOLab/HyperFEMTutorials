@@ -11,27 +11,21 @@
 # (`KernelState`, updated by a `state_updater`) and a time loop without inertia (`TransientModel` with `QuasiStatic()`).
 #
 # ## The problem
-# The energy of tutorial 3 gets a viscous branch: a neo-Hookean spring ``\mu_1`` in series with a dashpot, written
-# with a viscous strain ``\boldsymbol C_v`` (an internal variable),
-# ```math
-# \Psi = \Psi_\infty(\boldsymbol F) + \frac{\mu_1}{2}\left(\boldsymbol C:\boldsymbol C_v^{-1} - 3J^{2/3}\right)
-#   - \frac{\varepsilon}{2J}|\boldsymbol H\boldsymbol E_0|^2 , \qquad \boldsymbol C = \boldsymbol F^T\boldsymbol F ,
-# ```
-# with ``\Psi_\infty`` the neo-Hookean energy of tutorial 2. With a time step ``\Delta t`` and a relaxation time ``\tau``,
-# ``\boldsymbol C_v^{-1}`` follows a backward-Euler update from the previous step ``n`` (``\boldsymbol F_n``,
-# ``\boldsymbol C_{v,n}``), ``\boldsymbol C_v^{-1} \propto \boldsymbol C_{v,n}^{-1} + (\Delta t/\tau)\,\boldsymbol C^{-1}``, scaled to
-# ``\det\boldsymbol C_v = 1``. So at every time step the problem is that of tutorial 3,
+# The energy of tutorial 3 gets a viscous branch, a neo-Hookean spring ``\mu_1`` in series with a dashpot of relaxation time
+# ``\tau``, written with a viscous strain ``\boldsymbol C_v`` (an internal variable) and ``\boldsymbol C = \boldsymbol F^T\boldsymbol F``:
+# ``\Psi = \Psi_\infty(\boldsymbol F) + \frac{\mu_1}{2}(\boldsymbol C:\boldsymbol C_v^{-1} - 3J^{2/3}) - \frac{\varepsilon}{2J}|\boldsymbol H\boldsymbol E_0|^2``, with ``\Psi_\infty``
+# the neo-Hookean energy of tutorial 2. In a time step ``\Delta t``, ``\boldsymbol C_v^{-1} \propto \boldsymbol C_{v,n}^{-1} + (\Delta t/\tau)\,\boldsymbol C^{-1}``
+# (backward Euler from the previous step ``n``, scaled to ``\det\boldsymbol C_v = 1``). Each step is the problem of tutorial 3,
 # ```math
 # \begin{aligned}
 # R &= \int_\Omega \nabla_0 \boldsymbol v : \Psi_{\boldsymbol F} \,\mathrm dV - \int_\Omega \nabla_0 \delta\varphi \cdot \Psi_{\boldsymbol E} \,\mathrm dV , \\
-# K &= \int_\Omega \nabla_0 \boldsymbol v : \Psi_{\boldsymbol F\boldsymbol F} : \nabla_0 \Delta\boldsymbol u \,\mathrm dV + \int_\Omega \nabla_0 \delta\varphi \cdot \Psi_{\boldsymbol E\boldsymbol E}\, \nabla_0 \Delta\varphi \,\mathrm dV \\
-#   &\quad - \int_\Omega \nabla_0 \Delta\varphi \cdot \Psi_{\boldsymbol E\boldsymbol F} : \nabla_0 \boldsymbol v \,\mathrm dV - \int_\Omega \nabla_0 \delta\varphi \cdot \Psi_{\boldsymbol E\boldsymbol F} : \nabla_0 \Delta\boldsymbol u \,\mathrm dV ,
+# K &= \int_\Omega \nabla_0 \boldsymbol v : \Psi_{\boldsymbol F\boldsymbol F} : \nabla_0 \Delta\boldsymbol u \,\mathrm dV + \int_\Omega \nabla_0 \delta\varphi \cdot \Psi_{\boldsymbol E\boldsymbol E}\, \nabla_0 \Delta\varphi \,\mathrm dV
+#   - \int_\Omega \nabla_0 \Delta\varphi \cdot \Psi_{\boldsymbol E\boldsymbol F} : \nabla_0 \boldsymbol v \,\mathrm dV - \int_\Omega \nabla_0 \delta\varphi \cdot \Psi_{\boldsymbol E\boldsymbol F} : \nabla_0 \Delta\boldsymbol u \,\mathrm dV ,
 # \end{aligned}
 # ```
-# with every derivative of ``\Psi`` evaluated at ``(\boldsymbol F, \boldsymbol E_0;\ \boldsymbol F_n, \boldsymbol C_{v,n})``. Once a step has
-# converged, ``\boldsymbol C_v`` is updated and stored for the next one. There is no inertia: time enters only through the
-# dashpot and the voltage, ``\varphi = V_0\min(t/t_r, 1)`` on the top face. After a long time the dashpot has relaxed
-# the branch, and the plate is that of tutorial 3, with ``\Psi_\infty`` alone.
+# with every derivative of ``\Psi`` at ``(\boldsymbol F, \boldsymbol E_0;\ \boldsymbol F_n, \boldsymbol C_{v,n})``; ``\boldsymbol C_v`` is stored after each step.
+# Time enters only through the dashpot and the voltage ``V_0\min(t/t_r, 1)``; after a long time the branch has relaxed
+# and the plate is that of tutorial 3 with ``\Psi_\infty`` alone.
 #
 # ## 1. Mesh
 # The plate of tutorial 3.
@@ -50,7 +44,7 @@ dΩ = Measure(Ω, 2)
 
 # ## 2. Material model
 # `GeneralizedMaxwell` adds viscous branches to an elastic model; the branch is twice as stiff as the equilibrium
-# spring, with ``\tau = 1``. Its derivatives take three more arguments: ``\boldsymbol F_n`` and the internal variable.
+# spring, with ``\tau = 1``. Its derivatives take more arguments: ``\boldsymbol F_n`` and one internal variable per branch.
 # `KernelState` stores that variable at every quadrature point (``\boldsymbol C_v = \boldsymbol I`` at the start).
 viscoelastic = GeneralizedMaxwell(NeoHookean3D(λ=10.0, μ=1.0), ViscousPolyconvex(μ=2.0, τ=1.0))
 material = ElectroMechModel(mechano=viscoelastic, electro=IdealDielectric(ε=1.0))
@@ -101,12 +95,14 @@ end
 solve!(problem; stepping=TimeStepping(Δt=0.5, t_end=20.0), post)
 
 # ## 5. Results
+# Open `results/viscoelastic_creep/plate.pvd` in ParaView to see the plate bend and creep.
+#
 #md # ![Deflection of the free end in time](../assets/viscoelastic_creep_result.svg)
 #nb # ![Deflection of the free end in time](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/viscoelastic_creep_result.svg)
 #
 # At the end of the ramp the plate has reached about half of its final deflection; then it creeps, with a time of
-# about ``\tau(\mu_\infty + \mu_1)/\mu_\infty = 3`` s (the small-strain estimate). The final deflection is that of the
-# elastic plate of tutorial 3, with ``\Psi_\infty`` alone and ``V_0 = 0.1``: −4.4581.
+# about 2.7 s (the small-strain estimate is ``\tau(\mu_\infty + \mu_1)/\mu_\infty = 3`` s). The final deflection is that of the
+# elastic plate of tutorial 3 run with `V0 = 0.1`: −4.4581.
 history = get_history(post)
 for (t, d) in zip(history.time, history.deflection)
   println("t = ", t, "   deflection = ", round(d, sigdigits=5))

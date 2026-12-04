@@ -10,26 +10,20 @@
 # fibre directions as finite element fields, and a pressure that follows the deformed surface.
 #
 # ## The problem
-# The energy is a Mooney–Rivlin matrix plus four families of Holzapfel–Gasser–Ogden fibres with directions
-# ``\boldsymbol M_a`` (axial, circumferential and the two helices; the first two are almost without stiffness here):
+# A Mooney–Rivlin matrix plus four families of Holzapfel–Gasser–Ogden fibres of directions ``\boldsymbol M_a`` (axial,
+# circumferential and two helices; the first two almost without stiffness), with ``I_{4a} = |\boldsymbol F\boldsymbol M_a|^2``:
 # ```math
-# \Psi(\boldsymbol F, \boldsymbol M_1, \dots, \boldsymbol M_4) = \Psi_{\mathrm{MR}}(\boldsymbol F)
-#   + \sum_{a=1}^{4} \frac{c_{1a}}{4c_{2a}}\left(e^{c_{2a}(I_{4a}-1)^2} - 1\right),
-# \qquad I_{4a} = |\boldsymbol F\boldsymbol M_a|^2 .
+# \Psi(\boldsymbol F, \boldsymbol M_1, \dots, \boldsymbol M_4) = \Psi_{\mathrm{MR}}(\boldsymbol F) + \sum_{a=1}^{4} \frac{c_{1a}}{4c_{2a}}\left(e^{c_{2a}(I_{4a}-1)^2} - 1\right) .
 # ```
-# The pressure ``\Lambda p`` acts on the deformed inner surface; with Nanson's formula it is an integral over the
-# reference surface ``\Gamma_i``, of normal ``\boldsymbol N``, with the cofactor ``\boldsymbol H = J\boldsymbol F^{-T}``. The residual
-# and its tangent are
+# The pressure ``\Lambda p`` acts on the deformed inner surface; by Nanson's formula it is an integral over the reference
+# surface ``\Gamma_i`` (normal ``\boldsymbol N``) with the cofactor ``\boldsymbol H = J\boldsymbol F^{-T}``, whose derivative is ``\boldsymbol F\times\nabla_0\Delta\boldsymbol u`` (`×`):
 # ```math
 # \begin{aligned}
-# R &= \int_\Omega \nabla_0\boldsymbol v : \frac{\partial\Psi}{\partial\boldsymbol F} \,\mathrm dV
-#   + \Lambda p \int_{\Gamma_i} (\boldsymbol H\boldsymbol N)\cdot\boldsymbol v \,\mathrm dA , \\
-# K &= \int_\Omega \nabla_0\boldsymbol v : \frac{\partial^2\Psi}{\partial\boldsymbol F\,\partial\boldsymbol F} : \nabla_0\Delta\boldsymbol u \,\mathrm dV
-#   + \Lambda p \int_{\Gamma_i} \big((\boldsymbol F\times\nabla_0\Delta\boldsymbol u)\,\boldsymbol N\big)\cdot\boldsymbol v \,\mathrm dA ,
+# R &= \int_\Omega \nabla_0\boldsymbol v : \frac{\partial\Psi}{\partial\boldsymbol F} \,\mathrm dV + \Lambda p \int_{\Gamma_i} (\boldsymbol H\boldsymbol N)\cdot\boldsymbol v \,\mathrm dA , \\
+# K &= \int_\Omega \nabla_0\boldsymbol v : \frac{\partial^2\Psi}{\partial\boldsymbol F\,\partial\boldsymbol F} : \nabla_0\Delta\boldsymbol u \,\mathrm dV + \Lambda p \int_{\Gamma_i} \big((\boldsymbol F\times\nabla_0\Delta\boldsymbol u)\,\boldsymbol N\big)\cdot\boldsymbol v \,\mathrm dA .
 # \end{aligned}
 # ```
-# where ``\boldsymbol F\times\nabla_0\Delta\boldsymbol u`` (the tensor cross product, `×`) is the derivative of ``\boldsymbol H``.
-# The pressure grows with the load factor ``\Lambda`` from 0 to 1; the ends are clamped. Units: cm and Pa.
+# ``\Lambda`` goes from 0 to 1; the ends are clamped. Units: cm and Pa.
 #
 # ## 1. Mesh
 # By symmetry, a quarter of the tube: the box ``(R_i,R_o)\times(0,\pi/2)\times(0,L)`` in ``(r,\theta,z)``, mapped by `map`
@@ -45,6 +39,7 @@ T = CartesianTags
 labels = get_face_labeling(model)
 add_tag_from_tags!(labels, "inner", T.face0YZ)
 add_tag_from_tags!(labels, "ends", [T.faceXY0⁺; T.faceXY1⁺])
+# A symmetry plane: its face and its edges along z (the edges at the ends belong to "ends", which are fully clamped).
 add_tag_from_tags!(labels, "plane_y", [T.faceX0Z; T.edge00Z; T.edge10Z])          # θ = 0: the plane y = 0
 add_tag_from_tags!(labels, "plane_x", [T.faceX1Z; T.edge01Z; T.edge11Z])          # θ = π/2: the plane x = 0
 Ω = Triangulation(model)
@@ -108,7 +103,8 @@ solve!(problem; stepping=LoadStepping(nsteps=10), post)
 #
 # Each increment of pressure widens the tube a little more than the previous one: the wall gets thinner and its radius
 # larger, so the same pressure stretches it more. Near the full pressure the helical fibres, stretched, take over and
-# the curve starts to turn. The validation example E03 solves the same tube on a finer mesh and finds ``u_r = 0.2607`` cm.
+# the curve starts to turn. The validation example E03 solves the same problem on a finer mesh (2 × 12 × 30 cells) and
+# finds ``u_r = 0.2607`` cm at the full pressure: this coarse mesh is close enough.
 history = get_history(post)
 for (pk, ur) in zip(history.pressure, history.ur)
   println("p = ", round(pk, digits=1), " Pa   u_r = ", round(ur, sigdigits=6), " cm")

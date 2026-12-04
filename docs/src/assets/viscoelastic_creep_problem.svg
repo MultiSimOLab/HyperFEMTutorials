@@ -11,6 +11,14 @@
       <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
     </pattern>
   </defs>
+  <defs>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f4e79"/>
+    </marker>
+    <marker id="arrowk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
   <rect x="90" y="90" width="360" height="20" fill="#cfe0f1" stroke="#1f4e79" stroke-width="1.5"/>
   <rect x="90" y="70" width="360" height="20" fill="#9fc2e3" stroke="#1f4e79" stroke-width="1.5"/>
   <line x1="90" y1="70" x2="450" y2="70" stroke="#d1495b" stroke-width="3"/>
@@ -19,7 +27,12 @@
   <text x="460" y="95" fill="#444">middle: φ = 0</text>
   <rect x="76" y="40" width="12" height="100" fill="url(#hatch)" stroke="#888"/>
   <text x="70" y="30" text-anchor="middle" fill="#444">clamped</text>
-  <text x="270.0" y="134" text-anchor="middle" fill="#1f4e79" font-size="12">the plate of tutorial 3: viscoelastic</text>
+  <text x="270.0" y="134" text-anchor="middle" fill="#1f4e79" font-size="12">the plate of tutorial 3 (length 40, thickness 0.8): viscoelastic</text>
+  <line x1="430" y1="118" x2="430" y2="154" stroke="#1f4e79" stroke-width="2" marker-end="url(#arrowb)"/>
+  <text x="440" y="154" fill="#1f4e79" font-size="12">bends down, more and more</text>
+  <line x1="560" y1="250" x2="600" y2="250" stroke="#444" marker-end="url(#axis)"/>
+  <line x1="560" y1="250" x2="560" y2="210" stroke="#444" marker-end="url(#axis)"/>
+  <text x="604" y="254">z</text><text x="556" y="204">y</text>
   <!-- voltage in time -->
   <line x1="110" y1="240" x2="420" y2="240" stroke="#444" marker-end="url(#axis)"/>
   <line x1="110" y1="240" x2="110" y2="165" stroke="#444" marker-end="url(#axis)"/>

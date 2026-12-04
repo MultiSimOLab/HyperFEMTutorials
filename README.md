@@ -53,7 +53,7 @@ otherwise compete for the cores and become many times slower.
 | 4 | [Free vibration of a cantilever](tutorials/cantilever_vibration.jl) | transient problems: mass, time scheme, time stepping, a history in time |
 | 5 | [Choosing and writing a constitutive model](tutorials/constitutive_models.jl) | calling a model, stresses and tangents at a point, writing your own model and checking it |
 | 6 | [A fibre-reinforced tube under pressure](tutorials/fibre_reinforced_tube.jl) | an anisotropic model, fibre directions as fields, a pressure that follows the surface |
-| 7 | [A magnetic soft beam in a field](tutorials/magnetic_beam.jl) | a hard-magnetic material: an energy of your own in the weak form |
+| 7 | [A magnetic soft beam in a field](tutorials/magnetic_beam.jl) | a hard-magnetic material: a magnetic load written by hand and taken at the previous increment, a Gmsh mesh |
 | 8 | [Creep of a viscoelastic actuator](tutorials/viscoelastic_creep.jl) | viscoelasticity: internal variables at the quadrature points, a time loop without inertia |
 | 9 | [Heating a constrained bar](tutorials/heated_bar.jl) | thermo-mechanics: a coupled temperature field and transient heat conduction |
 
