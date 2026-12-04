@@ -6,7 +6,7 @@ From the root of a clone of the repository, after `julia --project=. -e 'using P
 
 ```
 julia -t 4 --project=. tutorials/hyperelastic_stretch.jl
-julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
+julia -t 4 --project=. validation/E02_Hyperelastic_stretch.jl
 ```
 
 Every script is self-contained. The tutorials write their results to `results/<tutorial>/`, the validation examples
@@ -68,7 +68,7 @@ example several tutorials, or the test groups in parallel), the sparse LU factor
 can become many times slower. Limit the BLAS threads in that case, e.g.
 
 ```
-OPENBLAS_NUM_THREADS=4 julia -t 4 --project=. src/E13_Solvers.jl
+OPENBLAS_NUM_THREADS=4 julia -t 4 --project=. validation/E13_Solvers.jl
 ```
 
 The times written in the headers of the tutorials were measured with 4 Julia threads and 4 BLAS threads
