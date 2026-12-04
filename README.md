@@ -18,7 +18,7 @@ the test suite of this repository.
 
 ## Getting started
 
-Julia 1.12 or later is needed. Clone the repository and install the dependencies (HyperFEM 0.3, HyperFEMKernels 0.2.6, Gridap 0.20.8, …):
+Julia 1.12 or later is needed. Clone the repository and install the dependencies (HyperFEM 0.4, HyperFEMKernels 0.2.6, Gridap 0.20.8, …):
 
 ```
 git clone https://github.com/MultiSimOLab/HyperFEMTutorials.git

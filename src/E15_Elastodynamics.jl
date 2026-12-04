@@ -120,6 +120,9 @@ kinetic(vh) = 0.5 * sum(mass(vh, vh))
 # the solve. With `verbose=1` the solver prints one line per step with ``K``, ``\Pi`` and ``K + \Pi``, and
 # `get_energies` returns the last values (they are tracked only when the solver is verbose). The three
 # integrals of the post-processing are evaluated by Gridap: about 1 ms per step, a few per cent of a step.
+# The histories are pushed into arrays of the run (they start with the initial state, which `get_history` would
+# not hold), and with `vtk=true` the displacement is written at every step (tutorial 02); of the quadratic field
+# the writer keeps the values at the vertices.
 #
 # `backend=:compiled` evaluates the static forms and the mass form with the compiled, threaded kernels of
 # HyperFEMKernels. The forms are built once; at every stage the model only rebinds them to the new time
@@ -136,16 +139,12 @@ function free_vibration(scheme, V0, stepping; verbose=0, vtk=false, name="run")
   uh = get_state(m)
   t, z = [0.0], [0.0]                                          # tip history
   te, Ke, Πe = Float64[], Float64[], Float64[]                 # energies, one step behind
-  function record(post)
-    push!(t, post.Λ[post.iter]); push!(z, tip(uh))
-    push!(te, post.iter == 1 ? 0.0 : post.Λ[post.iter-1])
+  post = PostProcessor(m; filepath=vtk ? outdir : nothing, name) do post
+    push!(t, get_time(post)); push!(z, tip(uh))
+    push!(te, t[end-1])                                        # time of the previous step
     push!(Ke, kinetic(get_velocity(m))); push!(Πe, sum(stored(0.0)(get_previous_state(m))))
-    if vtk
-      pvd = get_pvd(post)
-      pvd[t[end]] = createvtk(Ω, joinpath(outdir, "$(name)_$(post.iter).vtu"), cellfields=["u" => uh], order=2)
-    end
+    write_step(post, Ω, "u" => uh)
   end
-  post = PostProcessor(m, record; is_vtk=vtk, filepath=outdir)
   time = @elapsed (_, flag) = solve!(m; stepping, post)
   push!(te, t[end]); push!(Ke, kinetic(get_velocity(m))); push!(Πe, sum(stored(0.0)(uh)))
   (; flag, t, z, te, Ke, Πe, Etot=Ke .+ Πe, m, time, nsteps=length(t) - 1)
@@ -194,7 +193,7 @@ println(@sprintf("adaptive run: %d steps, Δt ∈ [%.3f, %.3f] (T₁/%.0f … T�
 # should take a fast path (`:linear_maps` or `:factorised`) and nothing should fall back to Gridap. The
 # counters of the midpoint run (after the first run compiled everything) show that the forms are only
 # rebound at every stage (`update_fast`: one per step, plus one for the initial acceleration), never compiled
-# again (`update_full`). HyperFEM 0.3.0 has no
+# again (`update_full`). HyperFEM 0.4.0 has no
 # accessor for the operators of a `TransientModel`: the two lines below read internal fields, and may change.
 op = nm.m.caches.op.inner                                      # static forms (stiffness), internal field
 opM = nm.m.caches.opM                                          # mass form, internal field
@@ -253,7 +252,7 @@ excess(r) = maximum(r.Etot) / r.Etot[1] - 1
 @assert excess(ga) < 1e-10 && loss(ga) > 1e-3 "generalised-α(0.5): no dissipation (loss $(loss(ga)), excess $(excess(ga)))"
 @assert excess(lg) < 1e-10 && loss(lg) > 0 "large amplitude: energy above the initial one (excess $(excess(lg)))"
 
-# (c) Regression values (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# (c) Regression values (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 println(@sprintf("regression: Tnm = %.10e, z_end = %.10e, loss_ga = %.10e, zmax(large) = %.10e",
                  Tnm, nm.z[end], loss(ga), maximum(lg.z)))
 reference = FAST ? (Tnm=3.8396008005e+02, z_end=9.9400476022e-03, loss_ga=6.9292171059e-03, z_large=2.4515873351e+00) :

@@ -15,7 +15,8 @@
 #
 # **What you will learn**
 # - boundary terms and lumped (0D) models in a `TransientModel`: Robin outlet conditions and backflow
-#   stabilisation in the weak form, and an explicit 3D–0D coupling through the `presolver` and `internal` hooks;
+#   stabilisation in the weak form, and an explicit 3D–0D coupling through the hooks `presolver` and `on_converged`
+#   of `solve!`;
 # - a time-dependent Dirichlet condition, `BoundaryCondition(tag, profile, t -> Q(t))`;
 # - the compiled backend of HyperFEMKernels (`backend=:compiled`) for a 3D stabilised flow problem, and how to
 #   check that it takes its fast paths (`HyperFEMKernels.work_summary`);
@@ -254,14 +255,14 @@ end
 # costs about 0.06 s, as much as one assembly of the Jacobian, so a direct solver is the right choice at this
 # size (tutorial 13 shows the iterative solvers for larger problems).
 #
-# The 0D models are advanced with two hooks. `presolver(t, Δt)` runs before every attempt of a step: it
-# computes the compliance pressures of the attempt from the flow rates of the last accepted state.
-# `internal(xh, xh⁻)` runs when the step is accepted: it makes them the new accepted values. With a fixed time
-# step there are no rejected attempts, but the pair `Pc`/`Pcn` keeps the coupling right if a step were halved.
+# The 0D models are advanced with two hooks of `solve!`. `presolver(t, Δt)` runs before every attempt of a step:
+# it computes the compliance pressures of the attempt from the flow rates of the last accepted state.
+# `on_converged(xh, xh⁻)` runs when the step is accepted, after the post-processor: it makes them the new accepted
+# values. With a fixed time step there are no rejected attempts, but the pair `Pc`/`Pcn` keeps the coupling right
+# if a step were halved.
 nls = NewtonRaphson(LUSolver(); verbose=0)
 accept_windkessel(xh, xh⁻) = (Pcn .= Pc)
-flow = TransientModel(res, jac, U, V, D_bc; scheme=BDF(2), tangent_update=:step, nls=nls,
-                      backend=:compiled, internal=accept_windkessel)
+flow = TransientModel(res, jac, U, V, D_bc; scheme=BDF(2), tangent_update=:step, nls=nls, backend=:compiled)
 # The flow rates of the last accepted state are computed once, by the post-processing function below (which
 # runs after every accepted step), and kept in `Qn` (zero at rest, before the first step).
 Qn = zeros(length(outs))
@@ -272,38 +273,35 @@ function windkessel!(t, Δt)
 end
 
 # ## Post-processing
-# After every step we store the inflow rate (measured on the solution), the four outflow rates, the
-# compliance pressures, the outlet pressures ``P_{c,i} + Z_iQ_i``, the mean pressure on the inlet and the
-# largest velocity component; the flow is written to VTK a few times per cycle.
+# After every step (the post-processor of tutorial 02) we keep the inflow rate (measured on the solution), the
+# four outflow rates, the compliance pressures, the outlet pressures ``P_{c,i} + Z_iQ_i``, the mean pressure on the
+# inlet, the largest velocity component and the wall-clock time of the step; the flow is written to VTK a few
+# times per cycle (`when`). The function also stores the outflow rates in `Qn`, for the next `presolver`.
 Δt = 0.005
 nsteps = FAST ? 10 : round(Int, Tc / Δt)
 vtk_every = FAST ? nsteps : 20
-hist = (t=Float64[], qin=Float64[], qout=Vector{Float64}[], Pc=Vector{Float64}[], Pout=Vector{Float64}[],
-        pin=Float64[], umax=Float64[], wall=Float64[])
 tclock = Ref(time())
-function record(post)
-  uh, ph = get_state(flow)
-  t = post.Λ[end]
+post = PostProcessor(flow; filepath=outdir, name="aorta", when=Every(vtk_every)) do post
+  uh, ph = get_state(post)
   q = [flux(uh, i) for i in eachindex(outs)]
   Qn .= q
-  push!(hist.t, t); push!(hist.qin, -sum(∫(uh ⋅ nin)dΓin)); push!(hist.qout, q); push!(hist.Pc, copy(Pc))
-  push!(hist.Pout, Pc .+ Z .* q); push!(hist.pin, sum(∫(ph)dΓin) / Ain)
-  push!(hist.umax, maximum(abs, get_free_dof_values(uh))); push!(hist.wall, time() - tclock[])
+  qin, pin = -sum(∫(uh ⋅ nin)dΓin), sum(∫(ph)dΓin) / Ain
+  wall = time() - tclock[]
   tclock[] = time()
-  if FAST || post.iter % 10 == 0
-    @printf("step %3d  t = %.3f s  Q_in = %6.1f ml/s  Q_out = %s ml/s  P_in = %5.1f mmHg  %.2f s\n", post.iter, t,
-            hist.qin[end] / 1e3, string(round.(q ./ 1e3, digits=1)), hist.pin[end] / mmHg, hist.wall[end])
+  if FAST || get_step(post) % 10 == 0
+    @printf("step %3d  t = %.3f s  Q_in = %6.1f ml/s  Q_out = %s ml/s  P_in = %5.1f mmHg  %.2f s\n", get_step(post),
+            get_time(post), qin / 1e3, string(round.(q ./ 1e3, digits=1)), pin / mmHg, wall)
   end
-  if post.iter % vtk_every == 0
-    get_pvd(post)[t] = createvtk(Ω, joinpath(outdir, "aorta_$(post.iter)"), cellfields=["u" => uh, "p" => ph])
-  end
+  write_step(post, Ω, "u" => uh, "p" => ph)
+  (; qin, qout=q, Pc=copy(Pc), Pout=Pc .+ Z .* q, pin, umax=maximum(abs, get_free_dof_values(uh)), wall)
 end
-post = PostProcessor(flow, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 println("$(num_cells(Ω)) tetrahedra, $(num_free_dofs(U)) free dofs, $nsteps steps of $Δt s")
 tclock[] = time()
-x, flag = solve!(flow; stepping=TimeStepping(; Δt=Δt, t_end=nsteps * Δt), post=post, presolver=windkessel!)
+x, flag = solve!(flow; stepping=TimeStepping(; Δt=Δt, t_end=nsteps * Δt), post, presolver=windkessel!,
+                 on_converged=accept_windkessel)
+hist = get_history(post)                                        # (; step, time, qin, qout, Pc, Pout, pin, umax, wall)
 steady = hist.wall[3:end]                                       # the first two steps compile
 @printf("mean time per step after the first two: %.3f s\n", sum(steady) / length(steady))
 
@@ -316,10 +314,10 @@ steady = hist.wall[3:end]                                       # the first two 
 # ``9\cdot 10^{-13}`` for the mass balance), and the budget inherits that error.
 qout_sum = [sum(q) for q in hist.qout]
 mass_err = maximum(abs.(hist.qin .- qout_sum)) / Qmax
-inflow_err = maximum(abs.(hist.qin .- Qin.(hist.t))) / Qmax
+inflow_err = maximum(abs.(hist.qin .- Qin.(hist.time))) / Qmax
 println("max |Q_in - ΣQ_out| / Q_max = $mass_err,  max |Q_in - Q(t)| / Q_max = $inflow_err")
 @assert flag == 1 "the time loop did not complete"
-@assert length(hist.t) == nsteps "a time step was bisected"
+@assert length(hist.time) == nsteps "a time step was bisected"
 @assert mass_err < 1e-10 "mass is not conserved: max |Q_in - ΣQ_out| / Q_max = $mass_err"
 @assert inflow_err < 1e-10 "the inflow rate differs from Q(t): $inflow_err"
 
@@ -344,7 +342,7 @@ Pall = reduce(vcat, hist.Pout)
 @assert all(p -> 50mmHg < p < 180mmHg, hist.pin) "inlet pressure out of the physiological range"
 @assert maximum(hist.umax) < 3000 "velocity above 3 m/s"
 
-# **Regression values** of the final state (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
+# **Regression values** of the final state (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
 # macOS arm64): the norm of the vector of free values (dominated by the pressures, in Pa) and the mean inlet
 # pressure (Pa), after 10 steps (FAST) and after one cycle.
 println("regression: ‖x‖ = $(norm(x)), Pc = $(hist.Pc[end]), P_in = $(hist.pin[end])")
@@ -430,6 +428,9 @@ end
 #   is in `examples/aorta_cfd/aorta_flow.jl` of HyperFEMKernels.jl, which also compares the assembly of that
 #   P2–P1 problem with Gridap and with HyperFEMKernels.
 # - `backend=:lazy` assembles with Gridap: same solution, slower steps.
+# - Smaller output for long runs: `PostProcessor(...; writer=(; format=:vtkhdf, precision=Float32))` writes every
+#   step into one file, `aorta.vtkhdf`, with the mesh written once and the values in single precision (it needs the
+#   HDF5 package, added to the environment and loaded with `using HDF5`; ParaView 5.12 or later reads it).
 # - Tutorial 11 validates the same formulation against the cylinder benchmark.
 # - References: I. E. Vignon-Clementel et al., *Outflow boundary conditions for three-dimensional finite element
 #   modeling of blood flow and pressure in arteries*, Comput. Methods Appl. Mech. Eng. 195 (2006) 3776–3796,

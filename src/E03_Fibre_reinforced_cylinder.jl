@@ -187,25 +187,23 @@ comp_model = StaticNonlinearModel(res, jac, U, V, D_bc; nls=nls, backend=:compil
 uh = get_state(comp_model)
 
 # ## Post-processing
-# After every converged increment: the pressure and the radial displacement at the three probes, and
-# the displacement and fibre fields in a VTK file.
-pressures, ur_history = Float64[], Vector{Float64}[]
-function record(post)
-  Λ = post.Λ[post.iter]
-  push!(pressures, Λ * p_final)
-  push!(ur_history, radial(uh))
-  pvd = get_pvd(post)
-  pvd[Λ] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"),
-    cellfields=["u" => uh, "M_axial" => fibres[1], "M_circ" => fibres[2], "M_helix+" => fibres[3], "M_helix-" => fibres[4]])
+# After every converged increment (the post-processor of tutorial 02): the pressure and the radial displacement at
+# the three probes, and the displacement and fibre fields in a VTK file (of the quadratic fields, the values at the
+# vertices).
+post = PostProcessor(comp_model; filepath=outdir, name="tube") do post
+  uh = get_state(post)
+  write_step(post, Ω, "u" => uh, "M_axial" => fibres[1], "M_circ" => fibres[2], "M_helix+" => fibres[3],
+             "M_helix-" => fibres[4])
+  (; pressure=get_time(post) * p_final, ur=radial(uh))
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # The pressure is applied in equal increments; an increment whose Newton iteration fails is halved
 # (up to five times in a row). The load does not enter through Dirichlet values, so `ProjectDirichlet`
 # is not needed here.
 nsteps = FAST ? 4 : 20
-x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=nsteps, maxbisec=5), post=post)   # also closes the .pvd
+x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=nsteps, maxbisec=5), post)   # also closes the .pvd
+pressures, ur_history = get_history(post).pressure, get_history(post).ur
 for (pk, ur) in zip(pressures, ur_history)
   println("p = $(round(pk, digits=1)) Pa   u_r(Ri, L/2) = $(round(ur[2], sigdigits=10)) cm")
 end
@@ -214,7 +212,7 @@ end
 # (a) The isotropic tube matches Lamé's solution within 0.5 % (measured: 0.13 % FAST, 0.19 % full; the rest is
 # discretisation and the small geometric nonlinearity; trilinear elements, about 1.5 % too stiff, would fail). (b) The discrete problem is invariant under rotations about the axis, so the radial
 # displacement is the same at the three probes and there is no twist. (c) A regression value of the
-# final radial displacement (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# final radial displacement (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 @assert flag_lame == 1 && flag == 1 "the load stepping did not reach Λ = 1"
 @assert abs(ur_lame[2] / (A * Ri + B / Ri) - 1) < 0.005 "isotropic tube away from Lamé's solution"
 ur_end = ur_history[end]

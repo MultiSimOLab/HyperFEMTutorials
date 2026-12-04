@@ -143,23 +143,21 @@ nls = NewtonRaphson(LUSolver(); maxiter=20, atol=1e-10, rtol=1e-8, verbose=true)
 comp_model = StaticNonlinearModel(res, jac, U, V, Du; nls=nls, xh=uh, xh⁻=uh⁻, backend=:compiled)
 
 # ## Post-processing
-# After every increment: the displacement of the middle of the free end, ``(L, 0)``, and the VTK files.
+# After every increment (the post-processor of tutorial 02): the applied flux density, the displacement of the
+# middle of the free end, ``(L, 0)``, and the VTK files.
 tip = Point(L, 0.0)
-field, tip_u = Float64[], VectorValue{2,Float64}[]
-function record(post)
-  Λ = post.Λ[post.iter]
-  push!(field, Λ * Banorm / μ0)                                # applied flux density, T
-  push!(tip_u, uh(tip))
-  pvd = get_pvd(post)
-  pvd[Λ] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"), cellfields=["u" => uh])
+post = PostProcessor(comp_model; filepath=outdir, name="beam") do post
+  uh = get_state(post)
+  write_step(post, Ω, "u" => uh)
+  (; field=get_time(post) * Banorm / μ0, tip_u=uh(tip))      # field: applied flux density, T
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # Twenty equal increments, as in the paper; one bisection at most. The beam is so soft that the first
 # increments need many Newton iterations, and with five increments the first one diverges. The whole run takes
 # seconds, so the FAST mode of the test suite runs this same case.
-x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=20, maxbisec=1), post=post)
+x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=20, maxbisec=1), post)
+field, tip_u = get_history(post).field, get_history(post).tip_u
 
 for (b, w) in zip(field, tip_u)
   println("B = $(round(1e3b, sigdigits=4)) mT   tip displacement = ($(round(w[1]*1e3, sigdigits=6)), $(round(w[2]*1e3, sigdigits=6))) mm")

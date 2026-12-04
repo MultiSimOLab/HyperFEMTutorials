@@ -61,8 +61,9 @@ k = (Kinematics(Mechano, Solid), Kinematics(Electro, Solid))
 
 # ## Boundary conditions
 # The full case stops at 0.25 instead of the 0.3 of tutorial 04: with the fibres, Newton's iterations diverge
-# at about 0.27 (the iterations of the previous increments already converge erratically) and, in HyperFEM 0.3.0,
-# the run ends with an uncaught `SingularException` of the LU factorisation instead of a bisection.
+# at about 0.27 (the iterations of the previous increments already converge erratically). Up to 0.3 the load
+# stepping still gets through, by bisecting that increment once (the residual becomes `NaN` and the increment is
+# halved), but 0.25 keeps the run away from that region.
 V0 = FAST ? 0.1 : 0.25                                         # voltage between the electrodes
 nsteps = FAST ? 5 : 20
 Du = BoundaryConditions(BoundaryCondition("fixedup", [0.0, 0.0, 0.0]))
@@ -112,22 +113,19 @@ xh = get_state(comp_model)
 uh, φh = xh
 
 # ## Post-processing
-# The mean displacement of the free end at every increment, and the VTK files (with the fibre field).
+# The mean displacement of the free end at every increment, and the VTK files with the fibre field (tutorial 02).
 Γtip = BoundaryTriangulation(model, tags="tip")
 dΓtip = Measure(Γtip, 2 * order)
 Atip = sum(∫(1.0)dΓtip)
-voltage, tip_u = Float64[], VectorValue{3,Float64}[]
-function record(post)
-  Λ = post.Λ[post.iter]
-  push!(voltage, Λ * V0)
-  push!(tip_u, sum(∫(uh)dΓtip) / Atip)
-  pvd = get_pvd(post)
-  pvd[Λ] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"), cellfields=["u" => uh, "φ" => φh, "N" => Nh])
+post = PostProcessor(comp_model; filepath=outdir, name="plate") do post
+  uh, φh = get_state(post)
+  write_step(post, Ω, "u" => uh, "φ" => φh, "N" => Nh)
+  (; voltage=get_time(post) * V0, tip_u=sum(∫(uh)dΓtip) / Atip)
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
-x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=nsteps, maxbisec=5), ProjectDirichlet=true, post=post)
+x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=nsteps, maxbisec=5), ProjectDirichlet=true, post)
+voltage, tip_u = get_history(post).voltage, get_history(post).tip_u
 
 for (vo, w) in zip(voltage, tip_u)
   println("V = $(round(vo, digits=4))   mean tip displacement (u_x, u_y, u_z) = $(round.(Tuple(w), sigdigits=6))")
@@ -148,7 +146,7 @@ println("asymmetry max|u(p) - mirrored u(p')| = $(asym)   tip u = $(tip_u[end])"
 @assert tip_uy < 0 "the plate does not bend towards -y"
 @assert asym > 1e-2 * abs(tip_uy) "the fibres do not break the symmetry about x = 4"
 
-# **Regression** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
+# **Regression** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64).
 nu = norm(get_free_dof_values(uh))
 println("‖u‖ = $(nu)")
 nu_ref, tip_ref = FAST ? (41.0162661692127, [0.03549296225574539, -3.9131266697605196, -0.08863170134311517]) :

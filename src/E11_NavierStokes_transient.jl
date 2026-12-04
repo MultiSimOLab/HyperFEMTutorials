@@ -194,27 +194,24 @@ function coefficients(xh, Ū)
   (; cD, cL, Δp)
 end
 
-# After every step the drag coefficient is stored (`post.Λ` holds the times of the accepted steps) and the
-# last state is written to VTK.
+# After every step (the post-processor of tutorial 02) the drag coefficient is kept, and the last state, at
+# ``t = 12\,\Delta t`` (`when=At(...)`), is written to VTK.
 Ū = 2Um / 3
 Δt, nsteps = 0.5, 12
-cD_history = Float64[]
-function record(post)
-  xh = get_state(flow)
-  push!(cD_history, coefficients(xh, Ū).cD)
-  t = post.Λ[end]
-  println("step $(post.iter)  t = $t s  C_D = $(cD_history[end])")
-  if post.iter == nsteps
-    get_pvd(post)[t] = createvtk(Ω, joinpath(outdir, "re20"), cellfields=["u" => xh[1], "p" => xh[2]])
-  end
+post = PostProcessor(flow; filepath=outdir, name="re20", when=At(nsteps * Δt)) do post
+  uh, ph = get_state(post)
+  write_step(post, Ω, "u" => uh, "p" => ph)
+  cD = coefficients((uh, ph), Ū).cD
+  println("step $(get_step(post))  t = $(get_time(post)) s  C_D = $cD")
+  (; cD)
 end
-post = PostProcessor(flow, record; is_vtk=true, filepath=outdir)
 
 # ## Solve: case 2D-1 (Re = 20)
 # The flow starts from rest and reaches the steady state in a few seconds; the time step is large
 # (``\Delta t = 0.5`` s) because only the final state matters here.
 HyperFEMKernels.reset_counters!()
-t2d1 = @elapsed x, flag = solve!(flow; stepping=TimeStepping(; Δt=Δt, t_end=nsteps * Δt), post=post)
+t2d1 = @elapsed x, flag = solve!(flow; stepping=TimeStepping(; Δt=Δt, t_end=nsteps * Δt), post)
+cD_history = get_history(post).cD
 re20 = coefficients(get_state(flow), Ū)
 println("2D-1: C_D = $(re20.cD), C_L = $(re20.cL), Δp = $(re20.Δp)  (reference 5.5795, 0.0106, 0.1175)")
 println("2D-1: $nsteps steps in $(round(t2d1, digits=2)) s (the first ones include compilation)")
@@ -284,8 +281,8 @@ end
 # oscillates with its final amplitude after some 3 s. Only the inflow changes: new boundary conditions,
 # spaces and model, with the same `res` and `jac`.
 # The time step resolves the shedding period (about 0.33 s) with some 30 steps. We record the force
-# coefficients and the pressure difference at every step, and write the flow every few steps during the
-# last period.
+# coefficients and the pressure difference at every step, and write the flow every three steps during the
+# last period (`At` with a range of times).
 if !FAST
   Um2 = 1.5                                                    # m/s: Re = 100
   Ū2 = 2Um2 / 3
@@ -302,19 +299,16 @@ if !FAST
   flow2 = TransientModel(res, jac, U2, V2, D2; scheme=BDF(2), tangent_update=:step, nls=nls, backend=:compiled)
 
   Δt2, t_end2 = 0.01, 8.0
-  ts, cDs, cLs, Δps = Float64[], Float64[], Float64[], Float64[]
-  function record2(post)
-    xh = get_state(flow2)
-    c = coefficients(xh, Ū2)
-    t = post.Λ[end]
-    push!(ts, t); push!(cDs, c.cD); push!(cLs, c.cL); push!(Δps, c.Δp)
-    post.iter % 50 == 0 && println("t = $(round(t, digits=2)) s  C_D = $(c.cD)  C_L = $(c.cL)")
-    if t > t_end2 - 0.34 && post.iter % 3 == 0
-      get_pvd(post)[t] = createvtk(Ω, joinpath(outdir, "re100_$(post.iter)"), cellfields=["u" => xh[1], "p" => xh[2]])
-    end
+  post2 = PostProcessor(flow2; filepath=outdir, name="re100", when=At(t_end2-0.33:0.03:t_end2)) do post
+    uh, ph = get_state(post)
+    write_step(post, Ω, "u" => uh, "p" => ph)
+    c = coefficients((uh, ph), Ū2)
+    get_step(post) % 50 == 0 && println("t = $(round(get_time(post), digits=2)) s  C_D = $(c.cD)  C_L = $(c.cL)")
+    c                                                          # (; cD, cL, Δp)
   end
-  post2 = PostProcessor(flow2, record2; is_vtk=true, filepath=outdir)
   t2d2 = @elapsed x2, flag2 = solve!(flow2; stepping=TimeStepping(; Δt=Δt2, t_end=t_end2), post=post2)
+  h2 = get_history(post2)
+  ts, cDs, cLs, Δps = h2.time, h2.cD, h2.cL, h2.Δp
   println("2D-2: $(length(ts)) steps in $(round(t2d2, digits=1)) s, $(round(t2d2 / length(ts), digits=3)) s per step")
 end
 

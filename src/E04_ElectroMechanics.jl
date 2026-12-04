@@ -137,25 +137,23 @@ xh = get_state(comp_model)                                     # (u, φ) of the 
 uh, φh = xh
 
 # ## Post-processing
-# After every converged increment: the voltage, the mean deflection ``u_y`` of the free end, and the VTK files.
+# After every converged increment (the post-processor of tutorial 02): the voltage, the mean deflection ``u_y`` of
+# the free end, and the VTK files. The state of a multi-field problem is the pair of fields.
 Γtip = BoundaryTriangulation(model, tags="tip")
 dΓtip = Measure(Γtip, 2 * order)
 Atip = sum(∫(1.0)dΓtip)
 ey = VectorValue(0.0, 1.0, 0.0)
-voltage, tip_uy = Float64[], Float64[]
-function record(post)
-  Λ = post.Λ[post.iter]
-  push!(voltage, Λ * V0)
-  push!(tip_uy, sum(∫(uh ⋅ ey)dΓtip) / Atip)
-  pvd = get_pvd(post)
-  pvd[Λ] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"), cellfields=["u" => uh, "φ" => φh])
+post = PostProcessor(comp_model; filepath=outdir, name="plate") do post
+  uh, φh = get_state(post)
+  write_step(post, Ω, "u" => uh, "φ" => φh)
+  (; voltage=get_time(post) * V0, tip_uy=sum(∫(uh ⋅ ey)dΓtip) / Atip)
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # The potential grows with ``\Lambda``; `ProjectDirichlet=true` (tutorial 02) starts each increment from a linear
 # prediction of the effect of the new electrode voltage on both fields.
-x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=nsteps, maxbisec=5), ProjectDirichlet=true, post=post)
+x, flag = solve!(comp_model; stepping=LoadStepping(nsteps=nsteps, maxbisec=5), ProjectDirichlet=true, post)
+voltage, tip_uy = get_history(post).voltage, get_history(post).tip_uy
 
 for (vo, w) in zip(voltage, tip_uy)
   println("V = $(round(vo, digits=4))   mean tip deflection u_y = $(round(w, sigdigits=8))")
@@ -189,7 +187,7 @@ println("tip u_y = $(tip_uy[end])   u_y(2ΔV)/u_y(ΔV) = $(ratio)   mean u_x = $
 @assert abs(ratio - 4) < 0.05 "the deflection does not grow as V² at small voltages (ratio $ratio)"
 @assert abs(ux_mean) < 1e-8 * abs(tip_uy[end]) "the solution is not symmetric about x = 4"
 
-# **Regression** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): norm of the
+# **Regression** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): norm of the
 # final displacement (free values) and mean deflection of the free end.
 nu = norm(get_free_dof_values(uh))
 println("‖u‖ = $(nu)")
@@ -199,9 +197,10 @@ nu_ref, tip_ref = FAST ? (45.90961930695172, -4.4581346161107) : (394.0592455194
 
 # ## Going further
 # - Raise the voltage: the stiffness of the plate drops as the field grows and, past a critical voltage, the
-#   Newton iterations fail (electro-mechanical instability). In HyperFEM 0.3.0 such a failure can end the run
-#   with an uncaught `SingularException` of the LU factorisation instead of a bisection of the increment.
-#   `HessianRegularization(physmodel)` and the hybrid Newton of tutorial 06 are the tools to go beyond it.
+#   Newton iterations fail (electro-mechanical instability). The failed increments are bisected until `maxbisec`,
+#   and `solve!` then returns `flag = 0` with the last converged state: with `V0 = 0.6` and 20 increments the run
+#   stops at about 0.35. `HessianRegularization(physmodel)` and the hybrid Newton of tutorial 06 are the tools to
+#   go beyond it.
 # - Solve the two fields one after the other instead of together: `StaggeredModel` (tutorial 09).
 # - Tutorial 05 adds a fibre family to the same plate; tutorial 13 replaces `LUSolver` by block-preconditioned
 #   Krylov solvers (`AMGSolver(U)`, `PETScSolver(U)`) for this kind of multi-field problem.

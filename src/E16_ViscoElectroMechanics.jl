@@ -16,7 +16,8 @@
 # **What you will learn**
 # - generalised Maxwell viscoelasticity (`GeneralizedMaxwell`, `ViscousPolyconvex`) inside an
 #   electro-mechanical model (`ElectroMechModel`);
-# - internal variables stored at the quadrature points (`CellState`) and updated once per accepted time step;
+# - internal variables stored at the quadrature points (`KernelState`) and updated once per accepted time step
+#   (`state_updater`);
 # - `TransientModel` with the `QuasiStatic` scheme: a time loop without inertia, where time enters through the
 #   material (``\Delta t`` in the viscous update) and through a time-dependent voltage;
 # - graded time steps with `TimeStepping(; grow, Δtmax, tstops)` to cover two relaxation times in a few steps;
@@ -161,11 +162,12 @@ dΩ = Measure(Ω, 2 * order)
 println("free dofs: ", num_free_dofs(U), " (u: ", num_free_dofs(U[1]), ", φ: ", num_free_dofs(U[2]), ")")
 
 # ## Internal variables
-# `CellState(physmodel, dΩ)` creates one internal variable per viscous branch at every quadrature point,
-# initialised to ``\boldsymbol C_{v,a} = \boldsymbol I`` (the plate starts relaxed). With `backend=:compiled` they
-# are stored as dense arrays that the compiled kernels read directly, and their update runs as a compiled kernel
-# too. `A` is a tuple with one state per branch.
-A = CellState(physmodel, dΩ; backend=:compiled)
+# `KernelState(physmodel, dΩ)` (of HyperFEMKernels) creates one internal variable per viscous branch at every
+# quadrature point, initialised to ``\boldsymbol C_{v,a} = \boldsymbol I`` (the plate starts relaxed). They are
+# stored as dense arrays that the compiled kernels read directly, and their update runs as a compiled kernel too
+# (`CellState(physmodel, dΩ)` would store them for Gridap's lazy evaluation instead: the storage decides who
+# updates them). `A` is a tuple with one state per branch.
+A = KernelState(physmodel, dΩ)
 
 # ## Weak form
 # A `TransientModel` passes to the forms a time context `ctx`: the time ``t_{n+1}`` (`ctx.t`), the step
@@ -193,41 +195,30 @@ end
 
 # The update of the internal variables, called by the driver once per **accepted** step with the new state
 # `xh` and the state of the previous step `xh⁻` (a failed attempt leaves them untouched). The arguments are
-# those of the energy: ``\boldsymbol F_{n+1}``, ``\boldsymbol E_{0,n+1}`` and ``\boldsymbol F_n`` (the electric field is
-# not used by the update, but it is part of the call: without it, HyperFEM 0.3.0 does nothing and does not complain,
-# and the internal variables keep their initial value, which turns the viscous branches into elastic springs).
-internal(xh, xh⁻) = update_state!(physmodel, A, F ∘ ∇(xh[1])', E ∘ ∇(xh[2]), F ∘ ∇(xh⁻[1])'; backend=:compiled)
+# those of the energy: ``\boldsymbol F_{n+1}``, ``\boldsymbol E_{0,n+1}`` and ``\boldsymbol F_n``. The electric field is
+# not used by the update, but it is part of the call: without it `update_state!` throws an `ArgumentError` (HyperFEM
+# 0.3.0 did nothing and did not complain, which turned the viscous branches into elastic springs).
+update_internal(xh, xh⁻) = update_state!(physmodel, A, F ∘ ∇(xh[1])', E ∘ ∇(xh[2]), F ∘ ∇(xh⁻[1])')
 
 # ## Solver and computational model
 # `TransientModel` with `scheme=QuasiStatic()` is the time loop of a problem without inertia. `physics` receives
-# `update_time_step!(physics, Δt)` before every attempt; `internal` is the update above. With `backend=:compiled`
-# the forms are compiled once; at every step they are only rebound to the new previous state and internal
-# variables (we check it at the end).
+# `update_time_step!(physics, Δt)` before every attempt; `state_updater` is the update above, which the model calls
+# after every accepted step (after the post-processor, and before the `on_converged` hook of `solve!`, if any).
+# With `backend=:compiled` the forms are compiled once; at every step they are only rebound to the new previous
+# state and internal variables (we check it at the end).
 nls = NewtonRaphson(LUSolver(); maxiter=20, atol=1e-12, rtol=1e-9, verbose=1)
-creep = TransientModel(res, jac, U, V, D_bc; scheme=QuasiStatic(), nls=nls, physics=physmodel, internal=internal,
-                       backend=:compiled)
+creep = TransientModel(res, jac, U, V, D_bc; scheme=QuasiStatic(), nls=nls, physics=physmodel,
+                       state_updater=update_internal, backend=:compiled)
 
 # ## Post-processing
-# After every accepted step: the time, the voltage, the mean deflection ``u_z`` of the free end and the wall-clock
-# time (to measure the cost of a step); the VTK files every few steps. The post-processing runs before the update
-# of the internal variables.
+# After every accepted step (the post-processor of tutorial 02): the voltage, the mean deflection ``u_z`` of the
+# free end and the wall-clock time (to measure the cost of a step); the VTK files every few steps and at the end
+# of the hold. The post-processor runs before the update of the internal variables. It is built in the next
+# section, after `t_end`.
 Γtip = BoundaryTriangulation(model, tags="tip")
 dΓtip = Measure(Γtip, 2 * order)
 ez = VectorValue(0.0, 0.0, 1.0)
 ramp_voltage = EvolutionFunctions.ramp(t_r)
-times, voltage, tip_uz, wall = Float64[], Float64[], Float64[], Float64[]
-function record(post)
-  t = post.Λ[post.iter]
-  xh = get_state(creep)
-  push!(times, t)
-  push!(voltage, V0 * ramp_voltage(t))
-  push!(tip_uz, sum(∫(xh[1] ⋅ ez)dΓtip) / (W * H))
-  push!(wall, time())
-  if post.iter % 5 == 1
-    get_pvd(post)[t] = createvtk(Ω, joinpath(outdir, "creep_$(post.iter).vtu"), cellfields=["u" => xh[1], "φ" => xh[2]])
-  end
-end
-post = PostProcessor(creep, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # The time scales go from the ramp and ``\tau_1`` (about a second) to ``\lambda_2`` (40 s), and the hold must last
@@ -245,9 +236,18 @@ t_end = FAST ? 250.0 : 400.0                                   # s: about 6 λ�
 Δtmax = 10.0
 stepping = FAST ? TimeStepping(; Δt=0.1, t_end, grow=1.3, Δtmax, tstops=(t_r,), maxbisec=4) :
                   TimeStepping(; Δt=0.05, t_end, grow=1.1, Δtmax, tstops=(t_r,), maxbisec=4)
+# Of the quadratic fields, `write_step` keeps the values at the vertices.
+post = PostProcessor(creep; filepath=outdir, name="creep", when=(Every(5), At(t_end))) do post
+  uh, φh = get_state(post)
+  t = get_time(post)
+  write_step(post, Ω, "u" => uh, "φ" => φh)
+  (; voltage=V0 * ramp_voltage(t), tip_uz=sum(∫(uh ⋅ ez)dΓtip) / (W * H), wall=time())
+end
 HyperFEMKernels.reset_counters!()
-t_solve = @elapsed x, flag = solve!(creep; stepping, post=post)
+t_solve = @elapsed x, flag = solve!(creep; stepping, post)
 work = HyperFEMKernels.counters()
+(; voltage, tip_uz, wall) = get_history(post)
+times = get_history(post).time
 nsteps = length(times)
 t_step = sort(diff(wall))[cld(nsteps - 1, 2)]                  # median wall-clock time of a step (the first compiles)
 @printf("%d steps in %.1f s (%.1f ms per step, median)\n", nsteps, t_solve, 1e3 * t_step)
@@ -323,7 +323,7 @@ c_inst = μ∞ / (μ∞ + μ₁ + μ₂)
 # (`update_full`). The forms were generated when the model was built; during the loop the functions generated
 # (`codegen`) are two per step: the update of the internal variables of each branch is generated again at every
 # call from the same expression, which finds the compiled code already there (about 1 ms per step, against tens
-# of milliseconds for the Newton iterations). HyperFEM 0.3.0 has no
+# of milliseconds for the Newton iterations). HyperFEM 0.4.0 has no
 # accessor for the operator of a `TransientModel`: `creep.caches.op.inner` is an internal field and may change.
 ws = HyperFEMKernels.work_summary(creep.caches.op.inner)
 foreach(g -> println("  ", g.kind, " group ", g.group, ": ", g.cells, " cells × ", g.points, " points, path ", g.path), ws.groups)
@@ -333,7 +333,7 @@ println("  Gridap fallbacks: residual $(ws.fallback_residual), Jacobian $(ws.fal
 @assert work.update_full == 0 "the compiled forms were compiled again during the time loop"
 @assert work.update_fast == nsteps "the compiled forms were not rebound once per step"
 
-# **Regression** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): deflection at
+# **Regression** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64): deflection at
 # the end of the ramp and at the end of the hold, and the equilibrium deflection.
 println("regression: tip u_z(t_r) = $(tip_uz[i_r]), u_z(t_end) = $(tip_uz[end]), u_z,eq = $(tip_eq), steps = $(nsteps)")
 tipr_ref, tipend_ref, tipeq_ref, nsteps_ref = FAST ?

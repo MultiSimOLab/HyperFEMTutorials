@@ -375,7 +375,7 @@ amg_per_newton = mech["CG + AMG, rigid modes"].krylov / mech["CG + AMG, rigid mo
 println("CG + AMG (rigid modes): $(round(amg_per_newton, digits=1)) iterations per Newton iteration")
 amg_band = FAST ? (17.0, 28.0) : (25.0, 42.0)          # measured: 22.7 (FAST), 33.8 (full)
 @assert amg_band[1] ≤ amg_per_newton ≤ amg_band[2] "CG + AMG iterations per Newton iteration out of the band $amg_band"
-# Regression values of the LU solution (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
+# Regression values of the LU solution (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0,
 # macOS arm64).
 xref_mech, xref_em = FAST ? (0.6610687966879161, 0.10822488398193163) : (4.59603534564497, 0.8492741596170085)
 println("‖x‖ bar = $(norm(mech["LU"].x)), ‖x‖ box = $(norm(em["LU"].x))")

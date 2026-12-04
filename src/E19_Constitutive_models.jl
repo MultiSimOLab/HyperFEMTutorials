@@ -98,12 +98,15 @@ dF = 1e-6 * TensorValue(1.0, -2.0, 0.5, 0.3, 1.0, -0.7, 0.2, 0.4, -1.0)
 println("‖P(F + dF) - P(F) - A:dF‖ / ‖A:dF‖ = ", norm(∂Ψ∂F(F + dF) - ∂Ψ∂F(F) - ∂Ψ∂FF(F) ⋅² dF) / norm(∂Ψ∂FF(F) ⋅² dF))
 
 # ## The model catalogue
-# The 3D hyperelastic models of HyperFEM 0.3.0 (their code is in HyperFEM's
+# The 3D hyperelastic models of HyperFEM 0.4.0 (their code is in HyperFEM's
 # `src/PhysicalModels/MechanicalModels.jl`; some, like `?Yeoh3D` or `?EightChain`, have docstrings), all with a
 # shear modulus close to 1 kPa and a bulk penalty ``\lambda = 100`` kPa (nearly incompressible):
 # - `NeoHookean3D(λ, μ)`: ``\tfrac{\mu}{2}(I_1-3) - \mu\ln J + \tfrac{\lambda}{2}(J-1)^2``;
 # - `MooneyRivlin3D(λ, μ1, μ2)`: ``\tfrac{\mu_1}{2}(I_1-3) + \tfrac{\mu_2}{2}(I_2-3) - (\mu_1+2\mu_2)\ln J + \tfrac{\lambda}{2}(J-1)^2``;
 # - `Yeoh3D(λ, C10, C20, C30)`: ``\sum_{k} C_{k0}(I_1-3)^k - 2C_{10}\ln J + \tfrac{\lambda}{2}(J-1)^2``;
+# - `Gent3D(λ, μ, Jm, γ)`: ``-\tfrac{\mu J_m}{2}\ln\left(1 - \tfrac{I_1-3}{J_m}\right) - \mu\ln J
+#   + \lambda(J^\gamma + J^{-\gamma}) - 2\lambda``, with ``J_m`` the limit of ``I_1 - 3`` (not in the tables below:
+#   the user model `MyGent3D` is the same isochoric energy);
 # - `EightChain(μ, N)`: Arruda–Boyce in the isochoric invariant ``\bar I_1 = J^{-2/3} I_1`` only, so it needs
 #   a volumetric term: here `+ VolumetricEnergy(λ)`, ``\tfrac{\lambda}{2}(J-1)^2``;
 # - `IncompressibleNeoHookean3D(λ, μ, δ)`: neo-Hookean in ``\bar I_1`` with a regularised ``J`` (parameter
@@ -116,8 +119,10 @@ println("‖P(F + dF) - P(F) - A:dF‖ / ‖A:dF‖ = ", norm(∂Ψ∂F(F + dF) 
 #   volumetric term of their own and are added to an isotropic matrix.
 #
 # **Adding models.** `+` composes an isotropic model with another isotropic one (the result is isotropic) or
-# with an anisotropic one (the result takes the fibre directions as extra arguments). `Gent` exists only in
-# 2D (`Gent2D`, plane strain); a 3D Gent model is written below as the example of a user model.
+# with an anisotropic one (the result takes the fibre directions as extra arguments). HyperFEM's `Gent3D` (new in
+# 0.4.0) has the volumetric energy of `Gent2D`, ``\lambda(J^\gamma + J^{-\gamma}) - 2\lambda``; below we write a
+# 3D Gent model with the volumetric term of the models above as the example of a user model, `MyGent3D` (its own
+# name, not to clash with the exported `Gent3D`).
 const N_fibre = e1                                             # fibres along the loading direction
 const N4 = (e1, VectorValue(0.0, 1.0, 1.0), VectorValue(1.0, 1.0, 0.0), VectorValue(1.0, 0.0, 1.0))
 
@@ -141,14 +146,14 @@ const N4 = (e1, VectorValue(0.0, 1.0, 1.0), VectorValue(1.0, 1.0, 0.0), VectorVa
 # exported by HyperFEM). The three functions read only their argument and the parameters captured from the
 # struct, never a non-constant global variable (a non-constant global has an unknown type, so every call
 # that reads it is resolved at run time and is many times slower); so they compile to allocation-free code.
-struct Gent3D <: HyperFEM.PhysicalModels.IsoElastic
+struct MyGent3D <: HyperFEM.PhysicalModels.IsoElastic
   μ::Float64
   Jm::Float64
   λ::Float64
 end
-Gent3D(; μ::Float64, Jm::Float64, λ::Float64) = Gent3D(μ, Jm, λ)
+MyGent3D(; μ::Float64, Jm::Float64, λ::Float64) = MyGent3D(μ, Jm, λ)
 
-function (obj::Gent3D)()
+function (obj::MyGent3D)()
   μ, Jm, λ = obj.μ, obj.Jm, obj.λ
   J(F) = det(F)
   H(F) = det(F) * inv(F)'
@@ -186,7 +191,7 @@ models = [
   (name="Yeoh3D",             model=Yeoh3D(λ=100.0, C10=0.5, C20=0.02, C30=0.001),            args=()),
   (name="EightChain+Vol",     model=EightChain(μ=1.0, N=8.0) + VolumetricEnergy(λ=100.0),    args=()),
   (name="IncompNeoHookean3D", model=IncompressibleNeoHookean3D(λ=100.0, μ=1.0),             args=()),
-  (name="Gent3D (user)",      model=Gent3D(μ=1.0, Jm=20.0, λ=100.0),                         args=()),
+  (name="MyGent3D (user)",      model=MyGent3D(μ=1.0, Jm=20.0, λ=100.0),                       args=()),
   (name="NH+TransvIso",       model=nh + TransverseIsotropy3D(μ=0.5, α1=1.5, α2=1.3),        args=(N_fibre,)),
   (name="NH+HGO_1Fiber",      model=nh + HGO_1Fiber(c1=1.0, c2=0.2),                         args=(N_fibre,)),
   (name="NH+HGO_4Fibers",     model=nh + HGO_4Fibers(c1=[2.0, 1.0, 1.0, 1.0], c2=[0.5, 0.5, 0.5, 0.5]), args=N4),
@@ -293,7 +298,7 @@ closed_forms = [
   ("NeoHookean3D",   NeoHookean3D(λ=100.0, μ=1.0),                    (I1, I2) -> (0.5, 0.0)),
   ("MooneyRivlin3D", MooneyRivlin3D(λ=100.0, μ1=0.7, μ2=0.3),         (I1, I2) -> (0.35, 0.15)),
   ("Yeoh3D",         Yeoh3D(λ=100.0, C10=0.5, C20=0.02, C30=0.001),    (I1, I2) -> (0.5 + 0.04 * (I1 - 3) + 0.003 * (I1 - 3)^2, 0.0)),
-  ("Gent3D (user)",  Gent3D(μ=1.0, Jm=20.0, λ=100.0),                  (I1, I2) -> (0.5 / (1 - (I1 - 3) / 20.0), 0.0)),
+  ("MyGent3D (user)",  MyGent3D(μ=1.0, Jm=20.0, λ=100.0),                (I1, I2) -> (0.5 / (1 - (I1 - 3) / 20.0), 0.0)),
 ]
 max_err_a = 0.0
 for (name, model, W) in closed_forms
@@ -396,12 +401,12 @@ let (Ψa, Pa, Aa) = models[end-1].model(), (Ψb, Pb, Ab) = models[end].model(), 
   @assert Ψa(F, N4...) ≈ Ψb(F, N4...) && Pa(F, N4...) ≈ Pb(F, N4...) && Aa(F, N4...) ≈ Ab(F, N4...)
 end
 
-# **(c) Regression values** (HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64):
+# **(c) Regression values** (HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64):
 # the nominal stress at ``\lambda = 2`` in uniaxial tension with free lateral faces. Point arithmetic without
 # BLAS: the tolerance is tighter than in the FE tutorials.
 P11_ref = Dict("NeoHookean3D" => 1.748762315869, "MooneyRivlin3D" => 1.487635363752,
                "Yeoh3D" => 2.071539451067, "EightChain+Vol" => 1.844431004853,
-               "IncompNeoHookean3D" => 1.731210061009, "Gent3D (user)" => 1.943697469481,
+               "IncompNeoHookean3D" => 1.731210061009, "MyGent3D (user)" => 1.943697469481,
                "NH+TransvIso" => 3.705533075008, "NH+HGO_1Fiber" => 38.046647102346)
 for (j, m) in enumerate(iso_models)
   @printf("%-20s  P11(λ = 2) = %.12f kPa   λt = %.12f\n", m.name, table_uni[end, j], table_lat[end, j])
@@ -419,17 +424,16 @@ end
 # between Julia versions and platforms (the table below was measured with Julia 1.13 on macOS arm64), so a
 # zero-allocation assertion could fail on another machine for reasons that have nothing to do with the
 # model. Composite models (`+`) and `HGO_4Fibers`, whose parameters are `Vector`s, are not `isbits`
-# structs, but their stress functions still do not allocate, with one exception (measured).
+# structs, but their stress functions still do not allocate (measured).
 #
-# **The exception: `+` with four fibre families.** In HyperFEM 0.3.0, `nh + HGO_4Fibers(...)` allocates at
-# every evaluation: 720 bytes per stress and 1920 bytes per tangent, and its tangent takes about twice as long
-# as that of the same material written as `FibreReinforced` (663 ns against 327 ns in our measurement). This is
-# a known issue of the library, and a fix is pending in HyperFEM; the model is correct (it passes every check
-# above) and remains a valid choice.
-# `+` builds `(F, N...) -> Ψ1(F) + Ψ2(F, N...)`, and Julia does not specialise a function on a `Vararg`
-# argument that it only passes on to another function (Julia manual, Performance tips, «Be aware of when
-# Julia avoids specializing»): the call with four fibres goes through a generic method. With one fibre the
-# compiler still inlines it. The lesson for your own models is in `FibreReinforced` above: declaring
+# **Forwarded arguments.** A composite model calls the functions of its parts with the fibre directions it
+# receives, `(F, N...) -> Ψ1(F) + Ψ2(F, N...)`, and Julia does not specialise a function on a `Vararg` argument
+# that it only passes on to another function (Julia manual, Performance tips, «Be aware of when Julia avoids
+# specializing»): with four fibres the call would go through a generic method. Up to HyperFEM 0.3.0 that is what
+# `nh + HGO_4Fibers(...)` did: it allocated 720 bytes per stress and 1920 bytes per tangent, and its tangent took
+# about twice as long as that of `FibreReinforced`. HyperFEM 0.4.0 declares the forwarded arguments (HyperFEM
+# #306): in the table below the two allocate nothing and take the same time (about 66 ns per stress and 260 ns
+# per tangent in our measurement). The lesson for your own models is in `FibreReinforced` above: declaring
 # `N::Vararg{Any,K}` forces the specialisation, with the same energy and stresses and no allocation. Writing
 # the sum of the two models with explicit arguments has the same effect.
 function allocations(f, F, args)
@@ -456,12 +460,12 @@ end
 # ## Going further
 # - `SecondPiola(model)` gives ``\Psi``, ``\boldsymbol S`` and ``\partial\boldsymbol S/\partial\boldsymbol C``
 #   as functions of ``\boldsymbol C = \boldsymbol F^T\boldsymbol F`` for the models that implement it
-#   (`IsochoricNeoHookean3D` in 0.3.0).
+#   (`IsochoricNeoHookean3D` in 0.4.0).
 # - Coupled models follow the same pattern with more arguments: `ElectroMechModel` returns derivatives with
 #   respect to ``(\boldsymbol F, \boldsymbol E)`` (tutorials 04 and 05), `MagnetoMechModel` with respect to
 #   ``(\boldsymbol F, \boldsymbol{\mathcal H})`` (tutorials 08 and 09), and the viscous models take the previous
 #   deformation and an internal variable (tutorial 16).
-# - Put the user model in a simulation: replace `NeoHookean3D` by `Gent3D(μ=1.0, Jm=20.0, λ=100.0)` in
+# - Put the user model in a simulation: replace `NeoHookean3D` by `MyGent3D(μ=1.0, Jm=20.0, λ=100.0)` in
 #   tutorial 02; for a homogeneous bar the force–stretch curve is the uniaxial column above.
 # - The derivative checks of the library itself are in HyperFEM's
 #   `test/ConstitutiveModelsTests/DerivativeConsistencyTests.jl`.

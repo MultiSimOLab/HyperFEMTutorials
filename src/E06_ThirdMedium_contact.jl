@@ -201,21 +201,23 @@ end
 φpiston = unit_y_on(["Imposed_Y_fixed_X", "Imposed_Y_free_X"])
 φclamp = unit_y_on(["Fixed_XY"])
 
-# After every converged increment we store the piston displacement and both reactions (the piston pushes down,
-# so its force is ``-\boldsymbol R\cdot\boldsymbol\varphi``) and write the displacement and ``J`` every few increments.
-uy_d, fpiston, fclamp = Float64[], Float64[], Float64[]
+# After every converged increment (the post-processor of tutorial 02) we store the piston displacement and both
+# reactions (the piston pushes down, so its force is ``-\boldsymbol R\cdot\boldsymbol\varphi``), and every few
+# increments and at the last one (`when`) we write the displacement and ``J``.
+#
+# ``J = \det\boldsymbol F`` is not a finite element function but an operation on the gradient of one. The writer
+# reads finite element functions from their degrees of freedom; a field like ``J`` it would have to evaluate through
+# Gridap at the vertices and average over the cells around each one (slow, with a warning). With linear triangles
+# ``J`` is constant in each cell, so we interpolate it into the space of piecewise constants `VJ` (P0, cell data in
+# the file), which is exact. `is_write_step(post)` tells whether `when` selects this increment: the interpolation is
+# only done when the file is written.
+VJ = FESpace(Ω, ReferenceFE(lagrangian, Float64, 0), conformity=:L2)
 vtkevery = FAST ? 5 : 25
-function record(post)
-  Λ = post.Λ[post.iter]
-  push!(uy_d, Λ * ū / d)
-  push!(fpiston, -sum(res(Λ)(uh, φpiston)) / fcr)
-  push!(fclamp, sum(res(Λ)(uh, φclamp)) / fcr)
-  if post.iter % vtkevery == 0
-    pvd = get_pvd(post)
-    pvd[Λ] = createvtk(Ω, joinpath(outdir, "step_$(post.iter).vtu"), cellfields=["u" => uh, "J" => det ∘ Fu(uh)])
-  end
+post = PostProcessor(comp_model; filepath=outdir, name="piston", when=(Every(vtkevery), At(1.0))) do post
+  uh, Λ = get_state(post), get_time(post)
+  is_write_step(post) && write_step(post, Ω, "u" => uh, "J" => interpolate_everywhere(det ∘ Fu(uh), VJ))
+  (; uy_d=Λ * ū / d, fpiston=-sum(res(Λ)(uh, φpiston)) / fcr, fclamp=sum(res(Λ)(uh, φclamp)) / fcr)
 end
-post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 
 # ## Solve
 # FAST: 15 equal increments up to ``1.5\,d``, just past the buckling of the column. Full: 400 increments up to
@@ -224,8 +226,9 @@ post = PostProcessor(comp_model, record; is_vtk=true, filepath=outdir)
 # the linearised effect of the new piston position (tutorial 02), scaled down if needed so that no element is inverted.
 stepping = FAST ? LoadStepping(nsteps=15, maxbisec=5) : LoadStepping(nsteps=400, maxbisec=5, grow=1.5)
 nbisect = Ref(0)
-t_solve = @elapsed x, flag = solve!(comp_model; stepping=stepping, ProjectDirichlet=true, post=post,
+t_solve = @elapsed x, flag = solve!(comp_model; stepping=stepping, ProjectDirichlet=true, post,
                                     on_bisection=(Λ, ΔΛ) -> nbisect[] += 1)   # also closes the .pvd
+(; uy_d, fpiston, fclamp) = get_history(post)
 @printf("solve: %.1f s, %d increments, %d bisections\n", t_solve, length(uy_d), nbisect[])
 
 open(joinpath(outdir, "force_displacement.csv"), "w") do io
@@ -266,7 +269,7 @@ imax = argmax(fpiston)
 @printf("maximum force f/f_cr = %.4f at u_y/d = %.3f\n", fpiston[imax], uy_d[imax])
 @printf("‖u‖ = %.10f   f/f_cr at the end = %.10f\n", norm(get_free_dof_values(uh)), fpiston[end])
 
-# **Regression** (FAST; HyperFEM 0.3.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64), and,
+# **Regression** (FAST; HyperFEM 0.4.0, HyperFEMKernels 0.2.6, Gridap 0.20.8, Julia 1.13.0, macOS arm64), and,
 # in the full run, the **first snap**: the column touches the walls, the force rises steeply and then drops when the
 # column snaps into a new shape: the maximum of the force is reached before ``3.4\,d``, and the force at ``4\,d`` is
 # below it.
