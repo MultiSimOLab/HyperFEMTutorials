@@ -39,8 +39,9 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2
 | 11 | [Unsteady flow around a cylinder](tutorials/unsteady_cylinder.md) | transient Navier–Stokes: forms with the time context of a step, stabilised linear elements, a benchmark value |
 | 12 | [Changing the linear solver](tutorials/linear_solvers.md) | an iterative solver from PETSc: conjugate gradients with algebraic multigrid and the rigid-body modes |
 | 13 | [Contact through a third medium](tutorials/third_medium_contact.md) | contact without contact search: two subdomains, a facet (skeleton) term, a line search that keeps elements valid |
+| 14 | [Solving two fields in turn](tutorials/staggered_two_fields.md) | a staggered solution: three problems solved in turn (`StaggeredModel`), states shared between them, values moved between meshes |
 
-The validation examples cover the rest of HyperFEM; the staggered solution of coupled fields (E09) is, for now, only a validation example.
+The validation examples cover the rest of HyperFEM.
 
 ## Validation examples
 

@@ -2,7 +2,8 @@
 #
 # A slender column in a box is pushed down by a piston. It buckles, bends until it touches the walls, and folds
 # against them. No contact search is needed: the space around the column is meshed and filled with a *third medium*,
-# so soft that it carries almost no force until it is squeezed flat. We follow the force on the piston.
+# so soft that it carries almost no force until it is squeezed flat. We follow the force on the piston. This is an
+# advanced tutorial: it brings several new ideas at once, the tools that contact through a third medium needs.
 #
 #md # ![The column, the third medium and the piston](../assets/third_medium_contact_problem.svg)
 #nb # ![The column, the third medium and the piston](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/third_medium_contact_problem.svg)
@@ -82,6 +83,8 @@ energy(Λ) = u -> ∫(Ψs ∘ (F ∘ ∇(u)'))dΩs + ∫(Ψm ∘ (F ∘ ∇(u)')
 # `InjectivityLS` shortens it so that ``J \ge 10^{-6}`` at the points of `injectivity`, then halves it until the
 # energy decreases enough (Armijo). When the tangent is indefinite its step may not lower the energy: `HybridTangent`
 # then turns the `switch` on until the residual has dropped by `hybback`. Increments grow by 1.5 after easy ones.
+# The other options (`β`, `αmin`, `atol_projected`, `neasy`, `ΔΛmax`) are those of E06; their docstrings
+# (`?InjectivityLS`, `?HybridTangent`, `?LoadStepping` in the REPL) explain them.
 const fcr = π^2 * (20μ / 3) * (0.1^3 / 12) / 0.9^2
 ls = InjectivityLS(jmin=1e-6, armijo=true, β=1 - 1e-6, ρ=0.5, maxiter=20, αmin=1e-16)
 tangent = HybridTangent(hybback=1e-2, atol_projected=1e-3 * fcr)
