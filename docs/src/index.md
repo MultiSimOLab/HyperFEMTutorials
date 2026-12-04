@@ -5,10 +5,10 @@ Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl), a libra
 hyperelastic materials: thermo-, electro- and magneto-mechanics at finite strains, contact, fluids, transient
 problems and solvers for large systems.
 
-Every tutorial is a self-contained Julia script in the [`src/`](https://github.com/MultiSimOLab/HyperFEMTutorials/tree/main/src)
-folder of the repository. Its page explains the problem, the equations and every step of the code, and links to a
-Jupyter notebook generated from the same script. Each script ends with quantitative checks of its result (exact
-solutions, published benchmarks, conservation laws), which are also the test suite of the repository.
+New to HyperFEM? Start with the **tutorials**: short scripts, in order, each with the problem, the theory it needs
+and a simple implementation. The **validation examples** solve larger problems in full and check their results
+against exact solutions, published benchmarks and conservation laws; they are also the test suite of the
+repository. Every page links to its source and to a Jupyter notebook generated from the same script.
 
 ## Getting started
 
@@ -16,7 +16,7 @@ solutions, published benchmarks, conservation laws), which are also the test sui
 git clone https://github.com/MultiSimOLab/HyperFEMTutorials.git
 cd HyperFEMTutorials
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
-julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
+julia -t 4 --project=. tutorials/hyperelastic_stretch.jl
 ```
 
 The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2.6 and Gridap 0.20.8. See
@@ -24,7 +24,15 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4, HyperFEMKernels 0.2
 
 ## Tutorials
 
-| Nº | Tutorial | What it shows |
+| | Tutorial | What you learn |
+|:--:|:--|:--|
+| 1 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.md) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
+
+More tutorials are on the way; until then, the validation examples cover the rest of HyperFEM.
+
+## Validation examples
+
+| Nº | Example | What it shows |
 |:--:|:--|:--|
 | 01 | [Poisson equation](tutorials/E01_Poisson.md) | linear problems, Dirichlet and Neumann conditions, convergence under refinement |
 | 02 | [Uniaxial stretch of a hyperelastic bar](tutorials/E02_Hyperelastic_stretch.md) | constitutive models, load stepping, Newton–Raphson, post-processing |

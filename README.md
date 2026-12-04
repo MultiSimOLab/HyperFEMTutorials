@@ -10,11 +10,15 @@ Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl), a libra
 hyperelastic materials: thermo-, electro- and magneto-mechanics at finite strains, contact, fluids, transient problems
 and solvers for large systems.
 
-Every tutorial is a self-contained Julia script in [`src/`](src/). The
-[documentation](https://multisimolab.github.io/HyperFEMTutorials/dev/) turns each one into a page that explains the
-problem, the equations and every step of the code, with a Jupyter notebook generated from the same script. Each script
-ends with quantitative checks of its result (exact solutions, published benchmarks, conservation laws), which are also
-the test suite of this repository.
+Two kinds of self-contained Julia scripts:
+
+- **Tutorials** ([`tutorials/`](tutorials/)): short scripts to learn HyperFEM, in order, each with the problem, the
+  theory it needs and a simple implementation. Start here.
+- **Validation examples** ([`src/`](src/)): larger problems solved in full, with quantitative checks of their results
+  (exact solutions, published benchmarks, conservation laws), which are also the test suite of this repository.
+
+The [documentation](https://multisimolab.github.io/HyperFEMTutorials/dev/) turns each script into a page, with a
+Jupyter notebook generated from the same script.
 
 ## Getting started
 
@@ -26,20 +30,28 @@ cd HyperFEMTutorials
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Run a tutorial from the root of the repository (several tutorials use threads):
+Run a tutorial or a validation example from the root of the repository (several use threads):
 
 ```
+julia -t 4 --project=. tutorials/hyperelastic_stretch.jl
 julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
 ```
 
-Results (VTK files for [ParaView](https://www.paraview.org/), CSV tables) are written to `data/sims/<tutorial>/`.
-With `HYPERFEM_TUTORIALS_FAST=1` every tutorial runs a reduced case that finishes in a few minutes at most. When several
+The tutorials write their results (VTK files for [ParaView](https://www.paraview.org/)) to `results/<tutorial>/`, the
+validation examples (VTK files, CSV tables) to `data/sims/<example>/`.
+With `HYPERFEM_TUTORIALS_FAST=1` every validation example runs a reduced case that finishes in a few minutes at most. When several
 Julia processes run at the same time, limit the BLAS threads (`OPENBLAS_NUM_THREADS=4`): the sparse LU factorisations
 otherwise compete for the cores and become many times slower.
 
 ## Tutorials
 
-| Nº | Tutorial | What it shows |
+| | Tutorial | What you learn |
+|:--:|:--|:--|
+| 1 | [Stretching a hyperelastic bar](tutorials/hyperelastic_stretch.jl) | a constitutive model, loads that grow, the nonlinear solver, post-processing |
+
+## Validation examples
+
+| Nº | Example | What it shows |
 |:--:|:--|:--|
 | 01 | [Poisson equation](src/E01_Poisson.jl) | linear problems, Dirichlet and Neumann conditions, convergence under refinement |
 | 02 | [Uniaxial stretch of a hyperelastic bar](src/E02_Hyperelastic_stretch.jl) | constitutive models, load stepping, Newton–Raphson, post-processing |
@@ -70,7 +82,7 @@ Every page of the documentation links to a Jupyter notebook (not executed) gener
 
 ```
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl notebooks     # writes notebooks/E<NN>_<Name>.ipynb
+julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb and notebooks/E<NN>_<Name>.ipynb
 ```
 
 ## Tests
@@ -79,8 +91,9 @@ julia --project=docs docs/make.jl notebooks     # writes notebooks/E<NN>_<Name>.
 julia -t 4 --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-runs every tutorial in its reduced case. `HYPERFEM_TUTORIALS_GROUP` (`basics`, `coupled`, `contact`, `fluids`,
-`solvers`, `dynamics`) and `HYPERFEM_TUTORIALS_ONLY` (e.g. `E02,E10`) select tutorials; `HYPERFEM_TUTORIALS_PETSC=0`
+runs every tutorial as published and every validation example in its reduced case. `HYPERFEM_TUTORIALS_GROUP`
+(`tutorials`, `basics`, `coupled`, `contact`, `fluids`, `solvers`, `dynamics`) and `HYPERFEM_TUTORIALS_ONLY` (e.g.
+`E02,E10` or `hyperelastic`) select them; `HYPERFEM_TUTORIALS_PETSC=0`
 skips the parts that use PETSc. See [Running and testing](https://multisimolab.github.io/HyperFEMTutorials/dev/running/).
 
 ## How to cite

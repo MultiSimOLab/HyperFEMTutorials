@@ -1,18 +1,30 @@
 """
     HyperFEMTutorials
 
-Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl). Each tutorial is a self-contained
-script `src/E<NN>_<Name>.jl` that can be run on its own (`julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl`).
-This module only lists them, for the test suite and the documentation, and runs them on demand.
+Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl). Two kinds of self-contained scripts:
+short tutorials to learn HyperFEM, `tutorials/<name>.jl` ([`SHORT_TUTORIALS`](@ref)), and validation examples,
+`src/E<NN>_<Name>.jl` ([`TUTORIALS`](@ref)), complete cases with quantitative checks. Each can be run on its own
+(`julia -t 4 --project=. tutorials/hyperelastic_stretch.jl`). This module only lists them, for the test suite and
+the documentation, and runs them on demand.
 """
 module HyperFEMTutorials
 
-export TUTORIALS, tutorial_path, run_tutorial
+export SHORT_TUTORIALS, TUTORIALS, tutorial_path, run_tutorial
+
+"""
+    SHORT_TUTORIALS
+
+The short tutorials, in the order of learning: script `file` (in `tutorials/`), `title` and `example`, the
+validation example that solves the same problem in full (a file of [`TUTORIALS`](@ref)).
+"""
+const SHORT_TUTORIALS = [
+  (file="hyperelastic_stretch.jl", title="Stretching a hyperelastic bar", example="E02_Hyperelastic_stretch.jl"),
+]
 
 """
     TUTORIALS
 
-One entry per tutorial: `number`, script `file`, `title` and `group` (`:basics`, `:coupled`, `:contact`,
+The validation examples (in `src/`), one entry each: `number`, script `file`, `title` and `group` (`:basics`, `:coupled`, `:contact`,
 `:fluids`, `:solvers`, `:dynamics`). The test suite groups them by `group`; the documentation uses the same order.
 """
 const TUTORIALS = [
@@ -36,17 +48,26 @@ const TUTORIALS = [
   (number=19, file="E19_Constitutive_models.jl",         title="Constitutive models: energies, stresses and tangents", group=:basics),
 ]
 
-"Absolute path of the script of tutorial `n` (its number) or of the tutorial whose file name starts with `n`."
+"""
+Absolute path of a script: the short tutorial named `n` (its file name without `.jl`, e.g. `"hyperelastic_stretch"`),
+or the validation example with number `n` or whose file name starts with `n` (e.g. `"E02"`).
+"""
 function tutorial_path(n)
-  t = n isa Integer ? only(filter(t -> t.number == n, TUTORIALS)) : only(filter(t -> startswith(t.file, n), TUTORIALS))
-  joinpath(@__DIR__, t.file)
+  if n isa AbstractString
+    s = filter(t -> splitext(t.file)[1] == n, SHORT_TUTORIALS)
+    isempty(s) || return joinpath(dirname(@__DIR__), "tutorials", only(s).file)
+  end
+  ts = n isa Integer ? filter(t -> t.number == n, TUTORIALS) : filter(t -> startswith(t.file, n), TUTORIALS)
+  length(ts) == 1 || throw(ArgumentError("no single script for $(repr(n)): tutorials " *
+    join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E19 (number or prefix)"))
+  joinpath(@__DIR__, only(ts).file)
 end
 
 """
     run_tutorial(n; fast=false)
 
-Run tutorial `n` (number or file-name prefix such as `"E02"`) in a fresh module. With `fast = true` the reduced
-case of the test suite is run (environment variable `HYPERFEM_TUTORIALS_FAST=1`). Returns the module, whose
+Run a script in a fresh module: a short tutorial (`"hyperelastic_stretch"`) or a validation example (number or
+file-name prefix such as `"E02"`). With `fast = true` a validation example runs the reduced case of the test suite (environment variable `HYPERFEM_TUTORIALS_FAST=1`). Returns the module, whose
 global variables hold the results of the script.
 """
 function run_tutorial(n; fast::Bool=false)

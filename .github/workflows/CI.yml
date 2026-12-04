@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ['1']
-        group: [basics, coupled, contact, fluids, solvers, dynamics]
+        group: [tutorials, basics, coupled, contact, fluids, solvers, dynamics]
         include:
           # the minimum supported Julia version, on the most common group
           - version: '1.12'

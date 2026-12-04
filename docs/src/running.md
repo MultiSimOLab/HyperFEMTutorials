@@ -1,15 +1,16 @@
 # Running and testing
 
-## Running a tutorial
+## Running a tutorial or a validation example
 
 From the root of a clone of the repository, after `julia --project=. -e 'using Pkg; Pkg.instantiate()'`:
 
 ```
+julia -t 4 --project=. tutorials/hyperelastic_stretch.jl
 julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
 ```
 
-Every script is self-contained. Results (VTK files, CSV tables) are written to `data/sims/<tutorial>/`, which is
-not versioned; open the `.pvd` collections with [ParaView](https://www.paraview.org/). The files of a run are named
+Every script is self-contained. The tutorials write their results to `results/<tutorial>/`, the validation examples
+(VTK files, CSV tables) to `data/sims/<example>/`; neither is versioned; open the `.pvd` collections with [ParaView](https://www.paraview.org/). The files of a run are named
 by its post-processor and the step, `<name>_0001.vtu`, `<name>_0002.vtu`, ..., and listed with their load factor or time in `<name>.pvd`. Several tutorials assemble
 or solve with threads: start Julia with `-t 4` or `-t auto`.
 
@@ -17,13 +18,14 @@ From the Julia REPL the same can be done with
 
 ```julia
 using HyperFEMTutorials
-run_tutorial(2)              # or run_tutorial("E02")
-run_tutorial(2; fast=true)   # reduced case
+run_tutorial("hyperelastic_stretch")   # a tutorial
+run_tutorial(2)                         # a validation example, or run_tutorial("E02")
+run_tutorial(2; fast=true)              # its reduced case
 ```
 
 ## Reduced cases
 
-With the environment variable `HYPERFEM_TUTORIALS_FAST=1` every tutorial runs a reduced case (coarser mesh, fewer
+With the environment variable `HYPERFEM_TUTORIALS_FAST=1` every validation example runs a reduced case (coarser mesh, fewer
 steps) that finishes in a few minutes at most. The test suite uses them.
 
 ## Notebooks
@@ -34,7 +36,7 @@ paths to `data/` work:
 
 ```
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl notebooks     # writes notebooks/E<NN>_<Name>.ipynb
+julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb and notebooks/E<NN>_<Name>.ipynb
 ```
 
 The notebooks are not executed: run the cells in order. Select a Julia kernel with threads (for example created
@@ -47,9 +49,10 @@ the repository in the first cell (`using Pkg; Pkg.activate("..")`).
 julia -t 4 --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-runs every tutorial in its reduced case in a fresh module; the checks of each tutorial (its `@assert`s) are the
-tests. Environment variables: `HYPERFEM_TUTORIALS_GROUP` (`basics`, `coupled`, `contact`, `fluids`, `solvers`,
-`dynamics`), `HYPERFEM_TUTORIALS_ONLY` (comma-separated prefixes, e.g. `E02,E10`), `HYPERFEM_TUTORIALS_FAST=0`
+runs every tutorial as published and every validation example in its reduced case, each in a fresh module; their
+`@assert`s are the tests. Environment variables: `HYPERFEM_TUTORIALS_GROUP` (`tutorials`, `basics`, `coupled`,
+`contact`, `fluids`, `solvers`, `dynamics`), `HYPERFEM_TUTORIALS_ONLY` (comma-separated prefixes, e.g. `E02,E10` or
+`hyperelastic`), `HYPERFEM_TUTORIALS_FAST=0`
 (the documented cases) and `HYPERFEM_TUTORIALS_PETSC=0` (skip the parts that use PETSc).
 
 ## PETSc

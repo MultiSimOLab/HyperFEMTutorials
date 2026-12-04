@@ -1,7 +1,8 @@
 # Environments (not versioned: [compat] in Project.toml fixes the versions)
 Manifest.toml
 
-# Results of the tutorials
+# Results of the tutorials and validation examples
+results/
 data/sims/
 
 # Documentation build and generated pages/notebooks
