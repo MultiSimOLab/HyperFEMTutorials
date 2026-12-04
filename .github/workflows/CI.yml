@@ -58,7 +58,7 @@ jobs:
       - uses: julia-actions/cache@v2
       - uses: julia-actions/julia-buildpkg@v1
       - name: E13 with its output visible (diagnosis of PETSc on Linux)
-        run: HYPERFEM_TUTORIALS_FAST=1 julia --project=. src/E13_Solvers.jl
+        run: HYPERFEM_TUTORIALS_FAST=1 julia --project=. validation/E13_Solvers.jl
         continue-on-error: true
       - uses: julia-actions/julia-runtest@v1
         with:

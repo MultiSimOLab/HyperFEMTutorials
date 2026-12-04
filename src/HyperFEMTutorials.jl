@@ -3,7 +3,7 @@
 
 Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl). Two kinds of self-contained scripts:
 short tutorials to learn HyperFEM, `tutorials/<name>.jl` ([`SHORT_TUTORIALS`](@ref)), and validation examples,
-`src/E<NN>_<Name>.jl` ([`TUTORIALS`](@ref)), complete cases with quantitative checks. Each can be run on its own
+`validation/E<NN>_<Name>.jl` ([`TUTORIALS`](@ref)), complete cases with quantitative checks. Each can be run on its own
 (`julia -t 4 --project=. tutorials/hyperelastic_stretch.jl`). This module only lists them, for the test suite and
 the documentation, and runs them on demand.
 """
@@ -37,7 +37,7 @@ const SHORT_TUTORIALS = [
 """
     TUTORIALS
 
-The validation examples (in `src/`), one entry each: `number`, script `file`, `title` and `group` (`:basics`, `:coupled`, `:contact`,
+The validation examples (in `validation/`), one entry each: `number`, script `file`, `title` and `group` (`:basics`, `:coupled`, `:contact`,
 `:fluids`, `:solvers`, `:dynamics`). The test suite groups them by `group`; the documentation uses the same order.
 """
 const TUTORIALS = [
@@ -73,7 +73,7 @@ function tutorial_path(n)
   ts = n isa Integer ? filter(t -> t.number == n, TUTORIALS) : filter(t -> startswith(t.file, n), TUTORIALS)
   length(ts) == 1 || throw(ArgumentError("no single script for $(repr(n)): tutorials " *
     join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E19 (number or prefix)"))
-  joinpath(@__DIR__, only(ts).file)
+  joinpath(dirname(@__DIR__), "validation", only(ts).file)
 end
 
 """

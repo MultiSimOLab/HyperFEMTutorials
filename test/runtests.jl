@@ -19,13 +19,13 @@ selected_short = filter(t -> group in (:all, :tutorials) && wanted(t.file), SHOR
 # The list of tutorials, the scripts in src/, the README and the documentation index must agree
 @testset "list of tutorials" begin
   srcdir = dirname(pathof(HyperFEMTutorials))
-  scripts = sort(filter(f -> occursin(r"^E\d\d_.*\.jl$", f), readdir(srcdir)))
+  scripts = sort(filter(f -> occursin(r"^E\d\d_.*\.jl$", f), readdir(joinpath(srcdir, "..", "validation"))))
   @test sort([t.file for t in TUTORIALS]) == scripts
   @test allunique(t.number for t in TUTORIALS) && allunique(t.file for t in TUTORIALS)
   @test all(t -> startswith(t.file, "E" * lpad(t.number, 2, '0') * "_"), TUTORIALS)
   @test all(t -> t.group in (:basics, :coupled, :contact, :fluids, :solvers, :dynamics), TUTORIALS)
   readme = read(joinpath(srcdir, "..", "README.md"), String)
-  @test all(t -> occursin("src/$(t.file)", readme), TUTORIALS)
+  @test all(t -> occursin("validation/$(t.file)", readme), TUTORIALS)
   index = read(joinpath(srcdir, "..", "docs", "src", "index.md"), String)
   @test all(t -> occursin("tutorials/$(splitext(t.file)[1]).md", index), TUTORIALS)
   # short tutorials: the scripts in tutorials/, each in the README and the index, each with its validation example
@@ -71,7 +71,7 @@ end
 isempty(selected) && isempty(selected_short) && error("no tutorial selected (HYPERFEM_TUTORIALS_GROUP = $group, HYPERFEM_TUTORIALS_ONLY = $(join(only_, ',')))")
 isempty(selected) || @testset "HyperFEMTutorials" begin
   for t in selected
-    file = joinpath(dirname(pathof(HyperFEMTutorials)), t.file)
+    file = tutorial_path(t.number)
     if !isfile(file)
       @warn "missing tutorial $(t.file)"
       @test_broken isfile(file)

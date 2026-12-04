@@ -1,5 +1,5 @@
 # Builds the documentation: one page and one Jupyter notebook per script, generated with Literate from the short
-# tutorials, tutorials/<name>.jl, and the validation examples, src/E<NN>_<Name>.jl (the code is not executed). Usage, from the repository root:
+# tutorials, tutorials/<name>.jl, and the validation examples, validation/E<NN>_<Name>.jl (the code is not executed). Usage, from the repository root:
 #   julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 #   julia --project=docs docs/make.jl              # HTML in docs/build
 #   julia --project=docs docs/make.jl notebooks    # only the notebooks, in notebooks/ at the repository root
@@ -13,7 +13,7 @@ const REPO = "https://github.com/MultiSimOLab/HyperFEMTutorials"
 const SITE = "https://multisimolab.github.io/HyperFEMTutorials/dev"
 const NBVIEWER = "https://nbviewer.org/urls/multisimolab.github.io/HyperFEMTutorials/dev/notebooks"
 
-available = filter(t -> isfile(joinpath(ROOT, "src", t.file)), TUTORIALS)
+available = filter(t -> isfile(joinpath(ROOT, "validation", t.file)), TUTORIALS)
 short = filter(t -> isfile(joinpath(ROOT, "tutorials", t.file)), SHORT_TUTORIALS)
 stem(t) = splitext(t.file)[1]
 
@@ -27,7 +27,7 @@ end
 
 notebooks_only = "notebooks" in ARGS
 nbdir = notebooks_only ? joinpath(ROOT, "notebooks") : joinpath(@__DIR__, "src", "notebooks")
-for (folder, list) in (("tutorials", short), ("src", available)), t in list
+for (folder, list) in (("tutorials", short), ("validation", available)), t in list
   file = joinpath(ROOT, folder, t.file)
   Literate.notebook(file, nbdir; name=stem(t), execute=false, credit=false)
   notebooks_only && continue

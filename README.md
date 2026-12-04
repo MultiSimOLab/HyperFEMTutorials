@@ -14,7 +14,7 @@ Two kinds of self-contained Julia scripts:
 
 - **Tutorials** ([`tutorials/`](tutorials/)): short scripts to learn HyperFEM, in order, each with the problem, the
   theory it needs and a simple implementation. Start here.
-- **Validation examples** ([`src/`](src/)): larger problems solved in full, with quantitative checks of their results
+- **Validation examples** ([`validation/`](validation/)): larger problems solved in full, with quantitative checks of their results
   (exact solutions, published benchmarks, conservation laws), which are also the test suite of this repository.
 
 The [documentation](https://multisimolab.github.io/HyperFEMTutorials/dev/) turns each script into a page, with a
@@ -34,7 +34,7 @@ Run a tutorial or a validation example from the root of the repository (several 
 
 ```
 julia -t 4 --project=. tutorials/poisson.jl
-julia -t 4 --project=. src/E02_Hyperelastic_stretch.jl
+julia -t 4 --project=. validation/E02_Hyperelastic_stretch.jl
 ```
 
 On Linux, PETSc has crashed with several threads: run tutorial 12 (`linear_solvers.jl`) with one thread there (`julia -t 1`).
@@ -68,25 +68,25 @@ otherwise compete for the cores and become many times slower.
 
 | Nº | Example | What it shows |
 |:--:|:--|:--|
-| 01 | [Poisson equation](src/E01_Poisson.jl) | linear problems, Dirichlet and Neumann conditions, convergence under refinement |
-| 02 | [Uniaxial stretch of a hyperelastic bar](src/E02_Hyperelastic_stretch.jl) | constitutive models, load stepping, Newton–Raphson, post-processing |
-| 03 | [Fibre-reinforced cylinder under internal pressure](src/E03_Fibre_reinforced_cylinder.jl) | anisotropic models, fibre fields, follower pressure |
-| 04 | [Electro-mechanics of a dielectric elastomer](src/E04_ElectroMechanics.jl) | multi-field problems, coupled weak forms |
-| 05 | [Anisotropic electro-mechanics](src/E05_ElectroMechanics_anisotropic.jl) | composition of models, extra arguments of the constitutive functions |
-| 06 | [Third-medium contact](src/E06_ThirdMedium_contact.jl) | contact through a soft medium, injectivity line search, hybrid Newton |
+| 01 | [Poisson equation](validation/E01_Poisson.jl) | linear problems, Dirichlet and Neumann conditions, convergence under refinement |
+| 02 | [Uniaxial stretch of a hyperelastic bar](validation/E02_Hyperelastic_stretch.jl) | constitutive models, load stepping, Newton–Raphson, post-processing |
+| 03 | [Fibre-reinforced cylinder under internal pressure](validation/E03_Fibre_reinforced_cylinder.jl) | anisotropic models, fibre fields, follower pressure |
+| 04 | [Electro-mechanics of a dielectric elastomer](validation/E04_ElectroMechanics.jl) | multi-field problems, coupled weak forms |
+| 05 | [Anisotropic electro-mechanics](validation/E05_ElectroMechanics_anisotropic.jl) | composition of models, extra arguments of the constitutive functions |
+| 06 | [Third-medium contact](validation/E06_ThirdMedium_contact.jl) | contact through a soft medium, injectivity line search, hybrid Newton |
 | 07 | Topology optimisation | in preparation ([HyperShape.jl](https://github.com/MultiSimOLab/HyperShape.jl)) |
-| 08 | [Magneto-mechanical hMRE beam](src/E08_MagnetoMechanical_beam.jl) | hard-magnetic soft materials, lagged loads |
-| 09 | [hMRE beam in vacuum: staggered solution](src/E09_hMRE_vacuum_staggered.jl) | staggered models, coupling between meshes, transfers |
-| 10 | [Stokes flow around a cylinder](src/E10_Stokes.jl) | mixed and stabilised formulations |
-| 11 | [Transient Navier–Stokes flow around a cylinder](src/E11_NavierStokes_transient.jl) | time integration with `TransientModel`, benchmarks |
-| 12 | [Pulsatile blood flow in a patient aorta](src/E12_Aorta_blood_flow.jl) | 3D transient flow, Windkessel outlet conditions |
-| 13 | [Linear solvers for large problems](src/E13_Solvers.jl) | direct, Krylov and algebraic multigrid solvers, inexact Newton |
-| 14 | [Geometric h- and p-multigrid](src/E14_Multigrid.jl) | mesh hierarchies, matrix-free p-multigrid |
-| 15 | [Elastodynamics: free vibration of a cantilever](src/E15_Elastodynamics.jl) | structural dynamics, energy conservation |
-| 16 | [Visco-electro-mechanics: creep of a dielectric bimorph](src/E16_ViscoElectroMechanics.jl) | generalised Maxwell viscoelasticity, internal variables, quasi-static time stepping |
-| 17 | [Thermo-mechanics: transient heat conduction and thermal expansion](src/E17_ThermoMechanics.jl) | coupled thermal and mechanical fields, weak forms from the energy, adaptive BDF2 |
-| 18 | [Explicit dynamics: wave propagation in a bar](src/E18_Explicit_wave_propagation.jl) | central differences, lumped mass, critical time step, wave speed |
-| 19 | [Constitutive models: energies, stresses and tangents](src/E19_Constitutive_models.jl) | the constitutive-model API, homogeneous tests, writing your own model |
+| 08 | [Magneto-mechanical hMRE beam](validation/E08_MagnetoMechanical_beam.jl) | hard-magnetic soft materials, lagged loads |
+| 09 | [hMRE beam in vacuum: staggered solution](validation/E09_hMRE_vacuum_staggered.jl) | staggered models, coupling between meshes, transfers |
+| 10 | [Stokes flow around a cylinder](validation/E10_Stokes.jl) | mixed and stabilised formulations |
+| 11 | [Transient Navier–Stokes flow around a cylinder](validation/E11_NavierStokes_transient.jl) | time integration with `TransientModel`, benchmarks |
+| 12 | [Pulsatile blood flow in a patient aorta](validation/E12_Aorta_blood_flow.jl) | 3D transient flow, Windkessel outlet conditions |
+| 13 | [Linear solvers for large problems](validation/E13_Solvers.jl) | direct, Krylov and algebraic multigrid solvers, inexact Newton |
+| 14 | [Geometric h- and p-multigrid](validation/E14_Multigrid.jl) | mesh hierarchies, matrix-free p-multigrid |
+| 15 | [Elastodynamics: free vibration of a cantilever](validation/E15_Elastodynamics.jl) | structural dynamics, energy conservation |
+| 16 | [Visco-electro-mechanics: creep of a dielectric bimorph](validation/E16_ViscoElectroMechanics.jl) | generalised Maxwell viscoelasticity, internal variables, quasi-static time stepping |
+| 17 | [Thermo-mechanics: transient heat conduction and thermal expansion](validation/E17_ThermoMechanics.jl) | coupled thermal and mechanical fields, weak forms from the energy, adaptive BDF2 |
+| 18 | [Explicit dynamics: wave propagation in a bar](validation/E18_Explicit_wave_propagation.jl) | central differences, lumped mass, critical time step, wave speed |
+| 19 | [Constitutive models: energies, stresses and tangents](validation/E19_Constitutive_models.jl) | the constitutive-model API, homogeneous tests, writing your own model |
 
 ## Notebooks
 
