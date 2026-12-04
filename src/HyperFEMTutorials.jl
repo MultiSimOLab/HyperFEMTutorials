@@ -57,8 +57,10 @@ function tutorial_path(n)
     s = filter(t -> splitext(t.file)[1] == n, SHORT_TUTORIALS)
     isempty(s) || return joinpath(dirname(@__DIR__), "tutorials", only(s).file)
   end
-  t = n isa Integer ? only(filter(t -> t.number == n, TUTORIALS)) : only(filter(t -> startswith(t.file, n), TUTORIALS))
-  joinpath(@__DIR__, t.file)
+  ts = n isa Integer ? filter(t -> t.number == n, TUTORIALS) : filter(t -> startswith(t.file, n), TUTORIALS)
+  length(ts) == 1 || throw(ArgumentError("no single script for $(repr(n)): tutorials " *
+    join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E19 (number or prefix)"))
+  joinpath(@__DIR__, only(ts).file)
 end
 
 """

@@ -3,7 +3,8 @@
 # A rubber-like bar is pulled to 1.75 times its length. Its sides are free, so it gets thinner as it gets
 # longer. We compute the force needed at every stage of the stretch and compare it with the exact curve.
 #
-# ![The bar, its supports and the pulled face](../assets/hyperelastic_stretch_problem.svg)
+#md # ![The bar, its supports and the pulled face](../assets/hyperelastic_stretch_problem.svg)
+#nb # ![The bar, its supports and the pulled face](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/hyperelastic_stretch_problem.svg)
 #
 # You will use: a constitutive model (`NeoHookean3D`), boundary conditions that grow with the load
 # (`BoundaryCondition`), the nonlinear driver (`StaticNonlinearModel`, `solve!`) and a `PostProcessor`.
@@ -27,10 +28,11 @@
 #
 # ## 1. Mesh
 # A box of 20 × 4 × 10 trilinear hexahedra. `CartesianTags` names the faces of the box (the `⁺` variants include
-# their edges and vertices), and we give them our own names.
+# their edges and vertices), and we give them our own names. Loading HyperFEMKernels lets the model assemble with
+# compiled kernels (`backend=:compiled` below): the same result as Gridap's assembly, many times faster.
 using Gridap
 using HyperFEM
-using HyperFEMKernels                               # enables backend=:compiled (fast assembly)
+using HyperFEMKernels
 
 L, W, T = 1.0, 0.2, 0.5
 model = CartesianDiscreteModel((0, L, 0, W, 0, T), (20, 4, 10))
@@ -43,8 +45,9 @@ add_tag_from_tags!(labels, "z0", CartesianTags.faceXY0)
 dΩ = Measure(Ω, 2)                                  # quadrature of degree 2
 
 # ## 2. Material model
-# A model is a small struct with the material parameters. `Kinematics(Mechano, Solid)` says that the
-# unknown is a displacement and ``\boldsymbol F = \boldsymbol I + \nabla_0\boldsymbol u``.
+# A model is a small struct with the material parameters, here the two Lamé-type constants ``\lambda`` (bulk
+# penalty) and ``\mu`` (shear modulus), in kPa. `Kinematics(Mechano, Solid)` says that the unknown is a
+# displacement and ``\boldsymbol F = \boldsymbol I + \nabla_0\boldsymbol u``.
 λ, μ = 100.0, 1.0
 material = NeoHookean3D(λ=λ, μ=μ)
 kinematics = Kinematics(Mechano, Solid)
@@ -74,7 +77,9 @@ problem = StaticNonlinearModel(res, jac, U, V, bcs; backend=:compiled)
 # The function given to the `PostProcessor` runs after every converged increment. Here it writes the displacement
 # for ParaView (folder `results/`, created where you run the script) and returns the stretch
 # ``\lambda_1 = 1 + \Lambda\delta/L`` and the force on the pulled face,
-# ``\int_\Gamma (\boldsymbol P \boldsymbol N)_x \,\mathrm dA``. Calling the model gives ``\Psi`` and its derivatives.
+# ``\int_\Gamma (\boldsymbol P \boldsymbol N)_x \,\mathrm dA``. Calling the model gives ``\Psi`` and its derivatives;
+# `get_time(post)` is the load factor ``\Lambda``, and `∇(uh)'` is ``\nabla_0\boldsymbol u`` (Gridap's gradient
+# transposed).
 _, ∂Ψ∂F, _ = material()
 F, _, _ = get_Kinematics(kinematics)
 Γ = BoundaryTriangulation(model, tags="x1")
@@ -96,7 +101,8 @@ solve!(problem; stepping=LoadStepping(nsteps=10), ProjectDirichlet=true, post)
 # Open `results/hyperelastic_stretch/bar.pvd` in ParaView to see the bar deform. The force grows ever more slowly
 # with the stretch, because the bar gets thinner:
 #
-# ![Force against stretch: computed and exact](../assets/hyperelastic_stretch_result.png)
+#md # ![Force against stretch: computed and exact](../assets/hyperelastic_stretch_result.png)
+#nb # ![Force against stretch: computed and exact](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/hyperelastic_stretch_result.png)
 #
 # The deformation is uniform, ``\boldsymbol F = \mathrm{diag}(\lambda_1, \lambda_t, \lambda_t)``, and the free sides
 # (``P_{22} = 0``) give the exact nominal stress ``P_{11} = \mu\,(\lambda_1 - J/\lambda_1^2)``, with ``J`` the
@@ -105,14 +111,18 @@ history = get_history(post)
 J(λ₁) = ((λ - μ / λ₁) + sqrt((λ - μ / λ₁)^2 + 4λ * μ)) / (2λ)
 force_exact = [μ * (λ₁ - J(λ₁) / λ₁^2) * W * T for λ₁ in history.stretch]
 for (λ₁, f, fe) in zip(history.stretch, history.force, force_exact)
-  println("stretch = ", round(λ₁, digits=3), "   force = ", round(f, sigdigits=6), "   exact = ", round(fe, sigdigits=6))
+  println("stretch = ", round(λ₁, digits=3), "   force = ", round(f, sigdigits=6),
+          "   exact = ", round(fe, sigdigits=6))
 end
 @assert maximum(abs.(history.force .- force_exact) ./ force_exact) < 1e-6
 
 # ## Try it yourself
-# - Replace `NeoHookean3D` by `MooneyRivlin3D(λ=100.0, μ1=0.5, μ2=0.5)`: nothing else changes (the exact curve does).
-# - Clamp both ends (remove the two `mask`s on `x0` and `x1`): the deformation is no longer uniform and the force
-#   is about ten times larger.
+# - Replace `NeoHookean3D` by `MooneyRivlin3D(λ=100.0, μ1=0.5, μ2=0.5)`. The exact curve above is that of the
+#   neo-Hookean bar, so remove the `@assert` and compare the two force curves.
+# - Clamp both ends (remove the two `mask`s on `x0` and `x1`, and the `@assert`): the deformation is no longer
+#   uniform and the force is about ten times larger.
 # - Remove `ProjectDirichlet=true` and watch the solver halve the increments again and again.
-# - Validation example [E02](E02_Hyperelastic_stretch.md): the same problem with error measures and options of
-#   the load stepping.
+#md # - Validation example [E02](E02_Hyperelastic_stretch.md): the same problem with error measures and options of
+#md #   the load stepping.
+#nb # - Validation example [E02](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E02_Hyperelastic_stretch/): the same problem with error measures and
+#nb #   options of the load stepping.

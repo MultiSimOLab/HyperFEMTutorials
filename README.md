@@ -82,7 +82,7 @@ Every page of the documentation links to a Jupyter notebook (not executed) gener
 
 ```
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl notebooks     # writes notebooks/E<NN>_<Name>.ipynb
+julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb and notebooks/E<NN>_<Name>.ipynb
 ```
 
 ## Tests
@@ -91,8 +91,9 @@ julia --project=docs docs/make.jl notebooks     # writes notebooks/E<NN>_<Name>.
 julia -t 4 --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-runs every tutorial in its reduced case. `HYPERFEM_TUTORIALS_GROUP` (`basics`, `coupled`, `contact`, `fluids`,
-`solvers`, `dynamics`) and `HYPERFEM_TUTORIALS_ONLY` (e.g. `E02,E10`) select tutorials; `HYPERFEM_TUTORIALS_PETSC=0`
+runs every tutorial as published and every validation example in its reduced case. `HYPERFEM_TUTORIALS_GROUP`
+(`tutorials`, `basics`, `coupled`, `contact`, `fluids`, `solvers`, `dynamics`) and `HYPERFEM_TUTORIALS_ONLY` (e.g.
+`E02,E10` or `hyperelastic`) select them; `HYPERFEM_TUTORIALS_PETSC=0`
 skips the parts that use PETSc. See [Running and testing](https://multisimolab.github.io/HyperFEMTutorials/dev/running/).
 
 ## How to cite

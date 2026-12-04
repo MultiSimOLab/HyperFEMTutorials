@@ -36,7 +36,7 @@ paths to `data/` work:
 
 ```
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl notebooks     # writes notebooks/E<NN>_<Name>.ipynb
+julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb and notebooks/E<NN>_<Name>.ipynb
 ```
 
 The notebooks are not executed: run the cells in order. Select a Julia kernel with threads (for example created
