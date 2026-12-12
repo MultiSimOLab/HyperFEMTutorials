@@ -1,4 +1,4 @@
-# # Solving two fields in turn
+# # Hard-magnetic beam bent by a field in vacuum
 #
 # The magnetic beam of tutorial 7, now in a box of vacuum (air) that carries the magnetic field and deforms with the
 # beam. The field and the displacement are not solved together: at every load step we solve for one with the other
