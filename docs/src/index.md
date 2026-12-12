@@ -40,6 +40,7 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4.1, HyperFEMKernels 0
 | 12 | [Changing the linear solver](tutorials/linear_solvers.md) | an iterative solver from PETSc: conjugate gradients with algebraic multigrid and the rigid-body modes |
 | 13 | [Contact through a third medium](tutorials/third_medium_contact.md) | contact without contact search: two subdomains, a facet (skeleton) term, a line search that keeps elements valid |
 | 14 | [Solving two fields in turn](tutorials/staggered_two_fields.md) | a staggered solution: three problems solved in turn (`StaggeredModel`), states shared between them, values moved between meshes |
+| 15 | [Frequency response of a cantilever](tutorials/harmonic_cantilever.md) | a time-harmonic problem: complex-valued spaces, a frequency sweep, complex fields in the VTK output |
 
 The validation examples cover the rest of HyperFEM.
 
