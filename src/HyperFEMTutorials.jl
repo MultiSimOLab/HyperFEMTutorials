@@ -31,7 +31,7 @@ const SHORT_TUTORIALS = [
   (file="unsteady_cylinder.jl",      title="Unsteady flow around a cylinder",            example="E11_NavierStokes_transient.jl"),
   (file="linear_solvers.jl",         title="Changing the linear solver",                 example="E13_Solvers.jl"),
   (file="third_medium_contact.jl",   title="Contact through a third medium",             example="E06_ThirdMedium_contact.jl"),
-  (file="staggered_two_fields.jl",   title="Solving two fields in turn",                 example="E09_hMRE_vacuum_staggered.jl"),
+  (file="staggered_two_fields.jl",   title="Hard-magnetic beam bent by a field in vacuum",                 example="E09_hMRE_vacuum_staggered.jl"),
   (file="harmonic_cantilever.jl",    title="Frequency response of a cantilever",         example="E15_Elastodynamics.jl"),
 ]
 
