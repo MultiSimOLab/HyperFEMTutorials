@@ -17,7 +17,7 @@
 # - the second-order schemes `Newmark()`, `Midpoint()` and `GeneralizedAlpha(ρ∞)`, and what each does with
 #   the energy;
 # - fixed steps with `TimeStepping` and error-controlled steps with `AdaptiveStepping`;
-# - the energies of the run: `energy=`, `get_energies`, `get_velocity`, `get_previous_state`;
+# - the energies of the run: `energy=`, `track_energies`, `get_energies`, `get_velocity`, `get_previous_state`;
 # - the compiled backend in a time loop, and how to check which path its kernels take.
 #
 # ## Problem statement
@@ -117,8 +117,8 @@ kinetic(vh) = 0.5 * sum(mass(vh, vh))
 # The post-processing runs after every accepted step, before the scheme commits it: the state is already
 # ``\boldsymbol u_{n+1}``, while `get_previous_state` and `get_velocity` still give ``\boldsymbol u_n`` and
 # ``\boldsymbol v_n``. The energies are therefore recorded one step behind, and the last ones are taken after
-# the solve. With `verbose=1` the solver prints one line per step with ``K``, ``\Pi`` and ``K + \Pi``, and
-# `get_energies` returns the last values (they are tracked only when the solver is verbose). The three
+# the solve. With `track_energies=true` the model evaluates ``K`` and ``\Pi`` at every step (with `verbose ≥ 2` the
+# solver also prints them) and `get_energies` returns the last values. The three
 # integrals of the post-processing are evaluated by Gridap: about 1 ms per step, a few per cent of a step.
 # The histories are pushed into arrays of the run (they start with the initial state, which `get_history` would
 # not hold), and with `vtk=true` the displacement is written at every step (tutorial 02); of the quadratic field
@@ -135,7 +135,7 @@ function free_vibration(scheme, V0, stepping; verbose=0, vtk=false, name="run")
   vh = interpolate(mode_velocity(V0), U)
   nls = NewtonRaphson(LUSolver(); maxiter=20, atol=1e-12, rtol=1e-10, verbose=verbose)
   m = TransientModel(res, jac, U, V, bc; scheme, mass, vh, initial_acceleration=:solve, energy=stored, nls,
-                     backend=:compiled)
+                     track_energies=verbose > 0, backend=:compiled)
   uh = get_state(m)
   t, z = [0.0], [0.0]                                          # tip history
   te, Ke, Πe = Float64[], Float64[], Float64[]                 # energies, one step behind
