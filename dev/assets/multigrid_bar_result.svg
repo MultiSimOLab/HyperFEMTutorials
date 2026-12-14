@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d1495b"/>
+    </marker>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f4e79"/>
+    </marker>
+    <marker id="arrowo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f47230"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#888" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <line x1="70" y1="250.0" x2="385" y2="250.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="254.0" text-anchor="end" fill="#555" font-size="12">0</text>
+  <line x1="70" y1="210.8" x2="385" y2="210.8" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="214.8" text-anchor="end" fill="#555" font-size="12">5</text>
+  <line x1="70" y1="171.7" x2="385" y2="171.7" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="175.7" text-anchor="end" fill="#555" font-size="12">10</text>
+  <line x1="70" y1="132.5" x2="385" y2="132.5" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="136.5" text-anchor="end" fill="#555" font-size="12">15</text>
+  <line x1="70" y1="93.3" x2="385" y2="93.3" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="97.3" text-anchor="end" fill="#555" font-size="12">20</text>
+  <line x1="70" y1="54.2" x2="385" y2="54.2" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="58.2" text-anchor="end" fill="#555" font-size="12">25</text>
+  <line x1="70" y1="15.0" x2="385" y2="15.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="62" y="19.0" text-anchor="end" fill="#555" font-size="12">30</text>
+  <line x1="70.0" y1="250" x2="70.0" y2="255" stroke="#555"/>
+  <text x="70.0" y="270" text-anchor="middle" fill="#555" font-size="12">10²</text>
+  <line x1="175.0" y1="250" x2="175.0" y2="255" stroke="#555"/>
+  <text x="175.0" y="270" text-anchor="middle" fill="#555" font-size="12">10³</text>
+  <line x1="280.0" y1="250" x2="280.0" y2="255" stroke="#555"/>
+  <text x="280.0" y="270" text-anchor="middle" fill="#555" font-size="12">10⁴</text>
+  <line x1="385.0" y1="250" x2="385.0" y2="255" stroke="#555"/>
+  <text x="385.0" y="270" text-anchor="middle" fill="#555" font-size="12">10⁵</text>
+  <line x1="70" y1="250" x2="385" y2="250" stroke="#555" stroke-width="1"/>
+  <line x1="70" y1="15" x2="70" y2="250" stroke="#555" stroke-width="1"/>
+  <text x="227.5" y="290" text-anchor="middle" fill="#222">unknowns</text>
+  <text transform="translate(18,132.5) rotate(-90)" text-anchor="middle" fill="#222">CG iterations per Newton iteration</text>
+  <polyline points="110.5,145.6 191.2,128.6 277.6,115.5 367.7,110.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="110.5" cy="145.6" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="191.2" cy="128.6" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="277.6" cy="115.5" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="367.7" cy="110.3" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <line x1="90" y1="36" x2="118" y2="36" stroke="#257de0" stroke-width="2"/>
+  <circle cx="104" cy="36" r="4" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+  <text x="126" y="40" fill="#222" font-size="13">CG + geometric multigrid</text>
+  <line x1="470" y1="250.0" x2="785" y2="250.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="462" y="254.0" text-anchor="end" fill="#555" font-size="12">10⁻⁴</text>
+  <line x1="470" y1="203.0" x2="785" y2="203.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="462" y="207.0" text-anchor="end" fill="#555" font-size="12">10⁻³</text>
+  <line x1="470" y1="156.0" x2="785" y2="156.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="462" y="160.0" text-anchor="end" fill="#555" font-size="12">10⁻²</text>
+  <line x1="470" y1="109.0" x2="785" y2="109.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="462" y="113.0" text-anchor="end" fill="#555" font-size="12">10⁻¹</text>
+  <line x1="470" y1="62.0" x2="785" y2="62.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="462" y="66.0" text-anchor="end" fill="#555" font-size="12">1</text>
+  <line x1="470" y1="15.0" x2="785" y2="15.0" stroke="#e3e3e3" stroke-width="1"/>
+  <text x="462" y="19.0" text-anchor="end" fill="#555" font-size="12">10</text>
+  <line x1="470.0" y1="250" x2="470.0" y2="255" stroke="#555"/>
+  <text x="470.0" y="270" text-anchor="middle" fill="#555" font-size="12">10²</text>
+  <line x1="575.0" y1="250" x2="575.0" y2="255" stroke="#555"/>
+  <text x="575.0" y="270" text-anchor="middle" fill="#555" font-size="12">10³</text>
+  <line x1="680.0" y1="250" x2="680.0" y2="255" stroke="#555"/>
+  <text x="680.0" y="270" text-anchor="middle" fill="#555" font-size="12">10⁴</text>
+  <line x1="785.0" y1="250" x2="785.0" y2="255" stroke="#555"/>
+  <text x="785.0" y="270" text-anchor="middle" fill="#555" font-size="12">10⁵</text>
+  <line x1="470" y1="250" x2="785" y2="250" stroke="#555" stroke-width="1"/>
+  <line x1="470" y1="15" x2="470" y2="250" stroke="#555" stroke-width="1"/>
+  <text x="627.5" y="290" text-anchor="middle" fill="#222">unknowns</text>
+  <text transform="translate(418,132.5) rotate(-90)" text-anchor="middle" fill="#222">setup + solve per Newton iteration (s)</text>
+  <polyline points="510.5,233.7 591.2,180.9 677.6,115.4 767.7,45.6" fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+  <circle cx="510.5" cy="233.7" r="4" fill="#f47230" stroke="#fff" stroke-width="1"/>
+  <circle cx="591.2" cy="180.9" r="4" fill="#f47230" stroke="#fff" stroke-width="1"/>
+  <circle cx="677.6" cy="115.4" r="4" fill="#f47230" stroke="#fff" stroke-width="1"/>
+  <circle cx="767.7" cy="45.6" r="4" fill="#f47230" stroke="#fff" stroke-width="1"/>
+  <polyline points="510.5,168.0 591.2,153.6 677.6,138.2 767.7,107.9" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="510.5" cy="168.0" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="591.2" cy="153.6" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="677.6" cy="138.2" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <circle cx="767.7" cy="107.9" r="4" fill="#257de0" stroke="#fff" stroke-width="1"/>
+  <line x1="490" y1="36" x2="518" y2="36" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="504" cy="36" r="4" fill="#f47230" stroke="#fff" stroke-width="1.5"/>
+  <text x="526" y="40" fill="#222" font-size="13">LU</text>
+  <line x1="490" y1="56" x2="518" y2="56" stroke="#257de0" stroke-width="2"/>
+  <circle cx="504" cy="56" r="4" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+  <text x="526" y="60" fill="#222" font-size="13">CG + geometric multigrid</text>
+</svg>
