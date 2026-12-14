@@ -101,8 +101,8 @@ V0 = MultiFieldFESpace([Vu0, Vp0])
 U0 = MultiFieldFESpace([TrialFESpace(Vu0, D0[1], 1.0), TrialFESpace(Vp0, D0[2], 1.0)])
 
 # ### Weak form and solution
-# `StaticLinearModel(l, a, U, V, D)` assembles the bilinear form `a` and the linear form `l` (with the
-# Dirichlet lift) and factorises the matrix when it is built; `solve!` then solves the system.
+# `StaticLinearModel(l, a, U, V, D)` sets up the problem; `solve!` assembles the bilinear form `a` and the linear
+# form `l` (with the Dirichlet lift), factorises the matrix and solves the system.
 # `backend=:compiled` assembles with HyperFEMKernels: the forms are written as for Gridap and compiled into one
 # kernel per element (`backend=:lazy`, the default, assembles with Gridap and gives the same solution). On the
 # cylinder mesh below the compiled assembly of the P2–P1 matrix takes 4 ms and Gridap's 49 ms; the sparse LU
@@ -113,7 +113,7 @@ f = VectorValue(0.0, 0.0)                                       # body force
 a0((u, p), (v, q)) = ∫(μ * (∇(u) ⊙ ∇(v)))dΩ0 - ∫(p * (∇ ⋅ v))dΩ0 - ∫(q * (∇ ⋅ u))dΩ0
 l0((v, q)) = ∫(f ⋅ v)dΩ0
 poiseuille = StaticLinearModel(l0, a0, U0, V0, D0; backend=:compiled)
-solve!(poiseuille; Assembly=false)
+solve!(poiseuille)
 uh0, ph0 = get_state(poiseuille)
 
 p_exact(x) = 8μ * Um * (L0 - x[1]) / H^2
@@ -185,7 +185,7 @@ U2 = MultiFieldFESpace([TrialFESpace(Vu2, D_bc[1], 1.0), TrialFESpace(Vp2, D_bc[
 a2((u, p), (v, q)) = ∫(μ * (∇(u) ⊙ ∇(v)))dΩ2 - ∫(p * (∇ ⋅ v))dΩ2 - ∫(q * (∇ ⋅ u))dΩ2
 l2((v, q)) = ∫(f ⋅ v)dΩ2
 stokes_th = StaticLinearModel(l2, a2, U2, V2, D_bc; backend=:compiled)
-solve!(stokes_th; Assembly=false, post=vtk_writer("cylinder_P2P1", stokes_th))
+solve!(stokes_th; post=vtk_writer("cylinder_P2P1", stokes_th))
 th = flow_outputs(get_state(stokes_th)...)
 println("P2–P1 ($(num_free_dofs(U2)) dofs): C_D = $(th.cD), C_L = $(th.cL), Δp = $(th.Δp), Q_in = $(th.Qin), Q_out = $(th.Qout)")
 
@@ -215,7 +215,7 @@ a1((u, p), (v, q)) = ∫(μ * (∇(u) ⊙ ∇(v)))dΩ1 - ∫(p * (∇ ⋅ v))dΩ
                      ∫(τ * (∇(q) ⋅ ∇(p)))dΩ1
 l1((v, q)) = ∫(f ⋅ v)dΩ1
 stokes_pspg = StaticLinearModel(l1, a1, U1, V1, D_bc; backend=:compiled)
-solve!(stokes_pspg; Assembly=false, post=vtk_writer("cylinder_P1P1_PSPG", stokes_pspg))
+solve!(stokes_pspg; post=vtk_writer("cylinder_P1P1_PSPG", stokes_pspg))
 ps = flow_outputs(get_state(stokes_pspg)...)
 println("P1–P1 + PSPG ($(num_free_dofs(U1)) dofs): C_D = $(ps.cD), C_L = $(ps.cL), Δp = $(ps.Δp), Q_in = $(ps.Qin), Q_out = $(ps.Qout)")
 

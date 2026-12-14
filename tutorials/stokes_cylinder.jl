@@ -57,7 +57,7 @@ U = MultiFieldFESpace([TrialFESpace(Vu, bcu), TrialFESpace(Vp)])
 
 # ## 4. Solve
 problem = StaticLinearModel(l, a, U, V, bcs; backend=:compiled)
-solve!(problem; Assembly=false)
+solve!(problem)
 uh, ph = get_state(problem)
 mkpath("results/stokes_cylinder")
 writevtk(Ω, "results/stokes_cylinder/flow", cellfields=["u" => uh, "p" => ph])

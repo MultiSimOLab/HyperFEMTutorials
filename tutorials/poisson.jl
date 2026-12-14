@@ -27,16 +27,16 @@
 # The problem is linear: one matrix, one right-hand side, one solve.
 #
 # ## 1. Mesh
-# A Cartesian mesh of 50 × 20 bilinear quadrilaterals. Gridap numbers the boundary entities of a 2D Cartesian mesh:
-# the corners are 1 to 4 and the sides 5 (``y = -\pi/2``), 6 (``y = \pi/2``), 7 (``x = -\pi``) and 8 (``x = \pi``).
-# We gather the three Dirichlet sides and their corners under one name.
+# A Cartesian mesh of 50 × 20 bilinear quadrilaterals. `CartesianTags` names the sides of a 2D box: `edge0Y` is the
+# side ``x = -\pi`` (first coordinate at its lower end, second free), `edgeX0` the side ``y = -\pi/2`` and `edgeX1`
+# the side ``y = \pi/2``; the `⁺` variants include their corners. We gather the three Dirichlet sides under one name.
 using Gridap
 using HyperFEM
 using HyperFEMKernels
 
 model = CartesianDiscreteModel((-π, π, -π / 2, π / 2), (50, 20))
 labels = get_face_labeling(model)
-add_tag_from_tags!(labels, "dirichlet", [1, 2, 3, 4, 5, 6, 7])
+add_tag_from_tags!(labels, "dirichlet", union(CartesianTags.edge0Y⁺, CartesianTags.edgeX0⁺, CartesianTags.edgeX1⁺))
 Ω = Triangulation(model)
 dΩ = Measure(Ω, 2)                                  # quadrature of degree 2
 
@@ -57,13 +57,12 @@ V = TestFESpace(Ω, reffe, bcs, conformity=:H1)
 U = TrialFESpace(V, bcs)
 
 # ## 4. Solve
-# `StaticLinearModel` assembles the matrix and the right-hand side and factorises the matrix; `solve!` with
-# `Assembly=false` solves with them, without assembling again, and `get_state` returns the solution as a finite
-# element function. Loading HyperFEMKernels makes
+# `StaticLinearModel` sets up the problem; `solve!` assembles the matrix and the right-hand side, factorises the
+# matrix and solves, and `get_state` returns the solution as a finite element function. Loading HyperFEMKernels makes
 # `backend=:compiled` available: the weak form is compiled once into fast, threaded assembly code, with the same
 # result as Gridap's own assembly. All the tutorials use it, because the gain grows with the size of the problem.
 problem = StaticLinearModel(l, a, U, V, bcs; backend=:compiled)
-solve!(problem; Assembly=false)
+solve!(problem)
 uh = get_state(problem)
 
 # ## 5. Results
