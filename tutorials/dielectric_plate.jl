@@ -117,7 +117,3 @@ println("deflection(2ΔV) / deflection(ΔV) = ", ratio)
 # - Raise the voltage, `V0 = 0.6` (and remove the `@assert`: the first increments are now larger): near a voltage
 #   of 0.35 Newton stops converging, the increments are halved again and again, and `solve!` ends at the last
 #   converged state.
-#md # - Validation example [E04](E04_ElectroMechanics.md): the same plate on a Gmsh mesh, with more checks of the
-#md #   solution (symmetry, scaling with the voltage).
-#nb # - Validation example [E04](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E04_ElectroMechanics/): the
-#nb #   same plate on a Gmsh mesh, with more checks of the solution (symmetry, scaling with the voltage).

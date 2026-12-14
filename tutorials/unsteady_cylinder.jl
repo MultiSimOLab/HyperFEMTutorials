@@ -109,7 +109,3 @@ end
 # - Switch the stabilisation off, `ts, tl = 0.0 * (τs ∘ (cu.u⁻, h)), 0.0 * (τl ∘ (cu.u⁻, h))`: the unstable P1–P1
 #   pair gives a drag 6 % high (5.90), and the `@assert` fails.
 # - `scheme=BDF(1)`, backward Euler: another path in time to almost the same steady drag (5.479 instead of 5.481).
-#md # - Validation example [E11](E11_NavierStokes_transient.md): the vortex shedding at ``Re = 100`` and its Strouhal
-#md #   number, compared with the benchmark.
-#nb # - Validation example [E11](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E11_NavierStokes_transient/):
-#nb #   the vortex shedding at ``Re = 100`` and its Strouhal number, compared with the benchmark.

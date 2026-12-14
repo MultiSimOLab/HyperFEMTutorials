@@ -71,7 +71,7 @@ Bah = interpolate_everywhere(VectorValue(0.0, -80.0e-9), VN)
 # ## 4. Solve
 # The elastic integrals take ``\boldsymbol N`` after ``\boldsymbol F``; the magnetic one reads `uh⁻`, which the model passes
 # as `xh⁻`. The beam is so soft that the first increment needs more than the 10 Newton iterations of the default
-# solver: we allow 20, with the tolerances of E08.
+# solver: we allow 20, with tolerances set explicitly.
 res(Λ) = (u, v) -> ∫(∇(v)' ⊙ (∂Ψ∂F ∘ (F ∘ ∇(u)', Nh)))dΩ + Λ * ∫((Pmag ∘ (F ∘ ∇(uh⁻)', Nh, Bah)) ⊙ ∇(v)')dΩ
 jac(Λ) = (u, Δu, v) -> ∫(∇(v)' ⊙ ((∂Ψ∂FF ∘ (F ∘ ∇(u)', Nh)) ⋅² ∇(Δu)'))dΩ
 nls = NewtonRaphson(LUSolver(); maxiter=20, atol=1e-10, rtol=1e-8)
@@ -93,8 +93,8 @@ solve!(problem; stepping=LoadStepping(nsteps=20), post)
 #nb # ![Displacement of the free end against the field](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/magnetic_beam_result.svg)
 #
 # At 64 mT the free end has dropped by 42.9 mm and moved 34.3 mm towards the clamp: it points almost along the field.
-# The validation example E08 solves the same case (mesh, model, increments); its displacement field agrees with the
-# script of the study to 4e-8 (norm of the nodal values), and it records the free end at ``(-34.301, -42.899)`` mm.
+# The same case (mesh, model, increments) has been checked against the script of the study: the displacement fields
+# agree to 4e-8 (norm of the nodal values), with the free end at ``(-34.301, -42.899)`` mm.
 history = get_history(post)
 for (b, w) in zip(history.field, history.tip)
   println("B = ", round(b, digits=1), " mT   tip displacement = ", round.(Tuple(w), digits=3), " mm")
@@ -106,7 +106,3 @@ end
 #   magnetic load is already negligible (the `@assert` still passes).
 # - Reverse the field, `VectorValue(0.0, 80.0e-9)` (and remove the `@assert`): the beam curls upwards, a little less,
 #   to (−33.6, 42.3) mm, because the clamp is on the lower face only.
-#md # - Validation example [E08](E08_MagnetoMechanical_beam.md): the same beam, with physical checks and the comparison
-#md #   with the script of the study.
-#nb # - Validation example [E08](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E08_MagnetoMechanical_beam/):
-#nb #   the same beam, with physical checks and the comparison with the script of the study.

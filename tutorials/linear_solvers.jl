@@ -93,7 +93,3 @@ println("Newton iterations with LU: ", nls_lu.log.niters, "   relative differenc
 #   loosely while far from the solution. A third of the CG iterations, the same Newton iterations, and a solution
 #   within ``10^{-12}`` of LU.
 # - Use MUMPS, PETSc's parallel direct solver: `PETScSolver(:preonly, :mumps)`, one "iteration" per linear system.
-#md # - Validation example [E13](E13_Solvers.md): more
-#md #   solvers (pure-Julia AMG, BoomerAMG, MUMPS), lagged preconditioners, block preconditioners and their costs.
-#nb # - Validation example [E13](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E13_Solvers/): more
-#nb #   solvers (pure-Julia AMG, BoomerAMG, MUMPS), lagged preconditioners, block preconditioners and their costs.

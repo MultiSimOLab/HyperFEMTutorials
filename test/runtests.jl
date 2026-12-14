@@ -1,4 +1,4 @@
-# Runs every short tutorial as published and every validation example in its reduced (FAST) form, each in a fresh
+# Runs every short tutorial as published and every validation example (internal checks) in its reduced (FAST) form, each in a fresh
 # module, in one process (the compilation of Gridap and HyperFEM is shared). The checks are the `@assert`s of each.
 #   HYPERFEM_TUTORIALS_GROUP = tutorials | basics | coupled | contact | fluids | solvers | dynamics | all (default)
 #   HYPERFEM_TUTORIALS_ONLY  = comma-separated file prefixes, e.g. "E02,E10" or "hyperelastic"
@@ -16,7 +16,8 @@ wanted(file) = isempty(only_) || any(p -> startswith(file, p), only_)
 selected = filter(t -> (group === :all || t.group === group) && wanted(t.file), TUTORIALS)
 selected_short = filter(t -> group in (:all, :tutorials) && wanted(t.file), SHORT_TUTORIALS)
 
-# The list of tutorials, the scripts in src/, the README and the documentation index must agree
+# The lists of scripts, the files, the README and the documentation index must agree. The validation examples are
+# internal checks: they must not appear in the README or the documentation index.
 @testset "list of tutorials" begin
   srcdir = dirname(pathof(HyperFEMTutorials))
   scripts = sort(filter(f -> occursin(r"^E\d\d_.*\.jl$", f), readdir(joinpath(srcdir, "..", "validation"))))
@@ -25,15 +26,17 @@ selected_short = filter(t -> group in (:all, :tutorials) && wanted(t.file), SHOR
   @test all(t -> startswith(t.file, "E" * lpad(t.number, 2, '0') * "_"), TUTORIALS)
   @test all(t -> t.group in (:basics, :coupled, :contact, :fluids, :solvers, :dynamics), TUTORIALS)
   readme = read(joinpath(srcdir, "..", "README.md"), String)
-  @test all(t -> occursin("validation/$(t.file)", readme), TUTORIALS)
+  @test !any(t -> occursin("validation/$(t.file)", readme), TUTORIALS)
   index = read(joinpath(srcdir, "..", "docs", "src", "index.md"), String)
-  @test all(t -> occursin("tutorials/$(splitext(t.file)[1]).md", index), TUTORIALS)
-  # short tutorials: the scripts in tutorials/, each in the README and the index, each with its validation example
+  @test !any(t -> occursin(splitext(t.file)[1], index), TUTORIALS)
+  # short tutorials: the scripts in tutorials/, each in the README and the index, each with the validation example that
+  # checks the same problem, which their text does not link
   shortdir = joinpath(srcdir, "..", "tutorials")
   @test sort([t.file for t in SHORT_TUTORIALS]) == sort(filter(endswith(".jl"), readdir(shortdir)))
   @test all(t -> occursin("tutorials/$(t.file)", readme), SHORT_TUTORIALS)
   @test all(t -> occursin("tutorials/$(splitext(t.file)[1]).md", index), SHORT_TUTORIALS)
   @test all(t -> any(e -> e.file == t.example, TUTORIALS), SHORT_TUTORIALS)
+  @test !any(t -> occursin(r"\bE\d\d\b|[Vv]alidation example", read(joinpath(shortdir, t.file), String)), SHORT_TUTORIALS)
 end
 
 times = Tuple{String,Float64,Bool}[]

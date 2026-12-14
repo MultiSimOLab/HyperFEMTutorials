@@ -114,8 +114,3 @@ end
 #   the `@assert`): the plate jumps half-way back at once, and then recovers slowly.
 # - Make the dashpot ten times slower, `τ=10.0` (and remove the `@assert`): after 20 s the plate has reached only three
 #   quarters of its final deflection.
-#md # - Validation example [E16](E16_ViscoElectroMechanics.md): two viscous branches, growing time steps, the creep
-#md #   times of the linear theory and the long-time limit computed in the same script.
-#nb # - Validation example [E16](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E16_ViscoElectroMechanics/):
-#nb #   two viscous branches, growing time steps, the creep times of the linear theory and the long-time limit computed in
-#nb #   the same script.

@@ -132,6 +132,3 @@ close(writer)
 #   σ(ε, ω) = (1 + im * ω * τ) * (λ * tr(ε) * one(ε) + 2μ * ε)
 #   a(ω) = (u, v) -> ∫(((e -> σ(e, ω)) ∘ ε(u)) ⊙ ε(v) - ω^2 * ρ * (u ⋅ v))dΩ
 #   ```
-#md # - Validation example [E15](E15_Elastodynamics.md): the same beam in time, with several time schemes.
-#nb # - Validation example [E15](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E15_Elastodynamics/):
-#nb #   the same beam in time, with several time schemes.

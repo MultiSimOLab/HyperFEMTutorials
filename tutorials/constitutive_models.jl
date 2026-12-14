@@ -105,7 +105,3 @@ println("relative error of P: ", error_P, "   of A: ", error_A)
 # - Take `Jm=1e4`: the Gent model becomes the neo-Hookean one, and the two columns agree to three digits.
 # - Use your model in tutorial 2: copy the struct and its function there and replace `NeoHookean3D(λ=λ, μ=μ)` by
 #   `MyGent3D(λ=λ, μ=μ, Jm=6.0)` (and remove the `@assert`, which uses the neo-Hookean curve).
-#md # - Validation example [E19](E19_Constitutive_models.md): the catalogue of models, three homogeneous tests,
-#md #   fibre models and more checks (objectivity, symmetry of the tangent).
-#nb # - Validation example [E19](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E19_Constitutive_models/):
-#nb #   the catalogue of models, three homogeneous tests, fibre models and more checks (objectivity, symmetry of the tangent).

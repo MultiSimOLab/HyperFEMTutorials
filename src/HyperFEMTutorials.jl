@@ -1,11 +1,12 @@
 """
     HyperFEMTutorials
 
-Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl). Two kinds of self-contained scripts:
-short tutorials to learn HyperFEM, `tutorials/<name>.jl` ([`SHORT_TUTORIALS`](@ref)), and validation examples,
-`validation/E<NN>_<Name>.jl` ([`TUTORIALS`](@ref)), complete cases with quantitative checks. Each can be run on its own
-(`julia -t 4 --project=. tutorials/hyperelastic_stretch.jl`). This module only lists them, for the test suite and
-the documentation, and runs them on demand.
+Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl): short self-contained scripts to learn
+HyperFEM, `tutorials/<name>.jl` ([`SHORT_TUTORIALS`](@ref)), each runnable on its own
+(`julia -t 4 --project=. tutorials/hyperelastic_stretch.jl`). The repository also holds validation examples,
+`validation/E<NN>_<Name>.jl` ([`TUTORIALS`](@ref)): internal checks of HyperFEM with quantitative tests, run by the
+test suite and not part of the documentation. This module only lists the scripts, for the test suite and the
+documentation, and runs them on demand.
 """
 module HyperFEMTutorials
 
@@ -15,7 +16,7 @@ export SHORT_TUTORIALS, TUTORIALS, tutorial_path, run_tutorial
     SHORT_TUTORIALS
 
 The short tutorials, in the order of learning: script `file` (in `tutorials/`), `title` and `example`, the
-validation example that solves the same problem in full (a file of [`TUTORIALS`](@ref)).
+validation example used to check the same problem (a file of [`TUTORIALS`](@ref); internal, not shown to users).
 """
 const SHORT_TUTORIALS = [
   (file="poisson.jl",                title="Poisson equation",                           example="E01_Poisson.jl"),
@@ -38,8 +39,9 @@ const SHORT_TUTORIALS = [
 """
     TUTORIALS
 
-The validation examples (in `validation/`), one entry each: `number`, script `file`, `title` and `group` (`:basics`, `:coupled`, `:contact`,
-`:fluids`, `:solvers`, `:dynamics`). The test suite groups them by `group`; the documentation uses the same order.
+The validation examples (in `validation/`), internal checks of HyperFEM run by the test suite in a reduced form and
+not published in the documentation. One entry each: `number`, script `file`, `title` and `group` (`:basics`,
+`:coupled`, `:contact`, `:fluids`, `:solvers`, `:dynamics`); the test suite groups them by `group`.
 """
 const TUTORIALS = [
   (number=1,  file="E01_Poisson.jl",                     title="Poisson equation",                                   group=:basics),

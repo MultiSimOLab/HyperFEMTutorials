@@ -167,7 +167,7 @@ println("tip displacement: (", round(1e3 * history.ux[end], digits=3), ", ",
         round(1e3 * history.uy[end], digits=3), ") mm")
 
 # The check: every inner solve converged (`flag == 1`; a failed one does not stop the loop), and the tip deflection
-# is that of the same case in validation example E09, −15.854 mm, to 0.1 %.
+# is the reference value of this case, −15.854 mm, to 0.1 %.
 @assert flag == 1 && abs(history.uy[end] / -1.5853670013e-2 - 1) < 1e-3
 
 # ## Try it yourself
@@ -176,7 +176,3 @@ println("tip displacement: (", round(1e3 * history.ux[end], digits=3), ", ",
 # - Half the field, `0.1 * 5200` in `bcφ`: −8.70 mm, more than half of −15.85 mm, because the torque on the
 #   magnetisation falls as the beam turns (remove the `@assert`).
 # - Reverse the field, `-0.2 * 5200`: the beam bends up, to +15.20 mm (remove the `@assert`).
-#md # - Validation example [E09](E09_hMRE_vacuum_staggered.md): the checks of the interface and of the meshes, the
-#md #   field written to ParaView, and the record of the staggered solve.
-#nb # - Validation example [E09](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E09_hMRE_vacuum_staggered/):
-#nb #   the checks of the interface and of the meshes, the field written to ParaView, and the record of the staggered solve.

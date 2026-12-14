@@ -93,7 +93,3 @@ println("outflow rate = ", Q, " m²/s   inflow rate = ", 2Um * H / 3, " m²/s")
 #   parabola carries 1/21² less flow than ``2U_m H/3`` (21 inlet edges), so the `@assert` fails: remove it.
 # - Double the inflow, `Um = 0.6`: without inertia everything is linear, and the drag force doubles (``C_D``,
 #   divided by ``\bar U^2``, halves).
-#md # - Validation example [E10](E10_Stokes.md): the exact
-#md #   Poiseuille flow, and equal-order elements stabilised with PSPG.
-#nb # - Validation example [E10](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E10_Stokes/): the exact
-#nb #   Poiseuille flow, and equal-order elements stabilised with PSPG.

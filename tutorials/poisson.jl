@@ -94,7 +94,3 @@ println("relative L2 error: ", rel_error)
 # - Use quadratic elements, `ReferenceFE(lagrangian, Float64, 2)`: the error drops by more than a hundred.
 # - Prescribe ``u_0`` on the whole boundary (`[1, 2, 3, 4, 5, 6, 7, 8]`): the error hardly changes, so the zero
 #   flux on ``x = \pi`` was as good as knowing the values there.
-#md # - Validation example [E01](E01_Poisson.md): a non-zero flux on ``\Gamma_N``, a second load case with the same
-#md #   factorised matrix and the order of convergence.
-#nb # - Validation example [E01](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E01_Poisson/): a
-#nb #   non-zero flux on ``\Gamma_N``, a second load case with the same factorised matrix and the order of convergence.

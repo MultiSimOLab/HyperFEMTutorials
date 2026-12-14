@@ -83,7 +83,7 @@ energy(Λ) = u -> ∫(Ψs ∘ (F ∘ ∇(u)'))dΩs + ∫(Ψm ∘ (F ∘ ∇(u)')
 # `InjectivityLS` shortens it so that ``J \ge 10^{-6}`` at the points of `injectivity`, then halves it until the
 # energy decreases enough (Armijo). When the tangent is indefinite its step may not lower the energy: `HybridTangent`
 # then turns the `switch` on until the residual has dropped by `hybback`. Increments grow by 1.5 after easy ones.
-# The other options (`β`, `αmin`, `atol_projected`, `neasy`, `ΔΛmax`) are those of E06; their docstrings
+# The other options (`β`, `αmin`, `atol_projected`, `neasy`, `ΔΛmax`) are set for this problem; their docstrings
 # (`?InjectivityLS`, `?HybridTangent`, `?LoadStepping` in the REPL) explain them.
 const fcr = π^2 * (20μ / 3) * (0.1^3 / 12) / 0.9^2
 ls = InjectivityLS(jmin=1e-6, armijo=true, β=1 - 1e-6, ρ=0.5, maxiter=20, αmin=1e-16)
@@ -113,8 +113,8 @@ solve!(problem; stepping, ProjectDirichlet=true, post)
 # The column is compressed, buckles (a plateau), touches the walls at about ``2d``: the squeezed third medium pushes
 # back and the force rises until the column snaps into a new shape. Two triangles across the column are too stiff in
 # bending: plateau and peak are 60–70 % above the fine-mesh curve of Faltus, Amato and Horák (2026). The check: the peak
-# within 3 % and ``0.1\,d`` of ``5.78\,f_{cr}`` at ``3.32\,d``, the value of validation example E06 for this mesh and these
-# increments (a reproduction of E06, not of the paper).
+# within 3 % and ``0.1\,d`` of ``5.78\,f_{cr}`` at ``3.32\,d``, the reference value for this mesh and these
+# increments (a check of this computation, not of the paper).
 history = get_history(post)
 fmax, imax = findmax(history.force)
 println("maximum force: f/f_cr = ", round(fmax, digits=3), " at u_y/d = ", round(history.uy_d[imax], digits=2))
@@ -127,7 +127,3 @@ println("maximum force: f/f_cr = ", round(fmax, digits=3), " at u_y/d = ", round
 #   ``3.40\,d``); on finer meshes the squeezed medium develops the zig-zag modes of Bluhm et al. (2021).
 # - `ConsistentTangent()` instead of `HybridTangent(...)`: when Newton's step is not a descent direction the line
 #   search fails and the increment is bisected, 38 times here (never with the hybrid tangent); the peak is the same.
-#md # - Validation example [E06](E06_ThirdMedium_contact.md): the finer mesh, the curve of the paper, and the
-#md #   equilibrium between the piston and the clamp.
-#nb # - Validation example [E06](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E06_ThirdMedium_contact/):
-#nb #   the finer mesh, the curve of the paper, and the equilibrium between the piston and the clamp.
