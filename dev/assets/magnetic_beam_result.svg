@@ -92,5 +92,5 @@
   <circle cx="314" cy="58" r="4" fill="#2a9d8f" stroke="#fff" stroke-width="1.5"/>
   <text x="336" y="62" fill="#222" font-size="13">u<tspan font-size="10" dy="4">x</tspan><tspan dy="-4"> (along the beam)</tspan></text>
   <circle cx="314" cy="80" r="4" fill="#f47230" stroke="#fff" stroke-width="1.5"/>
-  <text x="336" y="84" fill="#222" font-size="13">validation example E08 (same case)</text>
+  <text x="336" y="84" fill="#222" font-size="13">reference values (same case)</text>
 </svg>
