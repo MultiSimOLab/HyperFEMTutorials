@@ -85,16 +85,16 @@ a(u, v) = ∫(∇(u) ⋅ ∇(v))dΩ
 l(v) = ∫(f * v)dΩ + ∫((∇u₀ ⋅ nΓ) * v)dΓ
 
 # ## Computational model and solution
-# `StaticLinearModel(l, a, U, V, D_bc)` assembles the matrix and the right-hand side (with the
-# Dirichlet values moved to it) and factorises the matrix with the default `LUSolver()`.
+# `StaticLinearModel(l, a, U, V, D_bc)` sets up the problem; its first solve assembles the matrix and the
+# right-hand side (with the Dirichlet values moved to it) and factorises the matrix with the default `LUSolver()`.
 # `solve!` returns the vector of free values; `get_state` wraps it as a finite element function.
-# `Assembly=false` uses the system assembled by the constructor instead of assembling it again.
+# Later solves assemble again only with `Assembly=true` (the default of `solve!`, for when something changed).
 # `backend=:compiled` assembles with the compiled, threaded kernels of HyperFEMKernels (loaded above) instead of
 # Gridap's lazy cell-by-cell evaluation: the weak form is turned into Julia code once, when the model is built.
 # The result is the same. On a mesh this small the gain is invisible, but every tutorial uses it, because it
 # grows with the mesh and matters most in nonlinear problems, which assemble at every Newton iteration.
 comp_model = StaticLinearModel(l, a, U, V, D_bc; backend=:compiled)
-solve!(comp_model; Assembly=false)
+solve!(comp_model)
 uh = get_state(comp_model)
 
 # ## Error
@@ -148,7 +148,7 @@ function l2_error_on(partition)
   a(u, v) = ∫(∇(u) ⋅ ∇(v))dΩ
   l(v) = ∫(f * v)dΩ + ∫((∇u₀ ⋅ nΓ) * v)dΓ
   m = StaticLinearModel(l, a, U, V, D_bc; backend=:compiled)
-  solve!(m; Assembly=false)
+  solve!(m)
   e = get_state(m) - u₀
   sqrt(sum(∫(e * e)Measure(Ω, 4 * order))), num_free_dofs(V)
 end
