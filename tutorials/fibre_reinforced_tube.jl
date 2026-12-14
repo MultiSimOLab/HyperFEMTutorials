@@ -103,8 +103,8 @@ solve!(problem; stepping=LoadStepping(nsteps=10), post)
 #
 # Each increment of pressure widens the tube a little more than the previous one: the wall gets thinner and its radius
 # larger, so the same pressure stretches it more. Near the full pressure the helical fibres, stretched, take over and
-# the curve starts to turn. The validation example E03 solves the same problem on a finer mesh (2 × 12 × 30 cells) and
-# finds ``u_r = 0.2607`` cm at the full pressure: this coarse mesh is close enough.
+# the curve starts to turn. A finer mesh (2 × 12 × 30 cells) gives ``u_r = 0.2607`` cm at the full pressure: this
+# coarse mesh is close enough.
 history = get_history(post)
 for (pk, ur) in zip(history.pressure, history.ur)
   println("p = ", round(pk, digits=1), " Pa   u_r = ", round(ur, sigdigits=6), " cm")
@@ -117,7 +117,3 @@ end
 #   widens it half as much as the one that ends at 5 kPa.
 # - Wind the helices at ±30° from the axis, `√3 / 2 * ez(x) ± eθ(x) / 2` in the last two fibres (and remove the
 #   `@assert`): the tube widens 24 % more.
-#md # - Validation example [E03](E03_Fibre_reinforced_cylinder.md): a check against Lamé's solution, symmetry checks
-#md #   and a finer mesh.
-#nb # - Validation example [E03](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E03_Fibre_reinforced_cylinder/):
-#nb #   a check against Lamé's solution, symmetry checks and a finer mesh.

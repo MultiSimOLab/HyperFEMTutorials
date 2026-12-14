@@ -123,7 +123,3 @@ end
 # - Clamp both ends (remove the two `mask`s on `x0` and `x1`, and the `@assert`): the deformation is no longer
 #   uniform and the force is about ten times larger.
 # - Remove `ProjectDirichlet=true` and watch the solver halve the increments again and again.
-#md # - Validation example [E02](E02_Hyperelastic_stretch.md): the same problem with error measures and options of
-#md #   the load stepping.
-#nb # - Validation example [E02](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E02_Hyperelastic_stretch/): the same problem with error measures and
-#nb #   options of the load stepping.

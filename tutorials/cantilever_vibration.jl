@@ -106,7 +106,3 @@ println("period: computed ", T, ", beam theory ", T₁, "   (difference ", 100 *
 #   period, here by about 3 %.
 # - Make the velocity 250 times larger, `const v0 = 0.25 * L * ω₁`: the tip now moves by a quarter of the length,
 #   and also towards the clamp as the beam bends (about 0.36, see it in ParaView); the period changes little.
-#md # - Validation example [E15](E15_Elastodynamics.md): energy conservation, several time schemes and adaptive
-#md #   time steps.
-#nb # - Validation example [E15](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E15_Elastodynamics/):
-#nb #   energy conservation, several time schemes and adaptive time steps.

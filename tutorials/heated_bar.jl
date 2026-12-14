@@ -27,7 +27,7 @@
 # + \int_\Omega \nabla_0\boldsymbol v : \Psi_{\boldsymbol F\vartheta}\,\Delta\vartheta \,\mathrm dV
 # + \int_\Omega \kappa\,\nabla_0\Delta\vartheta\cdot\nabla_0\delta\vartheta \,\mathrm dV .
 # ```
-# As in E17, the heat produced by the deformation (thermo-elastic heating) is neglected and Fourier's law is written in
+# Here the heat produced by the deformation (thermo-elastic heating) is neglected and Fourier's law is written in
 # the reference configuration, so the temperature does not depend on ``\boldsymbol u``. The ends ``x = 0`` and ``x = L`` keep ``u_x = 0`` and ``\vartheta = \Delta T`` from ``t = 0``; the sides are free and insulated.
 #
 # ## 1. Mesh
@@ -115,7 +115,3 @@ println("−E αth ΔT = ", round(-E * αth * ΔT, sigdigits=5))
 #   short of its final value, and the `@assert` fails unless `t_end=4.0`.
 # - Take steps five times larger, `Δt=0.1`: the stress lags behind the mean temperature at the start (16 % at
 #   ``t = 0.1``), and reaches the same final value.
-#md # - Validation example [E17](E17_ThermoMechanics.md): a free bar, the exact temperature (series solution), the
-#md #   change of length, and time steps controlled by the error.
-#nb # - Validation example [E17](https://multisimolab.github.io/HyperFEMTutorials/dev/tutorials/E17_ThermoMechanics/):
-#nb #   a free bar, the exact temperature (series solution), the change of length, and time steps controlled by the error.

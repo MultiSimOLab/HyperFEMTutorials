@@ -10,19 +10,15 @@ Tutorials of [HyperFEM.jl](https://github.com/MultiSimOLab/HyperFEM.jl), a libra
 hyperelastic materials: thermo-, electro- and magneto-mechanics at finite strains, contact, fluids, transient problems
 and solvers for large systems.
 
-Two kinds of self-contained Julia scripts:
+The tutorials ([`tutorials/`](tutorials/)) are short, self-contained Julia scripts to learn HyperFEM, in order, each
+with the problem, the theory it needs and a simple implementation.
 
-- **Tutorials** ([`tutorials/`](tutorials/)): short scripts to learn HyperFEM, in order, each with the problem, the
-  theory it needs and a simple implementation. Start here.
-- **Validation examples** ([`validation/`](validation/)): larger problems solved in full, with quantitative checks of their results
-  (exact solutions, published benchmarks, conservation laws), which are also the test suite of this repository.
-
-The [documentation](https://multisimolab.github.io/HyperFEMTutorials/dev/) turns each script into a page, with a
+The [documentation](https://multisimolab.github.io/HyperFEMTutorials/dev/) turns each tutorial into a page, with a
 Jupyter notebook generated from the same script.
 
 ## Getting started
 
-Julia 1.12 or later is needed. Clone the repository and install the dependencies (HyperFEM 0.4.1, HyperFEMKernels 0.3, Gridap 0.20.8, …):
+Julia 1.12 or later is needed. Clone the repository and install the dependencies (HyperFEM 0.4.2, HyperFEMKernels 0.3.1, Gridap 0.20.8, …):
 
 ```
 git clone https://github.com/MultiSimOLab/HyperFEMTutorials.git
@@ -30,19 +26,16 @@ cd HyperFEMTutorials
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Run a tutorial or a validation example from the root of the repository (several use threads):
+Run a tutorial from the root of the repository (several use threads):
 
 ```
 julia -t 4 --project=. tutorials/poisson.jl
-julia -t 4 --project=. validation/E02_Hyperelastic_stretch.jl
 ```
 
 On Linux, PETSc has crashed with several threads: run tutorial 12 (`linear_solvers.jl`) with one thread there (`julia -t 1`).
 
-The tutorials write their results (VTK files for [ParaView](https://www.paraview.org/)) to `results/<tutorial>/`, the
-validation examples (VTK files, CSV tables) to `data/sims/<example>/`.
-With `HYPERFEM_TUTORIALS_FAST=1` every validation example runs a reduced case that finishes in a few minutes at most. When several
-Julia processes run at the same time, limit the BLAS threads (`OPENBLAS_NUM_THREADS=4`): the sparse LU factorisations
+The tutorials write their results (VTK files for [ParaView](https://www.paraview.org/)) to `results/<tutorial>/`.
+When several Julia processes run at the same time, limit the BLAS threads (`OPENBLAS_NUM_THREADS=4`): the sparse LU factorisations
 otherwise compete for the cores and become many times slower.
 
 ## Tutorials
@@ -65,30 +58,6 @@ otherwise compete for the cores and become many times slower.
 | 14 | [Hard-magnetic beam bent by a field in vacuum](tutorials/staggered_two_fields.jl) | a staggered solution: three problems solved in turn (`StaggeredModel`), states shared between them, values moved between meshes |
 | 15 | [Frequency response of a cantilever](tutorials/harmonic_cantilever.jl) | a time-harmonic problem: complex-valued spaces, a frequency sweep, complex fields in the VTK output |
 
-## Validation examples
-
-| Nº | Example | What it shows |
-|:--:|:--|:--|
-| 01 | [Poisson equation](validation/E01_Poisson.jl) | linear problems, Dirichlet and Neumann conditions, convergence under refinement |
-| 02 | [Uniaxial stretch of a hyperelastic bar](validation/E02_Hyperelastic_stretch.jl) | constitutive models, load stepping, Newton–Raphson, post-processing |
-| 03 | [Fibre-reinforced cylinder under internal pressure](validation/E03_Fibre_reinforced_cylinder.jl) | anisotropic models, fibre fields, follower pressure |
-| 04 | [Electro-mechanics of a dielectric elastomer](validation/E04_ElectroMechanics.jl) | multi-field problems, coupled weak forms |
-| 05 | [Anisotropic electro-mechanics](validation/E05_ElectroMechanics_anisotropic.jl) | composition of models, extra arguments of the constitutive functions |
-| 06 | [Third-medium contact](validation/E06_ThirdMedium_contact.jl) | contact through a soft medium, injectivity line search, hybrid Newton |
-| 07 | Topology optimisation | in preparation ([HyperShape.jl](https://github.com/MultiSimOLab/HyperShape.jl)) |
-| 08 | [Magneto-mechanical hMRE beam](validation/E08_MagnetoMechanical_beam.jl) | hard-magnetic soft materials, lagged loads |
-| 09 | [hMRE beam in vacuum: staggered solution](validation/E09_hMRE_vacuum_staggered.jl) | staggered models, coupling between meshes, transfers |
-| 10 | [Stokes flow around a cylinder](validation/E10_Stokes.jl) | mixed and stabilised formulations |
-| 11 | [Transient Navier–Stokes flow around a cylinder](validation/E11_NavierStokes_transient.jl) | time integration with `TransientModel`, benchmarks |
-| 12 | [Pulsatile blood flow in a patient aorta](validation/E12_Aorta_blood_flow.jl) | 3D transient flow, Windkessel outlet conditions |
-| 13 | [Linear solvers for large problems](validation/E13_Solvers.jl) | direct, Krylov and algebraic multigrid solvers, inexact Newton |
-| 14 | [Geometric h- and p-multigrid](validation/E14_Multigrid.jl) | mesh hierarchies, matrix-free p-multigrid |
-| 15 | [Elastodynamics: free vibration of a cantilever](validation/E15_Elastodynamics.jl) | structural dynamics, energy conservation |
-| 16 | [Visco-electro-mechanics: creep of a dielectric bimorph](validation/E16_ViscoElectroMechanics.jl) | generalised Maxwell viscoelasticity, internal variables, quasi-static time stepping |
-| 17 | [Thermo-mechanics: transient heat conduction and thermal expansion](validation/E17_ThermoMechanics.jl) | coupled thermal and mechanical fields, weak forms from the energy, adaptive BDF2 |
-| 18 | [Explicit dynamics: wave propagation in a bar](validation/E18_Explicit_wave_propagation.jl) | central differences, lumped mass, critical time step, wave speed |
-| 19 | [Constitutive models: energies, stresses and tangents](validation/E19_Constitutive_models.jl) | the constitutive-model API, homogeneous tests, writing your own model |
-
 ## Notebooks
 
 Every page of the documentation links to a Jupyter notebook (not executed) generated from the same script with
@@ -98,7 +67,7 @@ Every page of the documentation links to a Jupyter notebook (not executed) gener
 
 ```
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb and notebooks/E<NN>_<Name>.ipynb
+julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb
 ```
 
 ## Tests
@@ -107,10 +76,11 @@ julia --project=docs docs/make.jl notebooks     # writes notebooks/<name>.ipynb 
 julia -t 4 --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-runs every tutorial as published and every validation example in its reduced case. `HYPERFEM_TUTORIALS_GROUP`
-(`tutorials`, `basics`, `coupled`, `contact`, `fluids`, `solvers`, `dynamics`) and `HYPERFEM_TUTORIALS_ONLY` (e.g.
-`E02,E10` or `hyperelastic`) select them; `HYPERFEM_TUTORIALS_PETSC=0`
-skips the parts that use PETSc. See [Running and testing](https://multisimolab.github.io/HyperFEMTutorials/dev/running/).
+runs every tutorial as published. For developers, the tests also run the validation examples in
+[`validation/`](validation/), internal checks of HyperFEM, in a reduced form (`HYPERFEM_TUTORIALS_FAST=1`, the default).
+`HYPERFEM_TUTORIALS_GROUP` (`tutorials`, `basics`, `coupled`, `contact`, `fluids`, `solvers`, `dynamics`) and
+`HYPERFEM_TUTORIALS_ONLY` (e.g. `E02,E10` or `hyperelastic`) select them; `HYPERFEM_TUTORIALS_PETSC=0` skips the parts
+that use PETSc. See [Running and testing](https://multisimolab.github.io/HyperFEMTutorials/dev/running/).
 
 ## How to cite
 
