@@ -19,7 +19,7 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia -t 4 --project=. tutorials/poisson.jl
 ```
 
-The tutorials need Julia 1.12 or later and use HyperFEM 0.4.1, HyperFEMKernels 0.3 and Gridap 0.20.8. See
+The tutorials need Julia 1.12 or later and use HyperFEM 0.4.2, HyperFEMKernels 0.3.1 and Gridap 0.20.8. See
 [Running and testing](running.md) for reduced cases, notebooks and tests.
 
 ## Tutorials
