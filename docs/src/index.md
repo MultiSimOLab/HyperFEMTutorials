@@ -39,6 +39,8 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4.2, HyperFEMKernels 0
 | 13 | [Contact through a third medium](tutorials/third_medium_contact.md) | contact without contact search: two subdomains, a facet (skeleton) term, a line search that keeps elements valid |
 | 14 | [Hard-magnetic beam bent by a field in vacuum](tutorials/staggered_two_fields.md) | a staggered solution: three problems solved in turn (`StaggeredModel`), states shared between them, values moved between meshes |
 | 15 | [Frequency response of a cantilever](tutorials/harmonic_cantilever.md) | a time-harmonic problem: complex-valued spaces, a frequency sweep, complex fields in the VTK output |
+| 16 | [Geometric multigrid for a bent bar](tutorials/multigrid_bar.md) | a hierarchy of refined meshes and conjugate gradients with geometric multigrid, whose iterations hardly grow with the mesh |
+| 17 | [A pressure wave in a bar](tutorials/wave_in_a_bar.md) | explicit dynamics: central differences, a lumped mass, the critical time step, a traction that changes in time |
 
 ## How to cite
 
