@@ -59,6 +59,7 @@ otherwise compete for the cores and become many times slower.
 | 15 | [Frequency response of a cantilever](tutorials/harmonic_cantilever.jl) | a time-harmonic problem: complex-valued spaces, a frequency sweep, complex fields in the VTK output |
 | 16 | [Geometric multigrid for a bent bar](tutorials/multigrid_bar.jl) | a hierarchy of refined meshes and conjugate gradients with geometric multigrid, whose iterations hardly grow with the mesh |
 | 17 | [A pressure wave in a bar](tutorials/wave_in_a_bar.jl) | explicit dynamics: central differences, a lumped mass, the critical time step, a traction that changes in time |
+| 18 | [Fluid–structure interaction: a flag behind a cylinder](tutorials/fsi_flag.jl) | a fluid on a moving mesh (ALE) and a hyperelastic flag in one system: fields on different subdomains, the third medium as mesh motion, forces from the residual |
 
 ## Notebooks
 
