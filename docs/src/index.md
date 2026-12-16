@@ -41,6 +41,7 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4.2, HyperFEMKernels 0
 | 15 | [Frequency response of a cantilever](tutorials/harmonic_cantilever.md) | a time-harmonic problem: complex-valued spaces, a frequency sweep, complex fields in the VTK output |
 | 16 | [Geometric multigrid for a bent bar](tutorials/multigrid_bar.md) | a hierarchy of refined meshes and conjugate gradients with geometric multigrid, whose iterations hardly grow with the mesh |
 | 17 | [A pressure wave in a bar](tutorials/wave_in_a_bar.md) | explicit dynamics: central differences, a lumped mass, the critical time step, a traction that changes in time |
+| 18 | [Fluid–structure interaction: a flag behind a cylinder](tutorials/fsi_flag.md) | a fluid on a moving mesh (ALE) and a hyperelastic flag in one system: fields on different subdomains, the third medium as mesh motion, forces from the residual |
 
 ## How to cite
 
