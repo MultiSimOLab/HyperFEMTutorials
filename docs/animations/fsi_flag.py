@@ -55,15 +55,16 @@ norm = mcolors.SymLogNorm(linthresh=25.0, linscale=1.0, vmin=-W, vmax=W, base=10
 
 
 def smooth(x, cells, w):
-    """Merge coincident vertices, if the writer repeated them (averaging ω), and draw ω with a cubic interpolant on a
-    refined triangulation, so that the linear output cells do not show."""
+    """Merge coincident vertices, if the writer repeated them (averaging ω), and draw ω with a linear interpolant on a
+    refined triangulation, so that the output cells do not show. Not a cubic one: it overshoots where ω changes sign
+    within an element (in front of the cylinder) and draws spots that are not in the solution."""
     key = np.round(x * 1e9).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     inv = inv.ravel()
     wm, n = np.zeros(len(first)), np.zeros(len(first))
     np.add.at(wm, inv, w); np.add.at(n, inv, 1)
     tri = mtri.Triangulation(x[first, 0], x[first, 1], inv[cells])
-    interp = mtri.CubicTriInterpolator(tri, wm / n, kind="geom")
+    interp = mtri.LinearTriInterpolator(tri, wm / n)
     return mtri.UniformTriRefiner(tri).refine_field(wm / n, triinterpolator=interp, subdiv=2)
 
 images = []
