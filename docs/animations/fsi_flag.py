@@ -55,8 +55,8 @@ norm = mcolors.SymLogNorm(linthresh=25.0, linscale=1.0, vmin=-W, vmax=W, base=10
 
 
 def smooth(x, cells, w):
-    """The output cells do not share their vertices: merge them (averaging ω) and draw ω with a cubic interpolant on
-    a refined triangulation, so that the linear output cells do not show."""
+    """Merge coincident vertices, if the writer repeated them (averaging ω), and draw ω with a cubic interpolant on a
+    refined triangulation, so that the linear output cells do not show."""
     key = np.round(x * 1e9).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     inv = inv.ravel()

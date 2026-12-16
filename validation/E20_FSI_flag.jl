@@ -10,23 +10,27 @@
 # - the first 0.3 s of FSI2 with the mesh of the tutorial (ARAP + log barrier) and with Ortigosa's distortion energy
 #   linearised at the previous step ("version A"), against the saved history of the long run and against each other;
 # - by hand, each about an hour (constants `LONG`, `COMPARE_MESH`, `COMPARE_TIME`): FSI2 to the periodic regime
-#   against the benchmark (it writes `data/reference/fsi_flag_fsi2.csv`, read by the tutorial), the same with version A
+#   against the benchmark (it rewrites `data/reference/fsi_flag_fsi2.csv`, the history of the long run of the tutorial;
+#   its first 0.3 s are reproduced here to 1e-12), the same with version A
 #   and with a Laplace equation for the mesh (which inverts an element near t = 8.7 s), and with `Theta(0.5 + Δt)`
 #   and Δt = 0.005.
 #
 # Measured on the MultiSimO Mac (Intel i9-9880H, 4 Julia threads, Julia 1.13.4, HyperFEM 0.4.2, HyperFEMKernels
 # 0.3.1, Gridap 0.20.8): 51 231 unknowns; FSI1 5 Newton iterations; FSI2 2–3 Newton iterations per step of about
-# 1 s each (LU of the whole system); the long run about 1 h. Results of the comparisons (December 2026), last 3 s of
-# each run, mean ± amplitude: uy(A) = 1.20 ± 82.2 mm at 1.92 Hz with ARAP and BDF(2), Δt = 0.01, against
-# 1.23 ± 80.6 mm at 2.0 Hz in the benchmark; version A and a nonlinear mesh with a second-gradient term give the
-# same values to 0.5 %; Theta and BDF(2) agree to 0.3 % except the amplitude of the lift (225 and 243 N/m with
-# Δt = 0.01, 230 and 233 with Δt = 0.005; benchmark 234.2).
+# 1 s each (LU of the whole system); the long run about 1 h. Results (December 2026), mean ± amplitude: with ARAP,
+# BDF(2), Δt = 0.01, last 3 s, uy(A) = 1.20 ± 82.2 mm at 1.92 Hz against 1.23 ± 80.6 mm at 2.0 Hz in the benchmark.
+# A design study (version A, mesh weight 1e-14, last 1.5 s) gave: version A, ARAP and a nonlinear mesh with a
+# second-gradient term agree to 0.5 %; Theta(0.5 + Δt) and BDF(2) agree to 0.3 % in uy, differ by up to 2 % in the
+# drag and in the mean of ux, and give a lift amplitude of 225 and 243 N/m with Δt = 0.01, 230 and 233 with
+# Δt = 0.005 (benchmark 234.2). With Theta the forces below are evaluated at the end of the step while the residual
+# is solved at the θ-point, which accounts for part of these differences.
 using HyperFEM
 using Gridap
 using GridapGmsh
 using HyperFEMKernels
 using LinearAlgebra
 using Printf
+using Random
 using Gridap.FESpaces: get_fe_space
 
 const FAST = get(ENV, "HYPERFEM_TUTORIALS_FAST", "0") == "1"   # reduced case for the test suite
@@ -41,7 +45,7 @@ model = GmshDiscreteModel(joinpath(@__DIR__, "..", "data", "models", "turek_fsi.
 Ωf, Ωs = Triangulation(model, tags="fluid"), Triangulation(model, tags="solid")
 dΩf, dΩs = Measure(Ωf, 4), Measure(Ωs, 4)
 areas = collect(get_cell_measure(Ωf))
-const μf, μs, νs, H = 1.0, 0.5e6, 0.4, 0.41
+const μf, μs, νs, Hc = 1.0, 0.5e6, 0.4, 0.41      # Hc: height of the channel
 const ρf = 1e3
 const reffe = ReferenceFE(lagrangian, VectorValue{2,Float64}, 2)
 
@@ -108,7 +112,7 @@ function fsi(; Um, ρs, mesh=:arap, εm=1e-12, ramp)
   r(uθ, vθ, p, ut, vt, u, un, (ψ, φ, q)) = r_fluid(uθ, vθ, p, ut, vt, φ, q) + r_mesh(u, un, ψ) + r_solid(uθ, vθ, ut, vt, ψ, φ)
   j(uθ, vθ, p, ut, vt, u, un, (duθ, dvθ, dp), du, dut, dvt, (ψ, φ, q)) =
     j_fluid(uθ, vθ, p, ut, vt, duθ, dvθ, dp, dut, dvt, φ, q) + j_mesh(u, un, du, ψ) + j_solid(uθ, duθ, dvθ, dut, dvt, ψ, φ)
-  v_in(x) = VectorValue(4Um * x[2] * (H - x[2]) / H^2, 0.0)
+  v_in(x) = VectorValue(4Um * x[2] * (Hc - x[2]) / Hc^2, 0.0)
   fixed(tags...) = (BoundaryCondition(tag, [0.0, 0.0]) for tag in tags)
   bcu = BoundaryConditions(fixed("inlet", "outlet", "wall", "cylinder", "clamp")...)
   bcv = BoundaryConditions(BoundaryCondition("inlet", v_in, ramp), fixed("wall", "cylinder", "clamp")...)
@@ -142,7 +146,7 @@ drag, lift = forces(s1, uh, vh, ph, 0.0 * uh, 0.0 * vh)
 @printf("FSI1: ux(A) = %.4e (2.27e-5)  uy(A) = %.4e (8.209e-4)  drag = %.4f (14.295)  lift = %.4f (0.7638)  Newton %d\n",
         uA[1], uA[2], drag, lift, num_iterations(nls1))
 @assert rel(uA[1], 2.27e-5) < 0.01 && rel(uA[2], 8.209e-4) < 0.01 && rel(drag, 14.295) < 0.01 && rel(lift, 0.7638) < 0.01
-@assert num_iterations(nls1) <= 7                                   # quadratic convergence of the exact tangent
+@assert num_iterations(nls1) <= 7                                   # 5 with the exact tangent
 
 # The mesh weight: 1e-14 instead of 1e-12 changes nothing (the mesh does not load the flag).
 s1b = fsi(; Um=0.3, ρs=1e3, ramp=Λ -> Λ, εm=1e-14)
@@ -153,30 +157,48 @@ solve!(fsi1b; stepping=LoadStepping(nsteps=1, maxbisec=4))
 # ## 2. The tangent against a finite difference of the residual
 # At the FSI1 state, with a unit mesh weight (so that the mesh rows are not negligible) and nonzero time derivatives
 # (ut, vt are fixed fields here; their own derivatives are checked through dut = du/Δt, dvt = dv/Δt). Every block of
-# rows (mesh and kinematics ψ, momentum φ, mass q) separately.
+# rows (mesh and kinematics ψ, momentum φ, mass q) separately, and the momentum rows of the fluid alone (on rows
+# that the solid touches its stiffness is 1e3 times larger and would hide an error of a fluid term). Tolerance 1e-8:
+# every term of the fluid tangent removed or with its sign changed gives 1e-7 to 1e-2.
 X = get_fe_space(get_state(fsi1))
 x0 = copy(get_free_dof_values(get_state(fsi1)))
 n1, n2 = num_free_dofs(s1.V[1]), num_free_dofs(s1.V[2])
 blocks = (1:n1, n1+1:n1+n2, n1+n2+1:length(x0))
-δ = (rand(length(x0)) .- 0.5) .* (abs.(x0) .+ 1e-6 * maximum(abs, x0))
+δ = (rand(MersenneTwister(20), length(x0)) .- 0.5) .* (abs.(x0) .+ 1e-6 * maximum(abs, x0))
+# momentum rows of the fluid only: those of the velocity dofs that no solid cell touches
+Vv1 = s1.V[2]
+solid_dofs = unique(reduce(vcat, collect(get_cell_dof_ids(Vv1, Ωs))))
+fluid_rows = n1 .+ setdiff(1:n2, filter(>(0), solid_dofs))
 for mesh in (:arap, :A)
   s = fsi(; Um=0.3, ρs=1e3, ramp=Λ -> Λ, εm=1.0, mesh)
   un, c = FEFunction(X, 0.9 .* x0)[1], 100.0                 # "previous" displacement; ut = c (u - un), vt = 0.1 c v
-  R(x) = ((u, v, p) = FEFunction(X, x); assemble_vector(y -> s.r(u, v, p, c * (u - un), 0.1c * v, u, un, y), s.V))
-  (u, v, p) = FEFunction(X, x0)
-  Jm = assemble_matrix((dx, y) -> s.j(u, v, p, c * (u - un), 0.1c * v, u, un, dx, dx[1], c * dx[1], 0.1c * dx[2], y), X, s.V)
+  R(x) = ((ux, vx, px) = FEFunction(X, x); assemble_vector(y -> s.r(ux, vx, px, c * (ux - un), 0.1c * vx, ux, un, y), s.V))
+  (u0, v0, p0) = FEFunction(X, x0)
+  Jm = assemble_matrix((dx, y) -> s.j(u0, v0, p0, c * (u0 - un), 0.1c * v0, u0, un, dx, dx[1], c * dx[1], 0.1c * dx[2], y), X, s.V)
   h = 1e-5
   fd, an = (R(x0 .+ h .* δ) .- R(x0 .- h .* δ)) ./ (2h), Jm * δ
-  for (rows, name) in zip(blocks, ("ψ (mesh, kinematics)", "φ (momentum)", "q (mass)"))
+  for (rows, name) in zip((blocks..., fluid_rows), ("ψ (mesh, kinematics)", "φ (momentum)", "q (mass)", "φ of the fluid only"))
     e = norm(fd[rows] - an[rows]) / norm(an[rows])
     @printf("tangent, mesh %s, rows %s: relative difference %.2e\n", mesh, name, e)
-    @assert e < 1e-5
+    @assert e < 1e-8
   end
+end
+
+# The mesh row of version A is affine in u with un fixed, so the check above cannot see an error of dΣmA: compare it
+# with a central difference of ΣmA at a few deformation gradients.
+for k in 1:20
+  rng = MersenneTwister(k)
+  Fk = I2D + 0.3 * TensorValue{2,2,Float64}(Tuple(rand(rng, 4) .- 0.5))
+  dF = TensorValue{2,2,Float64}(Tuple(rand(rng, 4) .- 0.5))
+  h = 1e-6
+  fd = (ΣmA(Fk + h * dF) - ΣmA(Fk - h * dF)) / (2h)
+  e = dΣmA(Fk, dF) - fd
+  @assert sqrt(e ⊙ e) < 1e-6 * sqrt(fd ⊙ fd)
 end
 
 # ## 3. FSI2: the first 0.3 s (the whole run below, by hand)
 # ρs = 10 ρf, mean inflow 1 m/s (Re = 100), switched on during 2 s. `run(s; ...)` marches with `scheme` and records the
-# tip A, the forces and min J at every step; with `stop` it ends (with an exception caught here) when min J ≤ 0.
+# tip A, the forces and min J at every step; it ends (with an exception caught here) when min J ≤ 0.
 ramp2(t) = t < 2 ? (1 - cos(π * t / 2)) / 2 : 1.0
 struct MeshInverted <: Exception; t::Float64; end
 function run(s; Δt, t_end, scheme=BDF(2), frames=nothing)
@@ -232,10 +254,10 @@ function report(name, h)
           name, 1e3ux.mean, 1e3ux.amp, ux.freq, 1e3uy.mean, 1e3uy.amp, uy.freq, d.mean, d.amp, l.mean, l.amp, minimum(h.Jmin))
   (; ux, uy, d, l)
 end
-function check_benchmark(h)
+function check_benchmark(h; drag=0.03)
   r = periodic(h, :uy); r0 = periodic(h, :uy; window=1.5)
   @assert abs(r.amp / r0.amp - 1) < 0.005                                    # periodic: two windows agree
-  @assert rel(r.amp, 80.6e-3) < 0.03 && rel(periodic(h, :ux).freq, 3.8) < 0.03 && rel(periodic(h, :drag).mean, 208.83) < 0.03
+  @assert rel(r.amp, 80.6e-3) < 0.03 && rel(periodic(h, :ux).freq, 3.8) < 0.03 && rel(periodic(h, :drag).mean, 208.83) < drag
 end
 if !FAST && LONG
   h, inverted = run(fsi(; Um=1.5, ρs=1e4, ramp=ramp2); Δt=0.01, t_end=14.0, frames=joinpath(outdir, "arap"))
@@ -259,6 +281,6 @@ if !FAST && COMPARE_TIME
                              ("ARAP, Theta, Δt = 0.005", Theta(0.505), 0.005))
     h, inverted = run(fsi(; Um=1.5, ρs=1e4, ramp=ramp2); Δt, t_end=14.0, scheme)
     @assert inverted === nothing
-    report(name, h); check_benchmark(h)
+    report(name, h); check_benchmark(h; drag=scheme isa Theta ? 0.05 : 0.03)   # Theta: forces at the end of the step
   end
 end

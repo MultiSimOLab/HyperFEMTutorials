@@ -14,5 +14,5 @@ The other tutorials build their meshes in the script (`CartesianDiscreteModel`).
 
 Reference data (`data/reference/`): `horak2026_piston_f_vs_uy.json`, force–displacement curve of the piston
 (Faltus, Amato and Horák 2026) used by the checks of E06; `fsi_flag_fsi2.csv`, history of the whole FSI2 run of `fsi_flag.jl` (t, ux and uy of
-the tip A, drag, lift, min J of the fluid mesh, every 0.01 s to t = 14 s), read by the tutorial and by E20 and
-written by E20 with `LONG = true`.
+the tip A, drag, lift, min J of the fluid mesh, every 0.01 s to t = 14 s), read by the tutorial and by E20; written by the
+long run of the tutorial (`t_end = 14.0`) and again by E20 with `LONG = true`.

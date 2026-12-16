@@ -65,7 +65,7 @@ a = CellField(1e-12 .* maximum(areas) ./ areas, Ωf)
 # ``\nabla\boldsymbol v`` at a point: the viscous part of ``J\boldsymbol\sigma\boldsymbol F^{-T}``, the convective term and
 # ``J\,\mathrm{div}\,\boldsymbol v``, each linear in ``\nabla\boldsymbol v`` and in the convecting velocity ``\boldsymbol w``;
 # the functions `d…` are their derivatives along a change `dGu` of ``\nabla\boldsymbol u``.
-const ρf, μf, ρs, μs, νs, Um, H = 1e3, 1.0, 1e4, 0.5e6, 0.4, 1.5, 0.41
+const ρf, μf, ρs, μs, νs, Um, Hc = 1e3, 1.0, 1e4, 0.5e6, 0.4, 1.5, 0.41   # Hc: height of the channel
 _, P, A = MooneyRivlin2D(λ=2μs * νs / (1 - 2νs), μ1=μs, μ2=0.0)()
 _, Pm, Am = (ARAP2D(μ=1.0) + LogBarrier(κ=1.0, p=2))()
 cof(G) = TensorValue(G[2, 2], -G[1, 2], -G[2, 1], G[1, 1])
@@ -115,7 +115,7 @@ end
 # Quadratic ``\boldsymbol u`` and ``\boldsymbol v`` on the whole mesh and a linear pressure on the fluid (Taylor–Hood,
 # tutorial 10). The mesh does not move on the outer boundary and on the cylinder; the inflow grows smoothly during
 # the first two seconds.
-v_in(x) = VectorValue(4Um * x[2] * (H - x[2]) / H^2, 0.0)
+v_in(x) = VectorValue(4Um * x[2] * (Hc - x[2]) / Hc^2, 0.0)
 ramp(t) = t < 2 ? (1 - cos(π * t / 2)) / 2 : 1.0
 fixed(tags...) = (BoundaryCondition(tag, [0.0, 0.0]) for tag in tags)
 bcu = BoundaryConditions(fixed("inlet", "outlet", "wall", "cylinder", "clamp")...)
@@ -130,11 +130,12 @@ U = MultiFieldFESpace([TrialFESpace(Vu, bcu, 0.0), TrialFESpace(Vv, bcv, 0.0), T
 
 # ## 5. Solve
 # Second-order BDF with ``\Delta t = 0.01`` s. `t_end = 1` s is the start of the run (four or five minutes with the compilation); the whole
-# run to the periodic regime, `t_end = 14.0`, takes about an hour, and its history is saved in
-# `data/reference/fsi_flag_fsi2.csv`. The force of the liquid on the cylinder and the flag is minus the fluid
+# run to the periodic regime, `t_end = 14.0`, takes about an hour, and its history (`t`, the tip, the forces and the
+# smallest Jacobian of the fluid mesh every 0.01 s) is saved in `data/reference/fsi_flag_fsi2.csv`. The force of the liquid on the cylinder and the flag is minus the fluid
 # residual tested with a function that is ``\boldsymbol e_x`` (drag) or ``\boldsymbol e_y`` (lift) on their surface
 # and zero at the other nodes: more accurate than integrating the stress on the surface. The vorticity is a
-# derivative and jumps between elements; it is written after an L2 projection onto linear continuous functions.
+# derivative and jumps between elements; it is written after a projection onto linear continuous functions (the
+# lumped L2 projection of `L2Projector`, a weighted average at the nodes).
 Δt, t_end = 0.01, 1.0
 problem = TransientModel(res, jac, U, V, bcs; scheme=BDF(2), nls=NewtonRaphson(LUSolver(); atol=1e-7, rtol=1e-8, maxiter=15),
                          backend=:compiled)
@@ -155,22 +156,16 @@ end
 solve!(problem; stepping=TimeStepping(; Δt, t_end), post)
 
 # ## 6. Results
-# Open `results/fsi_flag/fluid.pvd` and `solid.pvd` in ParaView (*Warp By Vector* with `u` shows the deformed mesh).
-# The run above stops while the inflow is still growing. It ends where the saved history of the whole run (same
-# script, `t_end = 14.0`) says it should: the tip A = (0.6, 0.2) of the flag and the forces within 0.5 %, and no
-# element of the fluid mesh close to inversion.
+# Open `results/fsi_flag/flag.pvd` in ParaView: it holds the fluid and the flag as two parts (*Warp By Vector* with
+# `u` shows the deformed mesh). The run above stops while the inflow is still growing.
 history = get_history(post)
-saved = [parse.(Float64, split(line, ',')) for line in Iterators.drop(eachline(joinpath(@__DIR__, "..", "data", "reference", "fsi_flag_fsi2.csv")), 1)]
-s = saved[findmin(abs.(first.(saved) .- history.time[end]))[2]]
-println("t = ", history.time[end], " s   ux = ", history.ux[end], "   uy = ", history.uy[end], "   drag = ", history.drag[end],
-        "   lift = ", history.lift[end], "   min J = ", minimum(history.Jmin))
-close_to(x, y, scale) = abs(x - y) < 0.005 * scale
-@assert close_to(history.ux[end], s[2], abs(s[2])) && close_to(history.uy[end], s[3], abs(s[3])) &&
-        close_to(history.drag[end], s[4], abs(s[4])) && close_to(history.lift[end], s[5], 1.0) && minimum(history.Jmin) > 0.9
+println("t = ", history.time[end], " s   ux(A) = ", history.ux[end], "   uy(A) = ", history.uy[end], "   drag = ",
+        history.drag[end], "   lift = ", history.lift[end], "   min J = ", minimum(history.Jmin))
 
 # From ``t \approx 3`` s the vortices shed by the cylinder make the flag swing; the swing grows by half in every period
 # and is periodic from ``t \approx 11`` s. The saved history gives, over its last three seconds, the mean and the
 # amplitude of the tip displacement and of the forces, as the benchmark reports them: (max + min)/2 ± (max − min)/2.
+# The smallest Jacobian of the fluid mesh over the whole run is 0.48, at the widest swing.
 #
 #md # ![Tip displacement and lift in the periodic regime](../assets/fsi_flag_result.svg)
 #nb # ![Tip displacement and lift in the periodic regime](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_result.svg)
@@ -182,10 +177,12 @@ close_to(x, y, scale) = abs(x - y) < 0.005 * scale
 # | drag | 213.0 ± 76.1 N/m, 3.84 Hz | 208.83 ± 73.75 N/m, 3.8 Hz |
 # | lift | 1.5 ± 243.6 N/m, 1.92 Hz | 0.88 ± 234.2 N/m, 2.0 Hz |
 #
-# The flag swings 2 % wider than in the benchmark and the forces are 2 to 4 % larger: the level of this mesh (the
-# reference values come from much finer ones). The horizontal motion and the drag repeat twice in every swing, so
+# The flag swings 2 % wider than in the benchmark, the forces are 2 to 4 % larger and the horizontal motion of the
+# tip 5 % larger on average (8 % in amplitude): the level of this mesh (the reference values come from much finer
+# ones). The horizontal motion and the drag repeat twice in every swing, so
 # their frequency is exactly twice that of ``u_y``: 3.84 and 1.92 Hz here. The benchmark lists 3.8 and 2.0 Hz, two
 # rounded figures that cannot both be exact; ours agree with the first and are 4 % below the second.
+saved = [parse.(Float64, split(line, ',')) for line in Iterators.drop(eachline(joinpath(@__DIR__, "..", "data", "reference", "fsi_flag_fsi2.csv")), 1)]
 last3 = filter(s -> s[1] >= saved[end][1] - 3, saved)
 for (name, k, unit) in (("ux(A)", 2, " m"), ("uy(A)", 3, " m"), ("drag", 4, " N/m"), ("lift", 5, " N/m"))
   lo, hi = extrema(getindex.(last3, k))
@@ -193,8 +190,8 @@ for (name, k, unit) in (("ux(A)", 2, " m"), ("uy(A)", 3, " m"), ("drag", 4, " N/
 end
 
 # ## Try it yourself
-# - The whole run: `t_end = 14.0` (about an hour; `when=Every(2)` writes a frame every 0.02 s, as for the animation
-#   above). The check at the end then compares with the last line of the saved file, which is this run's history.
+# - The whole run: `t_end = 14.0` (about an hour). Its history is the saved file. With `when=Every(2)` it writes a
+#   frame every 0.02 s, as for the animation above: 1 400 files, about 330 MB.
 # - A plain Laplace equation for the mesh, `r_mesh(u, ψ) = ∫(a * (∇(u)' ⊙ ∇(ψ)'))dΩf` and
 #   `j_mesh(u, du, ψ) = r_mesh(du, ψ)`: nothing changes in the first second, but in the whole run an element next
 #   to the flag turns inside out at ``t = 8.7`` s (`Jmin` < 0), before the swing is fully grown.
