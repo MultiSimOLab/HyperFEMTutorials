@@ -271,5 +271,3 @@ end
 # - The whole run: `t_end = 14.0` (about an hour). With `when=Every(2)` it writes the frames of the animation above.
 # - A plain Laplace equation for the mesh, `∫(a * (∇(u)' ⊙ ∇(ψ)'))dΩf` in `r_mesh` and `∫(a * (∇(du)' ⊙ ∇(ψ)'))dΩf` in
 #   `j_mesh`: in the whole run an element next to the flag turns inside out at ``t = 8.7`` s.
-# - SUPG and LSIC stabilisation of the liquid: validation example E20 has the forms and their tangent; `STAB = true`
-#   there runs the whole case with them.
