@@ -50,33 +50,30 @@ const ρf = 1e3
 const reffe = ReferenceFE(lagrangian, VectorValue{2,Float64}, 2)
 
 # ## Kinematics of the fluid (as in the tutorial)
-cof(G) = TensorValue(G[2, 2], -G[1, 2], -G[2, 1], G[1, 1])
-F(Gu) = I2D + Gu
-Hf(Gu) = cof(F(Gu))
-J(Gu) = det(F(Gu))
-dJ(Gu, dGu) = Hf(Gu) ⊙ dGu
-Σ(Gu, Gv) = (μf / J(Gu)) * ((Gv ⋅ Hf(Gu)' + Hf(Gu) ⋅ Gv') ⋅ Hf(Gu))
-conv(Gu, Gv, w) = Gv ⋅ (Hf(Gu)' ⋅ w)
-divJ(Gu, Gv) = Gv ⊙ Hf(Gu)
-function dΣ(Gu, Gv, p, dGu)
-  S, dH = Gv ⋅ Hf(Gu)' + Hf(Gu) ⋅ Gv', cof(dGu)
-  -p * dH + (μf / J(Gu)) * ((Gv ⋅ dH' + dH ⋅ Gv') ⋅ Hf(Gu) + S ⋅ dH - (dJ(Gu, dGu) / J(Gu)) * (S ⋅ Hf(Gu)))
+const F, H, J = get_Kinematics(Kinematics(Mechano, Solid))   # F(∇u), H(F) = cof F, J(F) = det F
+dJ(Fu, dGu) = H(Fu) ⊙ dGu
+Σ(Fu, Gv) = (μf / J(Fu)) * ((Gv ⋅ H(Fu)' + H(Fu) ⋅ Gv') ⋅ H(Fu))
+conv(Fu, Gv, w) = Gv ⋅ (H(Fu)' ⋅ w)
+divJ(Fu, Gv) = Gv ⊙ H(Fu)
+function dΣ(Fu, Gv, p, dGu)
+  S, dH = Gv ⋅ H(Fu)' + H(Fu) ⋅ Gv', H(dGu)
+  -p * dH + (μf / J(Fu)) * ((Gv ⋅ dH' + dH ⋅ Gv') ⋅ H(Fu) + S ⋅ dH - (dJ(Fu, dGu) / J(Fu)) * (S ⋅ H(Fu)))
 end
-dconv(Gv, w, dGu) = Gv ⋅ (cof(dGu)' ⋅ w)
-ddivJ(Gv, dGu) = Gv ⊙ cof(dGu)
+dconv(Gv, w, dGu) = Gv ⋅ (H(dGu)' ⋅ w)
+ddivJ(Gv, dGu) = Gv ⊙ H(dGu)
 
 # Version A of the mesh (Ortigosa): Ψm = (Ī^p − 1)/p + κ Γ(J), Ī = |F|²/(2J), Γ(J) = (J−1)²/2 + (J^-q − 1)/q + (J − 1),
 # p = 6, κ = q = 1; its stress Σm and the derivative dΣm of the stress along dF.
 const pA, κA, qA = 6.0, 1.0, 1.0
 function ΣmA(F)
-  J, H = det(F), cof(F); f = (F ⊙ F) / (2J); G = F / J - ((F ⊙ F) / (2 * J^2)) * H
-  f^(pA - 1) * G + κA * (J - J^(-qA - 1)) * H
+  Jm, Hm = det(F), H(F); f = (F ⊙ F) / (2Jm); G = F / Jm - ((F ⊙ F) / (2 * Jm^2)) * Hm
+  f^(pA - 1) * G + κA * (Jm - Jm^(-qA - 1)) * Hm
 end
 function dΣmA(F, dF)
-  J, H, n2 = det(F), cof(F), F ⊙ F; f = n2 / (2J); dJF = H ⊙ dF
-  G = F / J - (n2 / (2 * J^2)) * H
-  dG = dF / J - (dJF / J^2) * F - ((F ⊙ dF) / J^2) * H + (n2 * dJF / J^3) * H - (n2 / (2 * J^2)) * cof(dF)
-  (pA - 1) * f^(pA - 2) * (G ⊙ dF) * G + f^(pA - 1) * dG + κA * ((1 + (qA + 1) * J^(-qA - 2)) * dJF * H + (J - J^(-qA - 1)) * cof(dF))
+  Jm, Hm, n2 = det(F), H(F), F ⊙ F; f = n2 / (2Jm); dJF = Hm ⊙ dF
+  G = F / Jm - (n2 / (2 * Jm^2)) * Hm
+  dG = dF / Jm - (dJF / Jm^2) * F - ((F ⊙ dF) / Jm^2) * Hm + (n2 * dJF / Jm^3) * Hm - (n2 / (2 * Jm^2)) * H(dF)
+  (pA - 1) * f^(pA - 2) * (G ⊙ dF) * G + f^(pA - 1) * dG + κA * ((1 + (qA + 1) * Jm^(-qA - 2)) * dJF * Hm + (Jm - Jm^(-qA - 1)) * H(dF))
 end
 
 # ## The problem as a function of the case
@@ -89,14 +86,18 @@ function fsi(; Um, ρs, mesh=:arap, εm=1e-12, ramp)
   a = CellField(εm .* maximum(areas) ./ areas, Ωf)
   _, P, A = MooneyRivlin2D(λ=2μs * νs / (1 - 2νs), μ1=μs, μ2=0.0)()
   _, Pm, Am = (ARAP2D(μ=1.0) + LogBarrier(κ=1.0, p=2))()
-  r_fluid(u, v, p, ut, vt, φ, q) =
-    ∫(ρf * ((J ∘ ∇(u)') * (vt ⋅ φ)) + ρf * ((conv ∘ (∇(u)', ∇(v)', v - ut)) ⋅ φ) + (Σ ∘ (∇(u)', ∇(v)')) ⊙ ∇(φ)' -
-      p * ((Hf ∘ ∇(u)') ⊙ ∇(φ)') - q * (divJ ∘ (∇(u)', ∇(v)')))dΩf
-  j_fluid(u, v, p, ut, vt, du, dv, dp, dut, dvt, φ, q) =
-    ∫(ρf * ((dJ ∘ (∇(u)', ∇(du)')) * (vt ⋅ φ)) + ρf * ((dconv ∘ (∇(v)', v - ut, ∇(du)')) ⋅ φ) -
-      ρf * ((conv ∘ (∇(u)', ∇(v)', dut)) ⋅ φ) + (dΣ ∘ (∇(u)', ∇(v)', p, ∇(du)')) ⊙ ∇(φ)' - q * (ddivJ ∘ (∇(v)', ∇(du)')))dΩf +
-    ∫(ρf * ((J ∘ ∇(u)') * (dvt ⋅ φ)) + ρf * ((conv ∘ (∇(u)', ∇(dv)', v - ut)) ⋅ φ) + ρf * ((conv ∘ (∇(u)', ∇(v)', dv)) ⋅ φ) +
-      (Σ ∘ (∇(u)', ∇(dv)')) ⊙ ∇(φ)' - q * (divJ ∘ (∇(u)', ∇(dv)')))dΩf - ∫(dp * ((Hf ∘ ∇(u)') ⊙ ∇(φ)'))dΩf
+  function r_fluid(u, v, p, ut, vt, φ, q)
+    Fu = F ∘ ∇(u)'
+    ∫(ρf * ((J ∘ Fu) * (vt ⋅ φ)) + ρf * ((conv ∘ (Fu, ∇(v)', v - ut)) ⋅ φ) + (Σ ∘ (Fu, ∇(v)')) ⊙ ∇(φ)' -
+      p * ((H ∘ Fu) ⊙ ∇(φ)') - q * (divJ ∘ (Fu, ∇(v)')))dΩf
+  end
+  function j_fluid(u, v, p, ut, vt, du, dv, dp, dut, dvt, φ, q)
+    Fu = F ∘ ∇(u)'
+    ∫(ρf * ((dJ ∘ (Fu, ∇(du)')) * (vt ⋅ φ)) + ρf * ((dconv ∘ (∇(v)', v - ut, ∇(du)')) ⋅ φ) -
+      ρf * ((conv ∘ (Fu, ∇(v)', dut)) ⋅ φ) + (dΣ ∘ (Fu, ∇(v)', p, ∇(du)')) ⊙ ∇(φ)' - q * (ddivJ ∘ (∇(v)', ∇(du)')))dΩf +
+    ∫(ρf * ((J ∘ Fu) * (dvt ⋅ φ)) + ρf * ((conv ∘ (Fu, ∇(dv)', v - ut)) ⋅ φ) + ρf * ((conv ∘ (Fu, ∇(v)', dv)) ⋅ φ) +
+      (Σ ∘ (Fu, ∇(dv)')) ⊙ ∇(φ)' - q * (divJ ∘ (Fu, ∇(dv)')))dΩf - ∫(dp * ((H ∘ Fu) ⊙ ∇(φ)'))dΩf
+  end
   r_mesh, j_mesh = if mesh === :arap
     (u, un, ψ) -> ∫(a * ((Pm ∘ (F ∘ ∇(u)')) ⊙ ∇(ψ)'))dΩf, (u, un, du, ψ) -> ∫(a * (((Am ∘ (F ∘ ∇(u)')) ⋅² ∇(du)') ⊙ ∇(ψ)'))dΩf
   elseif mesh === :A
@@ -128,7 +129,7 @@ Vw = TestFESpace(Ωf, reffe, dirichlet_tags=["cylinder", "clamp", "interface"], 
 ex, ey = zero(TrialFESpace(Vw, VectorValue(1.0, 0.0))), zero(TrialFESpace(Vw, VectorValue(0.0, 1.0)))
 forces(s, uh, vh, ph, ut, vt) = (-sum(s.r_fluid(uh, vh, ph, ut, vt, ex, 0.0)), -sum(s.r_fluid(uh, vh, ph, ut, vt, ey, 0.0)))
 points = get_cell_points(dΩf)
-minJ(uh) = minimum(minimum, (J ∘ ∇(uh)')(points))
+minJ(uh) = minimum(minimum, (J ∘ (F ∘ ∇(uh)'))(points))
 newton() = NewtonRaphson(LUSolver(); atol=1e-7, rtol=1e-8, maxiter=15)
 rel(x, y) = abs(x / y - 1)
 
