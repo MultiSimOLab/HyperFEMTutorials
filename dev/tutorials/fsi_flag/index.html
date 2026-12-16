@@ -15,34 +15,35 @@ model = GmshDiscreteModel(joinpath(@__DIR__, &quot;..&quot;, &quot;data&quot;, &
 Ωf, Ωs = Triangulation(model, tags=&quot;fluid&quot;), Triangulation(model, tags=&quot;solid&quot;)
 dΩf, dΩs = Measure(Ωf, 4), Measure(Ωs, 4)
 areas = collect(get_cell_measure(Ωf))
-a = CellField(1e-12 .* maximum(areas) ./ areas, Ωf)</code></pre><h2 id="2.-Materials-and-kinematics"><a class="docs-heading-anchor" href="#2.-Materials-and-kinematics">2. Materials and kinematics</a><a id="2.-Materials-and-kinematics-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Materials-and-kinematics" title="Permalink"></a></h2><p><code>MooneyRivlin2D</code> with <code>μ2 = 0</code> is the compressible neo-Hookean model in plane strain; it gives <span>$\boldsymbol P$</span> and its tangent <span>$\mathbb A$</span> (tutorial 5). The mesh is the third medium of tutorial 13, <code>ARAP2D + LogBarrier</code>. The functions of the fluid take the gradients <span>$\nabla\boldsymbol u$</span>, <span>$\nabla\boldsymbol v$</span> at a point: the viscous part of <span>$J\boldsymbol\sigma\boldsymbol F^{-T}$</span>, the convective term and <span>$J\,\mathrm{div}\,\boldsymbol v$</span>, each linear in <span>$\nabla\boldsymbol v$</span> and in the convecting velocity <span>$\boldsymbol w$</span>; the functions <code>d…</code> are their derivatives along a change <code>dGu</code> of <span>$\nabla\boldsymbol u$</span>.</p><pre><code class="language-julia hljs">const ρf, μf, ρs, μs, νs, Um, Hc = 1e3, 1.0, 1e4, 0.5e6, 0.4, 1.5, 0.41   # Hc: height of the channel
+a = CellField(1e-12 .* maximum(areas) ./ areas, Ωf)</code></pre><h2 id="2.-Materials-and-kinematics"><a class="docs-heading-anchor" href="#2.-Materials-and-kinematics">2. Materials and kinematics</a><a id="2.-Materials-and-kinematics-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Materials-and-kinematics" title="Permalink"></a></h2><p><code>MooneyRivlin2D</code> with <code>μ2 = 0</code> is the compressible neo-Hookean model in plane strain; it gives <span>$\boldsymbol P$</span> and its tangent <span>$\mathbb A$</span> (tutorial 5). The mesh is the third medium of tutorial 13, <code>ARAP2D + LogBarrier</code>. <code>get_Kinematics</code> gives <span>$\boldsymbol F$</span> (as in the other tutorials), its cofactor <span>$\boldsymbol H$</span> and <span>$J$</span>. The functions of the fluid take <span>$\boldsymbol F$</span> and <span>$\nabla\boldsymbol v$</span> at a point: the viscous part of <span>$J\boldsymbol\sigma\boldsymbol F^{-T}$</span>, the convective term and <span>$J\,\mathrm{div}\,\boldsymbol v$</span>, each linear in <span>$\nabla\boldsymbol v$</span> and in the convecting velocity <span>$\boldsymbol w$</span>; the functions <code>d…</code> are their derivatives along a change <code>dGu</code> of <span>$\nabla\boldsymbol u$</span>.</p><pre><code class="language-julia hljs">const ρf, μf, ρs, μs, νs, Um, Hc = 1e3, 1.0, 1e4, 0.5e6, 0.4, 1.5, 0.41   # Hc: height of the channel
 _, P, A = MooneyRivlin2D(λ=2μs * νs / (1 - 2νs), μ1=μs, μ2=0.0)()
 _, Pm, Am = (ARAP2D(μ=1.0) + LogBarrier(κ=1.0, p=2))()
-cof(G) = TensorValue(G[2, 2], -G[1, 2], -G[2, 1], G[1, 1])
-F(Gu) = I2D + Gu
-Hf(Gu) = cof(F(Gu))
-J(Gu) = det(F(Gu))
-dJ(Gu, dGu) = Hf(Gu) ⊙ dGu
-Σ(Gu, Gv) = (μf / J(Gu)) * ((Gv ⋅ Hf(Gu)&#39; + Hf(Gu) ⋅ Gv&#39;) ⋅ Hf(Gu))
-conv(Gu, Gv, w) = Gv ⋅ (Hf(Gu)&#39; ⋅ w)
-divJ(Gu, Gv) = Gv ⊙ Hf(Gu)
-function dΣ(Gu, Gv, p, dGu)                              # derivative of -p H + Σ along dGu
-  S, dH = Gv ⋅ Hf(Gu)&#39; + Hf(Gu) ⋅ Gv&#39;, cof(dGu)
-  -p * dH + (μf / J(Gu)) * ((Gv ⋅ dH&#39; + dH ⋅ Gv&#39;) ⋅ Hf(Gu) + S ⋅ dH - (dJ(Gu, dGu) / J(Gu)) * (S ⋅ Hf(Gu)))
+const F, H, J = get_Kinematics(Kinematics(Mechano, Solid))   # F(∇u), H(F) = cof F, J(F) = det F
+dJ(Fu, dGu) = H(Fu) ⊙ dGu
+Σ(Fu, Gv) = (μf / J(Fu)) * ((Gv ⋅ H(Fu)&#39; + H(Fu) ⋅ Gv&#39;) ⋅ H(Fu))
+conv(Fu, Gv, w) = Gv ⋅ (H(Fu)&#39; ⋅ w)
+divJ(Fu, Gv) = Gv ⊙ H(Fu)
+function dΣ(Fu, Gv, p, dGu)                              # derivative of -p H + Σ along dGu (in 2D, dH = H(dGu))
+  S, dH = Gv ⋅ H(Fu)&#39; + H(Fu) ⋅ Gv&#39;, H(dGu)
+  -p * dH + (μf / J(Fu)) * ((Gv ⋅ dH&#39; + dH ⋅ Gv&#39;) ⋅ H(Fu) + S ⋅ dH - (dJ(Fu, dGu) / J(Fu)) * (S ⋅ H(Fu)))
 end
-dconv(Gv, w, dGu) = Gv ⋅ (cof(dGu)&#39; ⋅ w)
-ddivJ(Gv, dGu) = Gv ⊙ cof(dGu)
-ω(Gu, Gv) = (L = Gv ⋅ Hf(Gu)&#39; / J(Gu); L[2, 1] - L[1, 2])  # vorticity, from the spatial gradient ∇v F⁻¹</code></pre><h2 id="3.-Weak-form"><a class="docs-heading-anchor" href="#3.-Weak-form">3. Weak form</a><a id="3.-Weak-form-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Weak-form" title="Permalink"></a></h2><p>One residual per physics, with the time derivatives <code>ut</code>, <code>vt</code> as arguments, and the tangent of each (one trial function per term: <code>du</code>, <code>dv</code>, <code>dp</code> and the derivatives <code>dut</code>, <code>dvt</code>).</p><pre><code class="language-julia hljs">r_fluid(u, v, p, ut, vt, φ, q) =
-  ∫(ρf * ((J ∘ ∇(u)&#39;) * (vt ⋅ φ)) + ρf * ((conv ∘ (∇(u)&#39;, ∇(v)&#39;, v - ut)) ⋅ φ) + (Σ ∘ (∇(u)&#39;, ∇(v)&#39;)) ⊙ ∇(φ)&#39; -
-    p * ((Hf ∘ ∇(u)&#39;) ⊙ ∇(φ)&#39;) - q * (divJ ∘ (∇(u)&#39;, ∇(v)&#39;)))dΩf
+dconv(Gv, w, dGu) = Gv ⋅ (H(dGu)&#39; ⋅ w)
+ddivJ(Gv, dGu) = Gv ⊙ H(dGu)
+ω(Fu, Gv) = (L = Gv ⋅ H(Fu)&#39; / J(Fu); L[2, 1] - L[1, 2])  # vorticity, from the spatial gradient ∇v F⁻¹</code></pre><h2 id="3.-Weak-form"><a class="docs-heading-anchor" href="#3.-Weak-form">3. Weak form</a><a id="3.-Weak-form-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Weak-form" title="Permalink"></a></h2><p>One residual per physics, with the time derivatives <code>ut</code>, <code>vt</code> as arguments, and the tangent of each (one trial function per term: <code>du</code>, <code>dv</code>, <code>dp</code> and the derivatives <code>dut</code>, <code>dvt</code>).</p><pre><code class="language-julia hljs">function r_fluid(u, v, p, ut, vt, φ, q)
+  Fu = F ∘ ∇(u)&#39;
+  ∫(ρf * ((J ∘ Fu) * (vt ⋅ φ)) + ρf * ((conv ∘ (Fu, ∇(v)&#39;, v - ut)) ⋅ φ) + (Σ ∘ (Fu, ∇(v)&#39;)) ⊙ ∇(φ)&#39; -
+    p * ((H ∘ Fu) ⊙ ∇(φ)&#39;) - q * (divJ ∘ (Fu, ∇(v)&#39;)))dΩf
+end
 r_mesh(u, ψ) = ∫(a * ((Pm ∘ (F ∘ ∇(u)&#39;)) ⊙ ∇(ψ)&#39;))dΩf
 j_mesh(u, du, ψ) = ∫(a * (((Am ∘ (F ∘ ∇(u)&#39;)) ⋅² ∇(du)&#39;) ⊙ ∇(ψ)&#39;))dΩf
 r_solid(u, v, ut, vt, ψ, φ) = ∫(ρs * (vt ⋅ φ) + (P ∘ (F ∘ ∇(u)&#39;)) ⊙ ∇(φ)&#39; + (ut - v) ⋅ ψ)dΩs
-j_fluid(u, v, p, ut, vt, du, dv, dp, dut, dvt, φ, q) =
-  ∫(ρf * ((dJ ∘ (∇(u)&#39;, ∇(du)&#39;)) * (vt ⋅ φ)) + ρf * ((dconv ∘ (∇(v)&#39;, v - ut, ∇(du)&#39;)) ⋅ φ) -
-    ρf * ((conv ∘ (∇(u)&#39;, ∇(v)&#39;, dut)) ⋅ φ) + (dΣ ∘ (∇(u)&#39;, ∇(v)&#39;, p, ∇(du)&#39;)) ⊙ ∇(φ)&#39; - q * (ddivJ ∘ (∇(v)&#39;, ∇(du)&#39;)))dΩf +
-  ∫(ρf * ((J ∘ ∇(u)&#39;) * (dvt ⋅ φ)) + ρf * ((conv ∘ (∇(u)&#39;, ∇(dv)&#39;, v - ut)) ⋅ φ) + ρf * ((conv ∘ (∇(u)&#39;, ∇(v)&#39;, dv)) ⋅ φ) +
-    (Σ ∘ (∇(u)&#39;, ∇(dv)&#39;)) ⊙ ∇(φ)&#39; - q * (divJ ∘ (∇(u)&#39;, ∇(dv)&#39;)))dΩf - ∫(dp * ((Hf ∘ ∇(u)&#39;) ⊙ ∇(φ)&#39;))dΩf
+function j_fluid(u, v, p, ut, vt, du, dv, dp, dut, dvt, φ, q)
+  Fu = F ∘ ∇(u)&#39;
+  ∫(ρf * ((dJ ∘ (Fu, ∇(du)&#39;)) * (vt ⋅ φ)) + ρf * ((dconv ∘ (∇(v)&#39;, v - ut, ∇(du)&#39;)) ⋅ φ) -
+    ρf * ((conv ∘ (Fu, ∇(v)&#39;, dut)) ⋅ φ) + (dΣ ∘ (Fu, ∇(v)&#39;, p, ∇(du)&#39;)) ⊙ ∇(φ)&#39; - q * (ddivJ ∘ (∇(v)&#39;, ∇(du)&#39;)))dΩf +
+  ∫(ρf * ((J ∘ Fu) * (dvt ⋅ φ)) + ρf * ((conv ∘ (Fu, ∇(dv)&#39;, v - ut)) ⋅ φ) + ρf * ((conv ∘ (Fu, ∇(v)&#39;, dv)) ⋅ φ) +
+    (Σ ∘ (Fu, ∇(dv)&#39;)) ⊙ ∇(φ)&#39; - q * (divJ ∘ (Fu, ∇(dv)&#39;)))dΩf - ∫(dp * ((H ∘ Fu) ⊙ ∇(φ)&#39;))dΩf
+end
 j_solid(u, du, dv, dut, dvt, ψ, φ) =
   ∫(ρs * (dvt ⋅ φ) + ((A ∘ (F ∘ ∇(u)&#39;)) ⋅² ∇(du)&#39;) ⊙ ∇(φ)&#39; + dut ⋅ ψ - dv ⋅ ψ)dΩs</code></pre><p>The forms of the model, with the time context of the displacement (<code>ctx[1]</code>) and of the velocity (<code>ctx[2]</code>).</p><pre><code class="language-julia hljs">res(ctx) = ((u, v, p), (ψ, φ, q)) -&gt; begin
   ut, vt = ∂t(ctx[1], u), ∂t(ctx[2], v)
@@ -73,11 +74,12 @@ post = PostProcessor(problem; filepath=&quot;results/fsi_flag&quot;, name=&quot;
   uh, vh, ph = get_state(post)
   un, vn, _ = get_previous_state(problem)
   ut, vt = (uh - un) / Δt, (vh - vn) / Δt
-  write_step(post, Ωf, &quot;u&quot; =&gt; uh, &quot;v&quot; =&gt; vh, &quot;p&quot; =&gt; ph, &quot;ω&quot; =&gt; L2_projection(ω ∘ (∇(uh)&#39;, ∇(vh)&#39;), proj); name=&quot;fluid&quot;)
+  ωh = L2_projection(ω ∘ (F ∘ ∇(uh)&#39;, ∇(vh)&#39;), proj)
+  write_step(post, Ωf, &quot;u&quot; =&gt; uh, &quot;v&quot; =&gt; vh, &quot;p&quot; =&gt; ph, &quot;ω&quot; =&gt; ωh; name=&quot;fluid&quot;)
   write_step(post, Ωs, &quot;u&quot; =&gt; uh, &quot;v&quot; =&gt; vh; name=&quot;solid&quot;)
   uA = uh(Point(0.6, 0.2))
   (; ux=uA[1], uy=uA[2], drag=-sum(r_fluid(uh, vh, ph, ut, vt, ex, 0.0)), lift=-sum(r_fluid(uh, vh, ph, ut, vt, ey, 0.0)),
-     Jmin=minimum(minimum, (J ∘ ∇(uh)&#39;)(points)))
+     Jmin=minimum(minimum, (J ∘ (F ∘ ∇(uh)&#39;))(points)))
 end
 solve!(problem; stepping=TimeStepping(; Δt, t_end), post)</code></pre><h2 id="6.-Results"><a class="docs-heading-anchor" href="#6.-Results">6. Results</a><a id="6.-Results-1"></a><a class="docs-heading-anchor-permalink" href="#6.-Results" title="Permalink"></a></h2><p>Open <code>results/fsi_flag/flag.pvd</code> in ParaView: it holds the fluid and the flag as two parts (<em>Warp By Vector</em> with <code>u</code> shows the deformed mesh). The run above stops while the inflow is still growing.</p><pre><code class="language-julia hljs">history = get_history(post)
 println(&quot;t = &quot;, history.time[end], &quot; s   ux(A) = &quot;, history.ux[end], &quot;   uy(A) = &quot;, history.uy[end], &quot;   drag = &quot;,
@@ -86,4 +88,4 @@ last3 = filter(s -&gt; s[1] &gt;= saved[end][1] - 3, saved)
 for (name, k, unit) in ((&quot;ux(A)&quot;, 2, &quot; m&quot;), (&quot;uy(A)&quot;, 3, &quot; m&quot;), (&quot;drag&quot;, 4, &quot; N/m&quot;), (&quot;lift&quot;, 5, &quot; N/m&quot;))
   lo, hi = extrema(getindex.(last3, k))
   println(name, &quot; = &quot;, (hi + lo) / 2, &quot; ± &quot;, (hi - lo) / 2, unit)
-end</code></pre><h2 id="Try-it-yourself"><a class="docs-heading-anchor" href="#Try-it-yourself">Try it yourself</a><a id="Try-it-yourself-1"></a><a class="docs-heading-anchor-permalink" href="#Try-it-yourself" title="Permalink"></a></h2><ul><li>The whole run: <code>t_end = 14.0</code> (about an hour). Its history is the saved file. With <code>when=Every(2)</code> it writes a frame every 0.02 s, as for the animation above: 1 400 files, about 330 MB.</li><li>A plain Laplace equation for the mesh, <code>r_mesh(u, ψ) = ∫(a * (∇(u)&#39; ⊙ ∇(ψ)&#39;))dΩf</code> and <code>j_mesh(u, du, ψ) = r_mesh(du, ψ)</code>: nothing changes in the first second, but in the whole run an element next to the flag turns inside out at <span>$t = 8.7$</span> s (<code>Jmin</code> &lt; 0), before the swing is fully grown.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../wave_in_a_bar/">« 17 · A pressure wave in a bar</a><a class="docs-footer-nextpage" href="../../running/">Running and testing »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 16 December 2026 06:56">Wednesday 16 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+end</code></pre><h2 id="Try-it-yourself"><a class="docs-heading-anchor" href="#Try-it-yourself">Try it yourself</a><a id="Try-it-yourself-1"></a><a class="docs-heading-anchor-permalink" href="#Try-it-yourself" title="Permalink"></a></h2><ul><li>The whole run: <code>t_end = 14.0</code> (about an hour). Its history is the saved file. With <code>when=Every(2)</code> it writes a frame every 0.02 s, as for the animation above: 1 400 files, about 330 MB.</li><li>A plain Laplace equation for the mesh, <code>r_mesh(u, ψ) = ∫(a * (∇(u)&#39; ⊙ ∇(ψ)&#39;))dΩf</code> and <code>j_mesh(u, du, ψ) = r_mesh(du, ψ)</code>: nothing changes in the first second, but in the whole run an element next to the flag turns inside out at <span>$t = 8.7$</span> s (<code>Jmin</code> &lt; 0), before the swing is fully grown.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../wave_in_a_bar/">« 17 · A pressure wave in a bar</a><a class="docs-footer-nextpage" href="../../running/">Running and testing »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 16 December 2026 07:41">Wednesday 16 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
