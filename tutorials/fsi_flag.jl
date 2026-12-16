@@ -60,44 +60,46 @@ a = CellField(1e-12 .* maximum(areas) ./ areas, Ωf)
 
 # ## 2. Materials and kinematics
 # `MooneyRivlin2D` with `μ2 = 0` is the compressible neo-Hookean model in plane strain; it gives ``\boldsymbol P`` and
-# its tangent ``\mathbb A`` (tutorial 5). The mesh is the third medium of tutorial 13, `ARAP2D + LogBarrier`. The
-# functions of the fluid take the gradients ``\nabla\boldsymbol u``,
-# ``\nabla\boldsymbol v`` at a point: the viscous part of ``J\boldsymbol\sigma\boldsymbol F^{-T}``, the convective term and
-# ``J\,\mathrm{div}\,\boldsymbol v``, each linear in ``\nabla\boldsymbol v`` and in the convecting velocity ``\boldsymbol w``;
-# the functions `d…` are their derivatives along a change `dGu` of ``\nabla\boldsymbol u``.
+# its tangent ``\mathbb A`` (tutorial 5). The mesh is the third medium of tutorial 13, `ARAP2D + LogBarrier`.
+# `get_Kinematics` gives ``\boldsymbol F`` (as in the other tutorials), its cofactor ``\boldsymbol H`` and ``J``. The
+# functions of the fluid take ``\boldsymbol F`` and ``\nabla\boldsymbol v`` at a point: the viscous part of
+# ``J\boldsymbol\sigma\boldsymbol F^{-T}``, the convective term and ``J\,\mathrm{div}\,\boldsymbol v``, each linear in
+# ``\nabla\boldsymbol v`` and in the convecting velocity ``\boldsymbol w``; the functions `d…` are their derivatives
+# along a change `dGu` of ``\nabla\boldsymbol u``.
 const ρf, μf, ρs, μs, νs, Um, Hc = 1e3, 1.0, 1e4, 0.5e6, 0.4, 1.5, 0.41   # Hc: height of the channel
 _, P, A = MooneyRivlin2D(λ=2μs * νs / (1 - 2νs), μ1=μs, μ2=0.0)()
 _, Pm, Am = (ARAP2D(μ=1.0) + LogBarrier(κ=1.0, p=2))()
-cof(G) = TensorValue(G[2, 2], -G[1, 2], -G[2, 1], G[1, 1])
-F(Gu) = I2D + Gu
-Hf(Gu) = cof(F(Gu))
-J(Gu) = det(F(Gu))
-dJ(Gu, dGu) = Hf(Gu) ⊙ dGu
-Σ(Gu, Gv) = (μf / J(Gu)) * ((Gv ⋅ Hf(Gu)' + Hf(Gu) ⋅ Gv') ⋅ Hf(Gu))
-conv(Gu, Gv, w) = Gv ⋅ (Hf(Gu)' ⋅ w)
-divJ(Gu, Gv) = Gv ⊙ Hf(Gu)
-function dΣ(Gu, Gv, p, dGu)                              # derivative of -p H + Σ along dGu
-  S, dH = Gv ⋅ Hf(Gu)' + Hf(Gu) ⋅ Gv', cof(dGu)
-  -p * dH + (μf / J(Gu)) * ((Gv ⋅ dH' + dH ⋅ Gv') ⋅ Hf(Gu) + S ⋅ dH - (dJ(Gu, dGu) / J(Gu)) * (S ⋅ Hf(Gu)))
+const F, H, J = get_Kinematics(Kinematics(Mechano, Solid))   # F(∇u), H(F) = cof F, J(F) = det F
+dJ(Fu, dGu) = H(Fu) ⊙ dGu
+Σ(Fu, Gv) = (μf / J(Fu)) * ((Gv ⋅ H(Fu)' + H(Fu) ⋅ Gv') ⋅ H(Fu))
+conv(Fu, Gv, w) = Gv ⋅ (H(Fu)' ⋅ w)
+divJ(Fu, Gv) = Gv ⊙ H(Fu)
+function dΣ(Fu, Gv, p, dGu)                              # derivative of -p H + Σ along dGu (in 2D, dH = H(dGu))
+  S, dH = Gv ⋅ H(Fu)' + H(Fu) ⋅ Gv', H(dGu)
+  -p * dH + (μf / J(Fu)) * ((Gv ⋅ dH' + dH ⋅ Gv') ⋅ H(Fu) + S ⋅ dH - (dJ(Fu, dGu) / J(Fu)) * (S ⋅ H(Fu)))
 end
-dconv(Gv, w, dGu) = Gv ⋅ (cof(dGu)' ⋅ w)
-ddivJ(Gv, dGu) = Gv ⊙ cof(dGu)
-ω(Gu, Gv) = (L = Gv ⋅ Hf(Gu)' / J(Gu); L[2, 1] - L[1, 2])  # vorticity, from the spatial gradient ∇v F⁻¹
+dconv(Gv, w, dGu) = Gv ⋅ (H(dGu)' ⋅ w)
+ddivJ(Gv, dGu) = Gv ⊙ H(dGu)
+ω(Fu, Gv) = (L = Gv ⋅ H(Fu)' / J(Fu); L[2, 1] - L[1, 2])  # vorticity, from the spatial gradient ∇v F⁻¹
 
 # ## 3. Weak form
 # One residual per physics, with the time derivatives `ut`, `vt` as arguments, and the tangent of each (one trial
 # function per term: `du`, `dv`, `dp` and the derivatives `dut`, `dvt`).
-r_fluid(u, v, p, ut, vt, φ, q) =
-  ∫(ρf * ((J ∘ ∇(u)') * (vt ⋅ φ)) + ρf * ((conv ∘ (∇(u)', ∇(v)', v - ut)) ⋅ φ) + (Σ ∘ (∇(u)', ∇(v)')) ⊙ ∇(φ)' -
-    p * ((Hf ∘ ∇(u)') ⊙ ∇(φ)') - q * (divJ ∘ (∇(u)', ∇(v)')))dΩf
+function r_fluid(u, v, p, ut, vt, φ, q)
+  Fu = F ∘ ∇(u)'
+  ∫(ρf * ((J ∘ Fu) * (vt ⋅ φ)) + ρf * ((conv ∘ (Fu, ∇(v)', v - ut)) ⋅ φ) + (Σ ∘ (Fu, ∇(v)')) ⊙ ∇(φ)' -
+    p * ((H ∘ Fu) ⊙ ∇(φ)') - q * (divJ ∘ (Fu, ∇(v)')))dΩf
+end
 r_mesh(u, ψ) = ∫(a * ((Pm ∘ (F ∘ ∇(u)')) ⊙ ∇(ψ)'))dΩf
 j_mesh(u, du, ψ) = ∫(a * (((Am ∘ (F ∘ ∇(u)')) ⋅² ∇(du)') ⊙ ∇(ψ)'))dΩf
 r_solid(u, v, ut, vt, ψ, φ) = ∫(ρs * (vt ⋅ φ) + (P ∘ (F ∘ ∇(u)')) ⊙ ∇(φ)' + (ut - v) ⋅ ψ)dΩs
-j_fluid(u, v, p, ut, vt, du, dv, dp, dut, dvt, φ, q) =
-  ∫(ρf * ((dJ ∘ (∇(u)', ∇(du)')) * (vt ⋅ φ)) + ρf * ((dconv ∘ (∇(v)', v - ut, ∇(du)')) ⋅ φ) -
-    ρf * ((conv ∘ (∇(u)', ∇(v)', dut)) ⋅ φ) + (dΣ ∘ (∇(u)', ∇(v)', p, ∇(du)')) ⊙ ∇(φ)' - q * (ddivJ ∘ (∇(v)', ∇(du)')))dΩf +
-  ∫(ρf * ((J ∘ ∇(u)') * (dvt ⋅ φ)) + ρf * ((conv ∘ (∇(u)', ∇(dv)', v - ut)) ⋅ φ) + ρf * ((conv ∘ (∇(u)', ∇(v)', dv)) ⋅ φ) +
-    (Σ ∘ (∇(u)', ∇(dv)')) ⊙ ∇(φ)' - q * (divJ ∘ (∇(u)', ∇(dv)')))dΩf - ∫(dp * ((Hf ∘ ∇(u)') ⊙ ∇(φ)'))dΩf
+function j_fluid(u, v, p, ut, vt, du, dv, dp, dut, dvt, φ, q)
+  Fu = F ∘ ∇(u)'
+  ∫(ρf * ((dJ ∘ (Fu, ∇(du)')) * (vt ⋅ φ)) + ρf * ((dconv ∘ (∇(v)', v - ut, ∇(du)')) ⋅ φ) -
+    ρf * ((conv ∘ (Fu, ∇(v)', dut)) ⋅ φ) + (dΣ ∘ (Fu, ∇(v)', p, ∇(du)')) ⊙ ∇(φ)' - q * (ddivJ ∘ (∇(v)', ∇(du)')))dΩf +
+  ∫(ρf * ((J ∘ Fu) * (dvt ⋅ φ)) + ρf * ((conv ∘ (Fu, ∇(dv)', v - ut)) ⋅ φ) + ρf * ((conv ∘ (Fu, ∇(v)', dv)) ⋅ φ) +
+    (Σ ∘ (Fu, ∇(dv)')) ⊙ ∇(φ)' - q * (divJ ∘ (Fu, ∇(dv)')))dΩf - ∫(dp * ((H ∘ Fu) ⊙ ∇(φ)'))dΩf
+end
 j_solid(u, du, dv, dut, dvt, ψ, φ) =
   ∫(ρs * (dvt ⋅ φ) + ((A ∘ (F ∘ ∇(u)')) ⋅² ∇(du)') ⊙ ∇(φ)' + dut ⋅ ψ - dv ⋅ ψ)dΩs
 
@@ -147,11 +149,12 @@ post = PostProcessor(problem; filepath="results/fsi_flag", name="flag", when=Eve
   uh, vh, ph = get_state(post)
   un, vn, _ = get_previous_state(problem)
   ut, vt = (uh - un) / Δt, (vh - vn) / Δt
-  write_step(post, Ωf, "u" => uh, "v" => vh, "p" => ph, "ω" => L2_projection(ω ∘ (∇(uh)', ∇(vh)'), proj); name="fluid")
+  ωh = L2_projection(ω ∘ (F ∘ ∇(uh)', ∇(vh)'), proj)
+  write_step(post, Ωf, "u" => uh, "v" => vh, "p" => ph, "ω" => ωh; name="fluid")
   write_step(post, Ωs, "u" => uh, "v" => vh; name="solid")
   uA = uh(Point(0.6, 0.2))
   (; ux=uA[1], uy=uA[2], drag=-sum(r_fluid(uh, vh, ph, ut, vt, ex, 0.0)), lift=-sum(r_fluid(uh, vh, ph, ut, vt, ey, 0.0)),
-     Jmin=minimum(minimum, (J ∘ ∇(uh)')(points)))
+     Jmin=minimum(minimum, (J ∘ (F ∘ ∇(uh)'))(points)))
 end
 solve!(problem; stepping=TimeStepping(; Δt, t_end), post)
 
