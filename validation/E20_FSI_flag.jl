@@ -54,7 +54,7 @@ const μf, μs, νs, Hc = 1.0, 0.5e6, 0.4, 0.41      # Hc: height of the channel
 const ρf = 1e3
 const reffe = ReferenceFE(lagrangian, VectorValue{2,Float64}, 2)
 
-# ## Kinematics of the fluid and stabilisation (as in the tutorial)
+# ## Kinematics of the fluid (as in the tutorial) and SUPG + LSIC stabilisation (only here)
 const F, H, J = get_Kinematics(Kinematics(Mechano, Solid))   # F(∇u), H(F) = cof F, J(F) = det F
 dJ(Fu, dGu) = H(Fu) ⊙ dGu
 Σ(Fu, Gv) = (μf / J(Fu)) * ((Gv ⋅ H(Fu)' + H(Fu) ⋅ Gv') ⋅ H(Fu))
