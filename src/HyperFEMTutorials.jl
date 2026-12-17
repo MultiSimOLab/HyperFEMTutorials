@@ -37,6 +37,7 @@ const SHORT_TUTORIALS = [
   (file="multigrid_bar.jl",          title="Geometric multigrid for a bent bar",         example="E14_Multigrid.jl"),
   (file="wave_in_a_bar.jl",          title="A pressure wave in a bar",                   example="E18_Explicit_wave_propagation.jl"),
   (file="fsi_flag.jl",               title="Fluid–structure interaction: a flag behind a cylinder", example="E20_FSI_flag.jl"),
+  (file="fsi_flag_stabilised.jl",    title="Fluid–structure interaction with stabilised linear elements", example="E20_FSI_flag.jl"),
 ]
 
 """

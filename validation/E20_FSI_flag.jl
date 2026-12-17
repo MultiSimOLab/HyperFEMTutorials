@@ -338,24 +338,24 @@ function check_benchmark(h; uy=0.03)
   @assert rel(r.amp, 80.6e-3) < uy && rel(periodic(h, :ux).freq, 3.8) < 0.03 && rel(periodic(h, :drag).mean, 208.83) < 0.03
 end
 if !FAST && LONG
-  h, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp); Δt=0.01, t_end=14.0, frames=joinpath(outdir, "arap"))
+  hL, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp); Δt=0.01, t_end=14.0, frames=joinpath(outdir, "arap"))
   @assert inverted === nothing
-  report("ARAP, BDF(2), Δt = 0.01", h); check_benchmark(h)
+  report("ARAP, BDF(2), Δt = 0.01", hL); check_benchmark(hL)
   open(joinpath(@__DIR__, "..", "data", "reference", "fsi_flag_fsi2.csv"), "w") do io
     println(io, "t,ux,uy,drag,lift,Jmin")
-    foreach(k -> println(io, join((h.time[k], h.ux[k], h.uy[k], h.drag[k], h.lift[k], h.Jmin[k]), ',')), eachindex(h.time))
+    foreach(k -> println(io, join((hL.time[k], hL.ux[k], hL.uy[k], hL.drag[k], hL.lift[k], hL.Jmin[k]), ',')), eachindex(hL.time))
   end
 end
 if !FAST && COMPARE_MESH
-  h, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp, mesh=:A); Δt=0.01, t_end=14.0)
+  hL, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp, mesh=:A); Δt=0.01, t_end=14.0)
   @assert inverted === nothing
-  report("version A, BDF(2), Δt = 0.01", h); check_benchmark(h)
+  report("version A, BDF(2), Δt = 0.01", hL); check_benchmark(hL)
   _, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp, mesh=:laplace); Δt=0.01, t_end=14.0)
   println("Laplace mesh: an element inverts at t = ", inverted)
   @assert inverted !== nothing && 8.0 < inverted < 9.5
 end
 if !FAST && STAB
-  h, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp); Δt=0.01, t_end=14.0, stab=true)
+  hL, inverted, _ = run(fsi(; Um=1.5, ρs=1e4, ramp=smooth_ramp); Δt=0.01, t_end=14.0, stab=true)
   @assert inverted === nothing
-  report("ARAP, SUPG + LSIC", h); check_benchmark(h; uy=0.06)               # 5 % wider than the benchmark
+  report("ARAP, SUPG + LSIC", hL); check_benchmark(hL; uy=0.06)               # 5 % wider than the benchmark
 end
