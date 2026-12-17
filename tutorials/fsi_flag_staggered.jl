@@ -9,8 +9,9 @@
 #md # ![The flag and the vortices over one period (animation of tutorial 18)](../assets/fsi_flag_vortices.gif)
 #nb # ![The flag and the vortices over one period (animation of tutorial 18)](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_vortices.gif)
 #
-# You will use: `StaggeredModel`, `Coupling`, `StageBlend` and `Transfer` as in tutorial 14, now with three static
-# models; the IQN-ILS correction between passes; and a step taken before every time step (`presolver`).
+# You will use: the three static models of tutorial 14 in a `StaggeredModel`, with `Coupling` and `Transfer`; and,
+# new here, the IQN-ILS correction between passes, time derivatives written by hand for static models, and a step
+# taken before every time step (`presolver`).
 #
 # ## The problem
 # Unknowns, data, materials, the predicted geometry ``\boldsymbol u^*`` and the stabilisation are those of tutorial
@@ -28,8 +29,8 @@
 #   + \int_\Gamma \boldsymbol t\cdot\boldsymbol\varphi\,\mathrm dA = 0 ,
 # ```
 # where ``\boldsymbol t`` is the residual of the liquid at the nodes of ``\Gamma`` (the force the flag must apply to
-# the liquid to hold it in balance) turned into a traction: minus the force of the liquid on the flag, whose sum is
-# the drag and lift of tutorial 19.
+# the liquid to hold it in balance) turned into a traction: minus the force of the liquid on the flag, node by
+# node (with the nodes of the cylinder, its sum is the drag and lift of tutorial 19).
 #
 # **Mesh** (displacement ``\boldsymbol u`` on ``\Omega_f``), static, with the displacement of the flag as a Dirichlet
 # condition on ``\Gamma``:
@@ -44,21 +45,22 @@
 # In every time step one **pass** solves the liquid (with the velocity of the flag of the previous pass), then the
 # flag (with the force of that liquid), then the mesh (with the new displacement of the flag). The geometry of the
 # liquid is the predicted one, fixed during the step, so the mesh does not feed back into the pass: the loop that
-# matters is liquid ↔ flag.
+# matters is liquid ↔ flag. The mesh is still solved in every pass, so that the last pass of the step leaves it on
+# the flag.
 #
 # With **one pass per step** the flag answers a force computed with its old velocity. The liquid it pushes moves with
 # it like an extra mass; when that mass is not small against the mass of the flag, the correction of each pass
 # overshoots, changes sign and grows. The liquid moved by the flag is of the order of ``\rho_f`` times its length,
 # ``10^3\cdot 0.35 = 350`` kg/m², against ``\rho_s`` times its thickness, ``10^4\cdot 0.02 = 200`` kg/m², for the
-# flag itself. With one pass per step the lift flips sign every step and grows about twice per step until the run
-# stops at ``t = 0.24`` s; a flag ten times lighter fails after five steps, one ten times heavier runs through the
+# flag itself. With one pass per step the lift soon flips sign every step and grows about twice per step until the
+# run stops at ``t = 0.24`` s; a flag ten times lighter fails in the fifth step, one ten times heavier runs through the
 # first second:
 #
 #md # ![Size of the lift over the first half second, one pass per step and passes until the fields agree](../assets/fsi_flag_staggered_added_mass.svg)
 #nb # ![Size of the lift over the first half second, one pass per step and passes until the fields agree](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_staggered_added_mass.svg)
 #
 # The cure is to repeat the pass inside the step until the three fields change less than ``10^{-6}`` from one pass to
-# the next. Plain repetition converges slowly or not at all for the same reason, so the velocity of the flag is
+# the next. Plain repetition does not converge either, for the same reason, so the velocity of the flag is
 # corrected between passes. **IQN-ILS** (interface quasi-Newton, Degroote et al. 2009) does it with the differences
 # between the passes already made: they give a least-squares estimate of how the flag answers a change of its own
 # velocity, and the next guess is a quasi-Newton step with it. With the passes of the previous step reused, five to
@@ -119,10 +121,10 @@ end
 
 # ## 4. Time
 # BDF2 coefficients (backward Euler in the first step) and the extrapolation weights of the predicted geometry.
-Δt, t_end = 0.01, 1.0                                   # one second: four or five minutes, half of them compiling
-step = Ref(1)
-bdf() = step[] == 1 ? (c1=1.0, c2=0.0, β=Δt, k1=1.0, k2=0.0) : (c1=4 / 3, c2=-1 / 3, β=2Δt / 3, k1=2.0, k2=-1.0)
-values(x) = get_free_dof_values(x)
+Δt, t_end = 0.01, 1.0                                   # one second: four to six minutes, most of them compiling
+nstep = Ref(1)
+bdf() = nstep[] == 1 ? (c1=1.0, c2=0.0, β=Δt, k1=1.0, k2=0.0) : (c1=4 / 3, c2=-1 / 3, β=2Δt / 3, k1=2.0, k2=-1.0)
+dofs(x) = get_free_dof_values(x)
 
 # ## 5. Spaces and what crosses the interface
 # Each model has its state of this pass (`⁺`) and of the previous one (`⁻`), which `StaggeredModel` compares. The
@@ -139,7 +141,7 @@ vs⁺, vs⁻ = FEFunction(Us⁺, zero_free_values(Us⁺)), FEFunction(Us⁻, zer
 dn, dnm1, vsn, vsnm1 = zero(Vs), zero(Vs), zero(Vs), zero(Vs)
 d() = (b = bdf(); b.c1 * dn + b.c2 * dnm1 + b.β * vs⁺)
 
-# The liquid: on ``\Gamma`` its velocity is that of the flag (`Coupling`; `StageBlend` takes the corrected velocity of
+# The liquid: on ``\Gamma`` its velocity is that of the flag (`Coupling`; `StageBlend` reads the latest velocity of
 # the flag).
 bcv = BoundaryConditions(BoundaryCondition("inlet", v_in, ramp), fixed("wall", "cylinder", "clamp")...,
                          BoundaryCondition("interface", Coupling(StageBlend(vs⁻, vs⁺))))
@@ -166,9 +168,9 @@ un, unm1, wn, wnm1, vn, vnm1 = zero(W), zero(W), zero(W), zero(W), zero(W), zero
 ustar, cstar, vold, nodal = zero(W), zero(W), zero(W), zero(W)
 function predict!()
   b = bdf()
-  values(ustar) .= b.k1 .* values(un) .+ b.k2 .* values(unm1)
-  values(cstar) .= b.k1 .* (values(vn) .- values(wn)) .+ b.k2 .* (values(vnm1) .- values(wnm1))
-  values(vold) .= b.c1 .* values(vn) .+ b.c2 .* values(vnm1)
+  dofs(ustar) .= b.k1 .* dofs(un) .+ b.k2 .* dofs(unm1)
+  dofs(cstar) .= b.k1 .* (dofs(vn) .- dofs(wn)) .+ b.k2 .* (dofs(vnm1) .- dofs(wnm1))
+  dofs(vold) .= b.c1 .* dofs(vn) .+ b.c2 .* dofs(vnm1)
 end
 
 # ## 6. The force of the liquid on the flag
@@ -182,16 +184,16 @@ toΓ = Transfer(W, VΓ)
 MΓ = StaticLinearModel((u, v) -> ∫(u ⋅ v)dΓs, TrialFESpace(VΓ), VΓ, NothingBC(); backend=:compiled)
 function reactions!()
   (v, p), β = xf⁺, bdf().β
-  assemble_vector!(φ -> r_fluid(F ∘ ∇(ustar)', cstar, v, p, (1 / β) * (v - vold), φ, q0), values(fR), W)
+  assemble_vector!(φ -> r_fluid(F ∘ ∇(ustar)', cstar, v, p, (1 / β) * (v - vold), φ, q0), dofs(fR), W)
 end
 function traction!()
   reactions!()
-  transfer!(values(t), toΓ, fR)
-  MΓ(values(t))
+  transfer!(dofs(t), toΓ, fR)
+  MΓ(dofs(t))
 end
 
 # ## 7. The three problems
-# Residual and tangent of each, as functions of the time of the step. The liquid is linear (tutorial 19); the flag
+# Residual and tangent of each, as functions of the stage of the inner solve (here always 1, unused). The liquid is linear (tutorial 19); the flag
 # computes its load from the liquid of this pass.
 res_f(τ) = (β = bdf().β; ((v, p), (φ, q)) -> r_fluid(F ∘ ∇(ustar)', cstar, v, p, (1 / β) * (v - vold), φ, q))
 jac_f(τ) = (β = bdf().β; ((v, p), (dv, dp), (φ, q)) -> r_fluid(F ∘ ∇(ustar)', cstar, dv, dp, (1 / β) * dv, φ, q))
@@ -206,7 +208,6 @@ jac_u(τ) = (u, du, ψ) -> j_mesh(u, du, ψ)
 
 # Three static models and the staggered model that solves them in this order. The mesh Newton keeps its elements
 # from inverting (`InjectivityLS`, as in tutorial 13).
-predict!()
 newton() = NewtonRaphson(LUSolver(); atol=1e-10, rtol=1e-6, maxiter=15)
 m_f = StaticNonlinearModel(res_f, jac_f, Uf⁺, Vf, bcf; nls=newton(), xh=xf⁺, backend=:compiled)
 m_s = StaticNonlinearModel(res_s, jac_s, Us⁺, Vs, bcs; nls=newton(), xh=vs⁺, backend=:compiled)
@@ -217,37 +218,37 @@ problem = StaggeredModel((m_f, m_s, m_u), (xf⁺, vs⁺, u⁺), (xf⁻, vs⁻, u
 # ## 8. Solve
 # One step of the staggered model is one time step (`evolτ` gives the time to the inlet). Passes until the three
 # fields change less than ``10^{-6}``, the flag corrected with IQN-ILS. After every step, `advance` moves the
-# histories (what `TransientModel` did in tutorial 19).
-shift!(xn, xnm1, x) = (values(xnm1) .= values(xn); values(xn) .= x)
+# histories.
+shift!(xn, xnm1, x) = (dofs(xnm1) .= dofs(xn); dofs(xn) .= x)
 function advance(τ, Δτ, passes)
   (; c1, c2, β) = bdf()
-  shift!(dn, dnm1, c1 .* values(dn) .+ c2 .* values(dnm1) .+ β .* values(vs⁺))
-  shift!(vsn, vsnm1, values(vs⁺))
-  interpolate!(u⁺, values(nodal), W)
-  shift!(wn, wnm1, (values(nodal) .- c1 .* values(un) .- c2 .* values(unm1)) ./ β)
-  shift!(un, unm1, values(nodal))
-  interpolate!(xf⁺[1], values(nodal), W)
-  shift!(vn, vnm1, values(nodal))
-  step[] += 1
+  shift!(dn, dnm1, c1 .* dofs(dn) .+ c2 .* dofs(dnm1) .+ β .* dofs(vs⁺))
+  shift!(vsn, vsnm1, dofs(vs⁺))
+  interpolate!(u⁺, dofs(nodal), W)
+  shift!(wn, wnm1, (dofs(nodal) .- c1 .* dofs(un) .- c2 .* dofs(unm1)) ./ β)
+  shift!(un, unm1, dofs(nodal))
+  interpolate!(xf⁺[1], dofs(nodal), W)
+  shift!(vn, vnm1, dofs(nodal))
+  nstep[] += 1
   predict!()
 end
 
 # Before every step the mesh is moved to the predicted geometry ``\boldsymbol u^* = 2\boldsymbol u^n -
 # \boldsymbol u^{n-1}``, so that its Newton starts near the new position of the flag. From the old mesh, a tip that
 # moves about one element per step (from ``t \approx 7`` s) makes the mesh Newton diverge.
-start_mesh(τ, Δτ) = (interpolate!(ustar, values(u⁺), Uu⁺); values(u⁻) .= values(u⁺))
+start_mesh(τ, Δτ) = (interpolate!(ustar, dofs(u⁺), Uu⁺); dofs(u⁻) .= dofs(u⁺))
 
 # The forces, as in tutorial 19, from the nodal residual of the liquid.
 Ve = TestFESpace(Ωf, reffe, dirichlet_tags=["cylinder", "clamp", "interface"], conformity=:H1)
-ex = copy(values(interpolate(zero(TrialFESpace(Ve, VectorValue(1.0, 0.0))), W)))   # 1 at the nodes of cylinder and flag
-ey = copy(values(interpolate(zero(TrialFESpace(Ve, VectorValue(0.0, 1.0))), W)))
+ex = copy(dofs(interpolate(zero(TrialFESpace(Ve, VectorValue(1.0, 0.0))), W)))   # 1 at the nodes of cylinder and flag
+ey = copy(dofs(interpolate(zero(TrialFESpace(Ve, VectorValue(0.0, 1.0))), W)))
 post = PostProcessor(problem; filepath="results/fsi_flag_staggered", name="flag", when=Every(10)) do post
   (vh, ph), vsh, uh = get_state(post)
   write_step(post, Ωf, "u" => uh, "v" => vh, "p" => ph; name="fluid")
   write_step(post, Ωs, "u" => interpolate(d(), Vs), "v" => vsh; name="solid")
   reactions!()
   uA = uh(Point(0.6, 0.2))
-  (; t=t_end * get_time(post), ux=uA[1], uy=uA[2], drag=-(values(fR) ⋅ ex), lift=-(values(fR) ⋅ ey),
+  (; t=t_end * get_time(post), ux=uA[1], uy=uA[2], drag=-(dofs(fR) ⋅ ex), lift=-(dofs(fR) ⋅ ey),
      passes=get_log(problem).nsub[end])
 end
 
@@ -274,11 +275,11 @@ for (name, k, x) in (("ux(A)", 2, history.ux), ("uy(A)", 3, history.uy), ("drag"
 end
 
 # Over the first second the four histories agree with tutorial 19 to about ``10^{-6}``, the tolerance of the passes.
-# The whole run (`t_end = 14.0`) does too, to the six digits of the table of tutorial 19, at a higher cost:
+# The whole run (`t_end = 14.0`) does too, to about ``10^{-6}``, at a higher cost:
 #
 # | | this tutorial | tutorial 19 |
 # |:--|:--|:--|
-# | problems per step | liquid, flag and mesh, 6.8 passes on average (5 at the start, up to 10) | one system, 2 Newton iterations |
+# | problems per step | liquid, flag and mesh, 6.8 passes on average (5 at the start, up to 10) | one system, 2 Newton iterations on average |
 # | time per step | 1.3 s | 0.6 s |
 # | ``u_y(A)`` | 1.71 ± 78.8 mm, 1.97 Hz | 1.71 ± 78.8 mm, 1.97 Hz |
 # | lift | 1.8 ± 247.6 N/m | 1.8 ± 247.6 N/m |
@@ -287,9 +288,10 @@ end
 # one system of tutorial 19. The gain is elsewhere: each field could now use its own solver, mesh or code.
 
 # ## Try it yourself
-# - One pass per step: `max_substeps=1, coupling_tol=nothing, relaxation=:none`. The lift flips sign every step and
-#   the run stops at ``t = 0.24`` s (figure above).
+# - One pass per step: `max_substeps=1, coupling_tol=nothing, relaxation=:none`. The lift soon flips sign every step
+#   and grows until, in the step that ends at ``t = 0.24`` s, the liquid can no longer be solved: `solve!` stops
+#   with an error and section 9 does not run (figure above).
 # - Aitken relaxation instead of IQN-ILS: `relaxation=(:none, Aitken(ω0=0.5), :none)`. The same result with about 11
-#   passes per step instead of 7.
+#   passes per step in the first second instead of 5.6.
 # - A heavier flag, `ρs = 1e5`, with one pass per step: it does not blow up in the first second (figure above).
 # - The whole run: `t_end = 14.0` (about half an hour).
