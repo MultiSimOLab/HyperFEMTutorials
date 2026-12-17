@@ -1,9 +1,9 @@
 # # Fluid–structure interaction with stabilised linear elements
 #
 # The flag of tutorial 18 again, on the same mesh, with linear elements for everything (mesh displacement, velocity
-# and pressure) in the formulation of R. Ortigosa. Linear velocities and pressures are cheap but unstable: this
-# tutorial shows the three terms that stabilise them (SUPG, PSPG and LSIC) on a moving mesh, what each one does and
-# how its parameter is chosen. Liquid, flag and mesh are still solved together, in one Newton loop.
+# and pressure). Linear velocities and pressures are cheap but unstable: this tutorial shows the three terms that
+# stabilise them (SUPG, PSPG and LSIC) on a moving mesh, what each one does and how its parameter is chosen. Liquid,
+# flag and mesh are still solved together, in one Newton loop.
 #
 #md # ![The flag and the vortices over one period (animation of tutorial 18)](../assets/fsi_flag_vortices.gif)
 #nb # ![The flag and the vortices over one period (animation of tutorial 18)](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_vortices.gif)
@@ -259,8 +259,8 @@ end
 
 # ## Try it yourself
 # - Without PSPG, `PSPG = 0.0`: the pressure oscillates from node to node (image above); in the whole run the
-#   oscillation grows and Newton stops after about one second (1.28 s on our machine; the time depends on the
-#   round-off from which the oscillation grows).
+#   oscillation grows and Newton stops after about one second (the exact time depends on the round-off from which
+#   the oscillation grows).
 # - Without SUPG, `SUPG = 0.0`: in the whole run almost nothing changes (swing 0.6 % wider, lift 1 % larger). On this
 #   mesh at ``Re = 100`` plain Galerkin still copes with the convection; SUPG matters on coarser meshes or faster
 #   flows.
