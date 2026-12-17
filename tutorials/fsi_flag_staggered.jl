@@ -1,4 +1,4 @@
-# # Fluid–structure interaction, field by field
+# # Fluid–structure interaction: Turek–Hron FSI2, staggered
 #
 # The flag of tutorial 19 again: same mesh, same linear stabilised elements, same equations. This time the liquid,
 # the flag and the mesh are three separate problems, solved one after another inside every time step until they
@@ -18,8 +18,23 @@
 # 19. The single system of tutorial 19 is split into three problems, joined on the interface ``\Gamma`` between the
 # liquid and the flag:
 #
-# **Liquid** (velocity ``\boldsymbol v`` and pressure ``p`` on ``\Omega_f``, on the predicted geometry): the liquid
-# of tutorial 19, with the velocity of the flag as a Dirichlet condition on ``\Gamma``.
+# **Liquid** (velocity ``\boldsymbol v`` and pressure ``p`` on ``\Omega_f``), the liquid of tutorial 19 on the
+# predicted geometry (``\boldsymbol F``, ``\boldsymbol H``, ``J`` of ``\boldsymbol u^*``, convective velocity
+# ``\boldsymbol c``), with the velocity of the flag as a Dirichlet condition on ``\Gamma``:
+# ```math
+# \begin{aligned}
+# & \int_{\Omega_f} \rho_f J\,\partial_t\boldsymbol v\cdot\boldsymbol\varphi
+#   + \rho_f\,\nabla_0\boldsymbol v\,\boldsymbol H^T\boldsymbol c\cdot\boldsymbol\varphi
+#   + \boldsymbol\Sigma : \nabla_0\boldsymbol\varphi - p\,\boldsymbol H : \nabla_0\boldsymbol\varphi
+#   - q\,\boldsymbol H : \nabla_0\boldsymbol v \,\mathrm dV \\
+# & + \int_{\Omega_f} J\Big[\tau_m\,(\nabla_x\boldsymbol\varphi)\,\boldsymbol c\cdot\boldsymbol R
+#   - \frac{\tau_m}{\rho_f}\,\nabla_x q\cdot\boldsymbol R
+#   + \rho_f\tau_c\,(\nabla_x\!\cdot\boldsymbol\varphi)(\nabla_x\!\cdot\boldsymbol v)\Big]\mathrm dV = 0 ,
+#   \qquad \boldsymbol v = \text{velocity of the flag on } \Gamma ,
+# \end{aligned}
+# ```
+# with the viscous stress ``\boldsymbol\Sigma``, the residual ``\boldsymbol R`` and the parameters ``\tau_m``,
+# ``\tau_c`` of tutorials 18 and 19. It is linear in ``(\boldsymbol v, p)``.
 #
 # **Flag** (velocity ``\boldsymbol v`` on ``\Omega_s``, displacement ``\boldsymbol d(\boldsymbol v)`` by BDF2 as in
 # tutorial 19), loaded by the liquid:

@@ -1,4 +1,4 @@
-# # Fluid–structure interaction: a flag behind a cylinder
+# # Fluid–structure interaction: Turek–Hron FSI2 with P2/P2/P1 elements
 #
 # The channel of tutorials 10 and 11 with an elastic flag clamped behind the cylinder (Turek & Hron 2006, case FSI2).
 # The vortices shed by the cylinder make the flag swing. Liquid, flag and the motion of the fluid mesh are solved
