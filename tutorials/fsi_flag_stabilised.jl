@@ -1,4 +1,4 @@
-# # Fluid–structure interaction with stabilised linear elements
+# # Fluid–structure interaction: Turek–Hron FSI2 with stabilised P1/P1/P1 elements
 #
 # The flag of tutorial 18 again, on the same mesh, with linear elements for everything (mesh displacement, velocity
 # and pressure). Linear velocities and pressures are cheap but unstable: this tutorial shows the three terms that
