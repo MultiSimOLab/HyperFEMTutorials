@@ -39,6 +39,7 @@ const SHORT_TUTORIALS = [
   (file="fsi_flag.jl",               title="Fluid–structure interaction: Turek–Hron FSI2 with P2/P2/P1 elements", example="E20_FSI_flag.jl"),
   (file="fsi_flag_stabilised.jl",    title="Fluid–structure interaction: Turek–Hron FSI2 with stabilised P1/P1/P1 elements", example="E20_FSI_flag.jl"),
   (file="fsi_flag_staggered.jl",     title="Fluid–structure interaction: Turek–Hron FSI2, staggered", example="E20_FSI_flag.jl"),
+  (file="fracture_plate.jl",         title="Brittle fracture of a notched plate with a hole", example="E09_hMRE_vacuum_staggered.jl"),
 ]
 
 """

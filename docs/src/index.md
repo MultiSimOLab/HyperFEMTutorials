@@ -44,6 +44,7 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4.2, HyperFEMKernels 0
 | 18 | [Fluid–structure interaction: Turek–Hron FSI2 with P2/P2/P1 elements](tutorials/fsi_flag.md) | a fluid on a moving mesh (ALE) and a hyperelastic flag in one system: fields on different subdomains, the third medium as mesh motion, forces from the residual |
 | 19 | [Fluid–structure interaction: Turek–Hron FSI2 with stabilised P1/P1/P1 elements](tutorials/fsi_flag_stabilised.md) | the flag of tutorial 18 with linear elements for everything: SUPG, PSPG and LSIC on a moving mesh, the liquid on the predicted geometry (linear in every step), what each term does |
 | 20 | [Fluid–structure interaction: Turek–Hron FSI2, staggered](tutorials/fsi_flag_staggered.md) | the flag of tutorial 19 with liquid, flag and mesh solved one after another: added mass, passes corrected with IQN-ILS, forces passed across the interface |
+| 21 | [Brittle fracture of a notched plate with a hole](tutorials/fracture_plate.md) | phase-field fracture: two cracks that appear by themselves, a history field at the integration points, displacement and crack solved in turn |
 
 ## How to cite
 
