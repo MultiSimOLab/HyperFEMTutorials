@@ -37,7 +37,7 @@ const SHORT_TUTORIALS = [
   (file="multigrid_bar.jl",          title="Geometric multigrid for a bent bar",         example="E14_Multigrid.jl"),
   (file="wave_in_a_bar.jl",          title="A pressure wave in a bar",                   example="E18_Explicit_wave_propagation.jl"),
   (file="fsi_flag.jl",               title="Fluid–structure interaction: a flag behind a cylinder", example="E20_FSI_flag.jl"),
-  (file="fsi_flag_stabilised.jl",    title="Fluid–structure interaction with stabilised linear elements", example="E21_FSI_flag_stabilised.jl"),
+  (file="fsi_flag_stabilised.jl",    title="Fluid–structure interaction with stabilised linear elements", example="E20_FSI_flag.jl"),
 ]
 
 """
@@ -67,7 +67,6 @@ const TUTORIALS = [
   (number=18, file="E18_Explicit_wave_propagation.jl",   title="Explicit dynamics: wave propagation in a bar",        group=:dynamics),
   (number=19, file="E19_Constitutive_models.jl",         title="Constitutive models: energies, stresses and tangents", group=:basics),
   (number=20, file="E20_FSI_flag.jl",                    title="Fluid–structure interaction: the Turek–Hron flag (monolithic ALE)", group=:fluids),
-  (number=21, file="E21_FSI_flag_stabilised.jl",         title="Fluid–structure interaction with stabilised linear elements", group=:fluids),
 ]
 
 """
@@ -81,7 +80,7 @@ function tutorial_path(n)
   end
   ts = n isa Integer ? filter(t -> t.number == n, TUTORIALS) : filter(t -> startswith(t.file, n), TUTORIALS)
   length(ts) == 1 || throw(ArgumentError("no single script for $(repr(n)): tutorials " *
-    join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E21 (number or prefix)"))
+    join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E20 (number or prefix)"))
   joinpath(dirname(@__DIR__), "validation", only(ts).file)
 end
 
