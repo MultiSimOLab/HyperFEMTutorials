@@ -33,15 +33,15 @@
 # velocities with linear pressures do, for two different reasons.
 #
 # ## The stabilisation
-# All three terms are built with the momentum residual of the liquid inside each element,
+# SUPG and PSPG are built with the momentum residual of the liquid inside each element,
 # ```math
 # \boldsymbol R = \rho_f\,\partial_t\boldsymbol v + \rho_f(\nabla_x\boldsymbol v)\,\boldsymbol c + \nabla_x p ,
 # \qquad \nabla_x(\cdot) = \nabla_0(\cdot)\,\boldsymbol F^{-1} ,
 # ```
 # (the viscous term vanishes: with linear ``\boldsymbol u`` and ``\boldsymbol v`` the gradient
-# ``\nabla_x\boldsymbol v`` is constant in each element). ``\boldsymbol R`` is zero for the exact solution, so these
-# terms do not change the problem that is solved: they vanish as the mesh is refined. Added to the liquid of tutorial
-# 18:
+# ``\nabla_x\boldsymbol v`` is constant in each element); LSIC is built with ``\nabla_x\!\cdot\boldsymbol v``. Both are
+# zero for the exact solution, so the three terms do not change the problem that is solved: they vanish as the mesh is
+# refined. Added to the liquid of tutorial 18:
 # ```math
 # \int_{\Omega_f} J\Big[\underbrace{\tau_m\,(\nabla_x\boldsymbol\varphi)\,\boldsymbol c\cdot\boldsymbol R}_{\text{SUPG}}
 #   \;-\; \underbrace{\frac{\tau_m}{\rho_f}\,\nabla_x q\cdot\boldsymbol R}_{\text{PSPG}}
@@ -57,10 +57,10 @@
 #nb #   ![Pressure at t = 1.2 s without and with PSPG](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_stabilised_pspg.png)
 #
 # - **SUPG** (convection). Where the liquid crosses an element faster than viscosity acts on it
-#   (``|\boldsymbol c|h/2\nu > 1``; here up to 40 in the wake), the velocity of plain Galerkin oscillates. SUPG tests
+#   (``|\boldsymbol c|h/2\nu > 1``; here up to 28 in the wake), the velocity of plain Galerkin oscillates. SUPG tests
 #   ``\boldsymbol R`` with the derivative of ``\boldsymbol\varphi`` along the flow, which adds diffusion in that
 #   direction only. On a moving mesh the flow that matters is the one relative to the mesh, ``\boldsymbol c``.
-# - **LSIC** (incompressibility). The first two terms let the liquid lose some mass; LSIC penalises
+# - **LSIC** (incompressibility). PSPG changes the mass row, so the liquid can lose some mass; LSIC penalises
 #   ``\nabla_x\!\cdot\boldsymbol v`` to recover it.
 #
 # **Parameters.** With ``\nu = \mu_f/\rho_f`` and ``h = \sqrt{2|K|}`` the size of each undeformed triangle,
@@ -186,8 +186,8 @@ function jac(ctx)
 end
 
 # As in tutorial 18: `BDF(2)`, ``\Delta t = 0.01`` s with a fixed step (`maxbisec=0`: the extrapolation assumes equal
-# steps), one second of the run here (six or seven minutes) and the whole run, `t_end = 14.0` (about twenty minutes),
-# saved in `data/reference/fsi_flag_stabilised_fsi2.csv`.
+# steps), one second of the run here (six or seven minutes, five of them compiling) and the whole run,
+# `t_end = 14.0` (about twenty minutes), saved in `data/reference/fsi_flag_stabilised_fsi2.csv`.
 #
 # After every step, `advance` updates the flag with its formula and the mesh velocity with the BDF2 derivative of the
 # new ``\boldsymbol u``. The forces are minus the fluid residual of the step, tested with ``\boldsymbol e_x`` and
@@ -259,10 +259,11 @@ end
 
 # ## Try it yourself
 # - Without PSPG, `PSPG = 0.0`: the pressure oscillates from node to node (image above); in the whole run the
-#   oscillation grows and Newton stops at ``t = 1.28`` s.
+#   oscillation grows and Newton stops after about one second (1.28 s on our machine; the time depends on the
+#   round-off from which the oscillation grows).
 # - Without SUPG, `SUPG = 0.0`: in the whole run almost nothing changes (swing 0.6 % wider, lift 1 % larger). On this
 #   mesh at ``Re = 100`` plain Galerkin still copes with the convection; SUPG matters on coarser meshes or faster
 #   flows.
-# - Without LSIC, `LSIC = 0.0`: in the whole run the swing is 2 % wider and the amplitudes of lift and drag 4 %
-#   larger.
+# - Without LSIC, `LSIC = 0.0`: in the whole run the swing is 2 % wider and the amplitudes of lift and drag 4 to
+#   5 % larger.
 # - The whole run: `t_end = 14.0`.

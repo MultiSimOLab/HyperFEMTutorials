@@ -9,22 +9,27 @@
 # - the tangent against a finite difference of the residual at a random state, for every block of rows (mesh and
 #   interface, momentum, mass) and for the momentum rows of the fluid alone; the liquid is linear, so on its rows the
 #   difference is only round-off;
-# - the stabilisation parameter on a mesh at rest against the τs of tutorial 11;
+# - the pull-backs, the stabilisation parameters and weights at a point of a deformed element against formulas written
+#   with F⁻¹, and τm of a stretched and rotated element against its length along the flow;
+# - on the mesh at rest, the residual of the liquid (without LSIC) against the Eulerian form of tutorial 11, with
+#   its τs;
 # - the first 0.3 s of FSI2 against the saved history of the long run; the mesh follows the flag at the tip; the mesh
-#   weight 1e-14 instead of 1e-12;
+#   weight 1e-14 instead of 1e-12; five steps with the Newmark flag of the by-hand block, where the mesh must follow
+#   the flag too;
 # - without PSPG the pressure oscillates from node to node: after 0.6 s its gradient is several times that of the
-#   stabilised run;
+#   stabilised run, and Newton fails before t = 1.4 s;
 # - the saved histories of this tutorial and of tutorial 18 against each other and against the benchmark;
 # - by hand (constants): the whole run (`LONG`, about 20 min; it rewrites
-#   `data/reference/fsi_flag_stabilised_fsi2.csv`), and the whole run without PSPG (Newton stops at t = 1.28 s),
-#   without SUPG and without LSIC (`TERMS`), and with the flag integrated by Newmark's rule as in R. Ortigosa's paper
-#   (`NEWMARK`: with Δt = 0.01 a step-to-step oscillation of the forces grows from t ≈ 12 s and Newton stops at
-#   t = 13.75 s; with Δt = 0.005 it does not appear).
+#   `data/reference/fsi_flag_stabilised_fsi2.csv`), the whole run without SUPG and without LSIC (`TERMS`), and with
+#   the flag integrated by Newmark's rule as in R. Ortigosa's paper, the mesh on the interface by the same
+#   trapezoidal rule so that it follows the flag (`NEWMARK`: both Δt = 0.01 and 0.005 reach t = 14 s, with the swing
+#   ± 79.1 and ± 79.8 mm and the lift ± 233.8 and ± 230.7 N/m, against ± 78.8 mm and ± 247.6 N/m with BDF2; about
+#   50 min for both).
 #
 # Measured on the MultiSimO Mac (Intel i9-9880H, 4 Julia threads, Julia 1.13.4, HyperFEM 0.4.2, HyperFEMKernels
 # 0.3.1): 14 179 unknowns, 2 Newton iterations per step. Whole run, mean ± amplitude over the last 3 s: see the
 # table of the tutorial. Without SUPG the swing is 0.6 % wider and the lift 1 % larger; without LSIC the swing is
-# 2 % wider and the amplitudes of drag and lift 4 % larger.
+# 2 % wider and the amplitudes of drag and lift 4 to 5 % larger.
 using HyperFEM
 using Gridap
 using GridapGmsh
@@ -45,7 +50,7 @@ model = GmshDiscreteModel(joinpath(@__DIR__, "..", "data", "models", "turek_fsi.
 dΩf, dΩs, dΓ = Measure(Ωf, 3), Measure(Ωs, 3), Measure(Γ, 3)
 areas = collect(get_cell_measure(Ωf))
 h = CellField(sqrt.(2 .* areas), Ωf)
-const ρf, μf, ρs, μs, νs, Hc = 1e3, 1.0, 1e4, 0.5e6, 0.4, 0.41
+const ρf, μf, ρs, μs, νs, Um, Hc = 1e3, 1.0, 1e4, 0.5e6, 0.4, 1.5, 0.41
 const reffe = ReferenceFE(lagrangian, VectorValue{2,Float64}, 1)
 Ψ, ∂Ψ∂F, ∂Ψ∂FF = MooneyRivlin2D(λ=2μs * νs / (1 - 2νs), μ1=μs, μ2=0.0)()
 Ψm, ∂Ψm∂F, ∂Ψm∂FF = (ARAP2D(μ=1.0) + LogBarrier(κ=1.0, p=2))()
@@ -61,8 +66,8 @@ G(Fu, h) = (Fi = H(Fu)' / J(Fu); (4 / h^2) * (Fi' ⋅ Fi))
 R(Fu, vt, Gv, c, Gp) = ρf * vt + (ρf * conv(Fu, Gv, c) + H(Fu) ⋅ Gp) / J(Fu)
 
 # `fsi(; ...)` returns the residuals of the tutorial with the given switches (`supg`, `pspg`, `lsic`), the mesh weight
-# `εm` and the inflow `Um`, and the spaces. `r_fluid(Fu, c, v, p, vt, φ, q)` is linear in `(v, p, vt)`.
-function fsi(; Um=1.5, εm=1e-12, supg=1.0, pspg=1.0, lsic=1.0)
+# `εm`, and the spaces and the three weights. `r_fluid(Fu, c, v, p, vt, φ, q)` is linear in `(v, p, vt)`.
+function fsi(; εm=1e-12, supg=1.0, pspg=1.0, lsic=1.0)
   a = CellField(εm .* maximum(areas) ./ areas, Ωf)
   wsupg(Fu, c, h, Gφ) = supg * τm(Fu, c, h) * conv(Fu, Gφ, c)
   wpspg(Fu, c, h, Gq) = pspg * (τm(Fu, c, h) / ρf) * (H(Fu) ⋅ Gq)
@@ -88,7 +93,7 @@ function fsi(; Um=1.5, εm=1e-12, supg=1.0, pspg=1.0, lsic=1.0)
   V = MultiFieldFESpace([Vu, Vv, Vp])
   U = MultiFieldFESpace([TrialFESpace(Vu, bcu, 0.0), TrialFESpace(Vv, bcv, 0.0), TrialFESpace(Vp)])
   Vd = TestFESpace(Ωs, reffe, BoundaryConditions(fixed("clamp")...), conformity=:H1)
-  (; r_solid, j_solid, r_mesh, j_mesh, r_fluid, U, V, Vu, Vp, Vd, bcs=MultiFieldBC([bcu, bcv, NothingBC()]))
+  (; r_solid, j_solid, r_mesh, j_mesh, r_fluid, wsupg, wpspg, wlsic, U, V, Vu, Vp, Vd, bcs=MultiFieldBC([bcu, bcv, NothingBC()]))
 end
 
 Ve = TestFESpace(Ωf, reffe, dirichlet_tags=["cylinder", "clamp", "interface"], conformity=:H1)
@@ -98,8 +103,9 @@ newton() = NewtonRaphson(LUSolver(); atol=1e-7, rtol=1e-8, maxiter=15)
 rel(x, y) = abs(x / y - 1)
 
 # `run(s; Δt, t_end, newmark)` marches as the tutorial (BDF2 for the liquid and the mesh; the flag by BDF2, or by
-# Newmark's average-acceleration rule with its acceleration kept by hand) and records the tip A, the forces, min J
-# and the mean nodal pressure gradient. It ends (with the time caught here) if Newton fails.
+# Newmark's average-acceleration rule with its acceleration kept by hand, and then the mesh velocity on the interface
+# by the trapezoidal rule too, so that the mesh follows the flag) and records the tip A, the forces, min J
+# and the mean nodal pressure gradient. `stopped` is the last time reached if Newton fails, else `nothing`.
 bdf(step, Δt) = step == 1 ? (1.0, 0.0, Δt) : (4 / 3, -1 / 3, 2Δt / 3)
 function run(s; Δt, t_end, newmark=false)
   dn, dnm1, wn, wnm1, vsn, an = zero(s.Vd), zero(s.Vd), zero(s.Vu), zero(s.Vu), zero(s.Vd), zero(s.Vd)
@@ -114,6 +120,8 @@ function run(s; Δt, t_end, newmark=false)
   end
   accel(v, cv) = newmark ? (2 / Δt) * (v - cv.u⁻) - an : ∂t(cv, v)
   daccel(dv, cv) = newmark ? (2 / Δt) * dv : δ∂t(cv, dv)
+  meshvel(u, cu) = newmark ? (2 / Δt) * (u - cu.u⁻) - wn : ∂t(cu, u)
+  dmeshvel(du, cu) = newmark ? (2 / Δt) * du : δ∂t(cu, du)
   function res(ctx)
     cu, cv = ctx[1], ctx[2]
     Fu, c = predicted(ctx)
@@ -121,7 +129,7 @@ function run(s; Δt, t_end, newmark=false)
     Gd0 = ∇(known(ctx.step))'
     now[] = (; Fu, c, cu, cv, step=ctx.step)
     ((u, v, p), (ψ, φ, q)) -> begin
-      ut, vt = ∂t(cu, u), ∂t(cv, v)
+      ut, vt = meshvel(u, cu), ∂t(cv, v)
       s.r_fluid(Fu, c, v, p, vt, φ, q) + s.r_mesh(u, v, ut, ψ) + s.r_solid(Gd0, β, v, accel(v, cv), φ)
     end
   end
@@ -131,7 +139,7 @@ function run(s; Δt, t_end, newmark=false)
     β = coeffs(ctx.step)[3]
     Gd0 = ∇(known(ctx.step))'
     ((u, v, p), (du, dv, dp), (ψ, φ, q)) ->
-      s.r_fluid(Fu, c, dv, dp, δ∂t(cv, dv), φ, q) + s.j_mesh(u, du, dv, δ∂t(cu, du), ψ) +
+      s.r_fluid(Fu, c, dv, dp, δ∂t(cv, dv), φ, q) + s.j_mesh(u, du, dv, dmeshvel(du, cu), ψ) +
       s.j_solid(Gd0, β, v, dv, daccel(dv, cv), φ)
   end
   problem = TransientModel(res, jac, s.U, s.V, s.bcs; scheme=BDF(2), nls=newton(), backend=:compiled)
@@ -149,7 +157,7 @@ function run(s; Δt, t_end, newmark=false)
     step = now[].step
     β = coeffs(step)[3]
     d = interpolate(known(step) + β * vh, s.Vd)
-    w = interpolate(∂t(now[].cu, uh), s.Vu)
+    w = interpolate(meshvel(uh, now[].cu), s.Vu)
     if newmark
       vs = interpolate(vh, s.Vd)
       get_free_dof_values(an) .= (2 / Δt) .* (get_free_dof_values(vs) .- get_free_dof_values(vsn)) .- get_free_dof_values(an)
@@ -162,7 +170,8 @@ function run(s; Δt, t_end, newmark=false)
   end
   stopped = try
     solve!(problem; stepping=TimeStepping(; Δt, t_end, maxbisec=0), post, on_converged=advance)
-    nothing
+    times = get_history(post).time                       # Newton failing ends the loop with a warning
+    isempty(times) ? 0.0 : times[end] < t_end - Δt / 2 ? times[end] : nothing
   catch err
     isempty(get_history(post).time) ? rethrow() : get_history(post).time[end]
   end
@@ -207,12 +216,60 @@ for (rows, name) in zip((1:n1, n1+1:n1+n2, n1+n2+1:length(x0), fluid_rows),
   @assert e < 1e-8
 end
 
-# ## 2. The stabilisation parameter on a mesh at rest
+# ## 2. Pull-backs and stabilisation at a point
+# At a point of a deformed element (random F with J > 0) the functions of the tutorial against the same quantities
+# written with F⁻¹: ∇ₓv = ∇v F⁻¹, ∇ₓp = F⁻ᵀ∇p, G_ij = (4/h²) Σ_k (F⁻¹)_ki (F⁻¹)_kj, and the three weights times their
+# forms against J τm (∇ₓφ)c·R, J (τm/ρf) ∇ₓq·R and J ρf τc (∇ₓ·φ)(∇ₓ·v).
+mat(T) = [T[i, j] for i in 1:2, j in 1:2]
+arr(x) = [x[i] for i in 1:2]
+s2 = fsi()
+for trial in 1:5
+  Fm = [1.0 0.0; 0.0 1.0] .+ 0.4 .* (rand(rng, 2, 2) .- 0.5)
+  Ft = TensorValue{2,2}(Tuple(Fm))
+  Fi, Jd = inv(Fm), det(Fm)
+  c, vt, Gp, Gq = (VectorValue(Tuple(rand(rng, 2) .- 0.5)) for _ in 1:4)
+  Gv, Gφ = (TensorValue{2,2}(Tuple(rand(rng, 2, 2) .- 0.5)) for _ in 1:2)
+  hk = 0.02
+  Lv, Lφ = mat(Gv) * Fi, mat(Gφ) * Fi                     # ∇ₓv, ∇ₓφ
+  Rx = ρf .* arr(vt) .+ ρf .* (Lv * arr(c)) .+ Fi' * arr(Gp)
+  Gx = (4 / hk^2) .* [sum(Fi[k, i] * Fi[k, j] for k in 1:2) for i in 1:2, j in 1:2]
+  τx = 1 / sqrt(arr(c)' * Gx * arr(c) + 4.5 * (μf / ρf)^2 * sum(Gx .^ 2))
+  τcx = 1 / (τx * tr(Gx))
+  @assert norm(arr(R(Ft, vt, Gv, c, Gp)) - Rx) < 1e-12 * norm(Rx)
+  @assert norm(mat(G(Ft, hk)) - Gx) < 1e-12 * norm(Gx)
+  @assert rel(τm(Ft, c, hk), τx) < 1e-12 && rel(τc(Ft, c, hk), τcx) < 1e-12
+  @assert rel(s2.wsupg(Ft, c, hk, Gφ) ⋅ R(Ft, vt, Gv, c, Gp), Jd * τx * dot(Lφ * arr(c), Rx)) < 1e-10
+  @assert rel(s2.wpspg(Ft, c, hk, Gq) ⋅ R(Ft, vt, Gv, c, Gp), Jd * τx / ρf * dot(Fi' * arr(Gq), Rx)) < 1e-10
+  @assert rel(s2.wlsic(Ft, c, hk) * divJ(Ft, Gφ) * divJ(Ft, Gv), Jd * ρf * τcx * tr(Lφ) * tr(Lv)) < 1e-10
+end
+# τm of a triangle stretched by s along a rotated direction n, with the flow along n and the viscous part negligible:
+# the time to cross the element, s h / (2|c|).
+for (sx, θ) in ((3.0, 0.4), (0.5, -1.1))
+  Q = [cos(θ) -sin(θ); sin(θ) cos(θ)]
+  Ft = TensorValue{2,2}(Tuple(Q * [sx 0.0; 0.0 1.0]))
+  c = VectorValue(Tuple(1e3 .* Q[:, 1]))
+  @assert rel(τm(Ft, c, 0.02), sx * 0.02 / (2 * 1e3)) < 1e-6
+end
 # With F = I, τm is the τs of tutorial 11, ((2|c|/h)² + 9 (4ν/h²)²)^(-1/2).
 for (c, hk) in ((VectorValue(0.3, -0.7), 0.01), (VectorValue(2.0, 0.1), 0.03), (VectorValue(0.0, 0.0), 0.005))
   τs = ((2 * norm(c) / hk)^2 + 9 * (4 * (μf / ρf) / hk^2)^2)^(-1 / 2)
   @assert rel(τm(one(TensorValue{2,2,Float64}), c, hk), τs) < 1e-12
 end
+
+# ## 2b. The liquid on the mesh at rest against tutorial 11
+# With u = 0 the residual of the liquid without LSIC, for random v, p, ∂t v and c, against the Eulerian form of
+# tutorial 11 (SUPG and PSPG with its τs), written directly with ∇ₓ = ∇.
+s0 = fsi(; lsic=0.0)
+vr, pr, vtr, cr = rnd(X[2], 1.0), rnd(X[3], 1.0), rnd(X[2], 1.0), rnd(X[2], 1.0)
+FI = F ∘ ∇(zero(X[1]))'
+τs11(c, hk) = ((2 * sqrt(c ⋅ c) / hk)^2 + 9 * (4μf / (ρf * hk^2))^2)^(-1 / 2)
+Rh11 = ρf * vtr + ρf * (∇(vr)' ⋅ cr) + ∇(pr)
+r11 = assemble_vector(((ψ, φ, q),) -> ∫(ρf * (vtr ⋅ φ) + ρf * ((∇(vr)' ⋅ cr) ⋅ φ) + μf * ((∇(vr) + ∇(vr)') ⊙ ∇(φ)) -
+                                        pr * (∇ ⋅ φ) - q * (∇ ⋅ vr) +
+                                        (τs11 ∘ (cr, h)) * ((∇(φ)' ⋅ cr) ⋅ Rh11 - (1 / ρf) * (∇(q) ⋅ Rh11)))dΩf, X)
+r19 = assemble_vector(((ψ, φ, q),) -> s0.r_fluid(FI, cr, vr, pr, vtr, φ, q), X)
+@printf("liquid at rest against tutorial 11: relative difference %.2e\n", norm(r19 - r11) / norm(r11))
+@assert norm(r19 - r11) < 1e-10 * norm(r11)
 
 # ## 3. FSI2: the first 0.3 s, the tip, the mesh weight
 saved = [parse.(Float64, split(line, ',')) for line in Iterators.drop(eachline(joinpath(@__DIR__, "..", "data", "reference", "fsi_flag_stabilised_fsi2.csv")), 1)]
@@ -230,13 +287,19 @@ end
 @assert norm(tip3.mesh - tip3.flag) < 1e-6 * norm(tip3.flag)
 hW, _, _ = run(fsi(; εm=1e-14); Δt=0.01, t_end=0.1)
 @assert rel(hW.ux[end], h3.ux[at(h3, 0.1)]) < 1e-6 && rel(hW.drag[end], h3.drag[at(h3, 0.1)]) < 1e-6
+_, stopN, tipN = run(fsi(); Δt=0.01, t_end=0.05, newmark=true)          # the Newmark path of the by-hand block
+@assert stopN === nothing && norm(tipN.mesh - tipN.flag) < 1e-6 * norm(tipN.flag)
 
 # ## 4. Without PSPG the pressure oscillates
-# The pressure gradient (its L2 norm on the fluid) after 0.6 s, without PSPG and with it.
-hP, _, _ = run(fsi(; pspg=0.0); Δt=0.01, t_end=0.6)
-ratio = hP.gradp[end] / h3.gradp[at(h3, hP.time[end])]
-@printf("without PSPG, t = %.2f: pressure gradient %.1f times that of the stabilised run\n", hP.time[end], ratio)
-@assert ratio > 3
+# The pressure gradient (its L2 norm on the fluid) after 0.6 s, without PSPG and with it; then the oscillation grows
+# until Newton fails before t = 1.4 s. The time depends on the round-off from which the oscillation grows: the
+# tutorial as written stops at 1.28 s and this function (the switch passed as an argument) at 0.89 s, with 2 or 3
+# threads, though both agree to 1e-5 at 0.3 s.
+hP, stopP, _ = run(fsi(; pspg=0.0); Δt=0.01, t_end=1.4)
+ratio = hP.gradp[at(hP, 0.6)] / h3.gradp[at(h3, 0.6)]
+@printf("without PSPG: at t = 0.6 s the pressure gradient is %.1f times that of the stabilised run; Newton stops at t = %s s\n",
+        ratio, stopP)
+@assert ratio > 3 && stopP !== nothing
 
 # ## 5. The saved histories: this tutorial against tutorial 18 and the benchmark
 # Mean ± amplitude over the last 3 s and the frequency from the upward crossings of the mean.
@@ -257,27 +320,27 @@ d19, l19 = periodic(saved, 4), periodic(saved, 5)
 @assert rel(uy19.amp, 80.6e-3) < 0.05 && rel(uy19.freq, 2.0) < 0.04 && rel(d19.mean, 208.83) < 0.08 && rel(l19.amp, 234.2) < 0.07
 
 # ## 6. By hand
-function report(name, h, stopped)
-  rows = [[h.time[i], h.ux[i], h.uy[i], h.drag[i], h.lift[i]] for i in eachindex(h.time)]
+function report(name, hist, stopped)
+  rows = [[hist.time[i], hist.ux[i], hist.uy[i], hist.drag[i], hist.lift[i]] for i in eachindex(hist.time)]
   if stopped === nothing
     uy, d, l = periodic(rows, 3), periodic(rows, 4), periodic(rows, 5)
     @printf("%-24s uy = %.2f ± %.2f mm (%.3f Hz)  drag = %.2f ± %.2f  lift = %.2f ± %.2f  min J = %.3f\n",
-            name, 1e3uy.mean, 1e3uy.amp, uy.freq, d.mean, d.amp, l.mean, l.amp, minimum(h.Jmin))
+            name, 1e3uy.mean, 1e3uy.amp, uy.freq, d.mean, d.amp, l.mean, l.amp, minimum(hist.Jmin))
   else
     @printf("%-24s Newton stops at t = %.2f s\n", name, stopped)
   end
 end
 if !FAST && LONG
-  h, stopped, _ = run(fsi(); Δt=0.01, t_end=14.0)
+  hL, stopped, _ = run(fsi(); Δt=0.01, t_end=14.0)
   @assert stopped === nothing
-  report("stabilised", h, stopped)
+  report("stabilised", hL, stopped)
   open(joinpath(@__DIR__, "..", "data", "reference", "fsi_flag_stabilised_fsi2.csv"), "w") do io
     println(io, "t,ux,uy,drag,lift,Jmin")
-    foreach(k -> println(io, join((h.time[k], h.ux[k], h.uy[k], h.drag[k], h.lift[k], h.Jmin[k]), ',')), eachindex(h.time))
+    foreach(k -> println(io, join((hL.time[k], hL.ux[k], hL.uy[k], hL.drag[k], hL.lift[k], hL.Jmin[k]), ',')), eachindex(hL.time))
   end
 end
 if !FAST && TERMS
-  for (name, kw) in (("without PSPG", (; pspg=0.0)), ("without SUPG", (; supg=0.0)), ("without LSIC", (; lsic=0.0)))
+  for (name, kw) in (("without SUPG", (; supg=0.0)), ("without LSIC", (; lsic=0.0)))
     report(name, run(fsi(; kw...); Δt=0.01, t_end=14.0)[1:2]...)
   end
 end
