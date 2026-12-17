@@ -30,7 +30,7 @@ stiff = 100.0
 ū = 1.2
 reffeu, reffed = ReferenceFE(lagrangian, VectorValue{2,Float64}, 1), ReferenceFE(lagrangian, Float64, 1)
 bcu = BoundaryConditions(BoundaryCondition("pin_bottom", [0.0, 0.0]),
-                         BoundaryCondition("pin_top", [0.0, ū], Λ -> Λ; mask=(false, true)))
+                         BoundaryCondition("pin_top", [0.0, ū], Λ -> Λ))
 Vu = TestFESpace(Ω, reffeu, bcu, conformity=:H1)
 Uu⁺, Uu⁻ = TrialFESpace(Vu, bcu), TrialFESpace(Vu, bcu)
 u⁺, u⁻ = FEFunction(Uu⁺, zero_free_values(Uu⁺)), FEFunction(Uu⁻, zero_free_values(Uu⁻))
@@ -51,7 +51,7 @@ m_d = StaticNonlinearModel(res_d, jac_d, Ud⁺, Vd, NothingBC(); nls=newton(), x
 problem = StaggeredModel((m_u, m_d), (u⁺, d⁺), (u⁻, d⁻))
 
 w = interpolate_everywhere(x -> VectorValue(0.0, x[2] > 60.0 ? 1.0 : 0.0), TestFESpace(Ω, reffeu, conformity=:H1))
-force() = sum(∫((g ∘ d⁺) * (∇(w)' ⊙ (∂Ψ∂F ∘ (F ∘ ∇(u⁺)'))))dΩs) + sum(∫(stiff * (∇(w)' ⊙ (∂Ψ∂F ∘ (F ∘ ∇(u⁺)'))))dΩp)
+force() = sum(∫((g ∘ d⁺) * (∇(w)' ⊙ (∂Ψ∂F ∘ (F ∘ ∇(u⁺)'))))dΩs)
 
 open(joinpath(out, "coords.bin"), "w") do io
   for c in get_cell_coordinates(Ωs), x in c

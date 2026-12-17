@@ -21,5 +21,5 @@ for `fsi_flag_stabilised.jl`, read by the tutorial and by `fsi_flag_staggered.jl
 `fsi_flag_staggered_added_mass.csv`, lift of the first 0.5 s of `fsi_flag_staggered.jl` with one pass per step
 (flag densities 1e4 and 1e5) and with passes until the fields agree, for the figure of the tutorial.
 `fracture_plate.csv` and `fracture_plate_fine.csv`, force on the top pin against its displacement for `fracture_plate.jl`
-(h = 1 mm, l = 2 mm) and for the same run on the finer mesh (h = 0.5 mm, l = 1 mm, written by
-`docs/animations/fracture_plate_frames.jl`), for the figure of the tutorial.
+(h = 1 mm, l = 2 mm; its `history.u` and `history.force` written to a file after the run) and for the same run on the
+finer mesh (h = 0.5 mm, l = 1 mm; written by `docs/animations/fracture_plate_frames.jl`), for the figure of the tutorial.
