@@ -2,7 +2,8 @@
 #
 # The flag of tutorial 18 again, on the same mesh, with linear elements for everything (mesh displacement, velocity
 # and pressure). Linear velocities and pressures are cheap but unstable: this tutorial shows the three terms that
-# stabilise them (SUPG, PSPG and LSIC) on a moving mesh, what each one does and how its parameter is chosen. Liquid, flag and mesh are still solved together, in one Newton loop.
+# stabilise them (SUPG, PSPG and LSIC) on a moving mesh, what each one does and how its parameter is chosen. Liquid,
+# flag and mesh are still solved together, in one Newton loop.
 #
 #md # ![The flag and the vortices over one period (animation of tutorial 18)](../assets/fsi_flag_vortices.gif)
 #nb # ![The flag and the vortices over one period (animation of tutorial 18)](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_vortices.gif)
