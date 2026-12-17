@@ -38,6 +38,7 @@ const SHORT_TUTORIALS = [
   (file="wave_in_a_bar.jl",          title="A pressure wave in a bar",                   example="E18_Explicit_wave_propagation.jl"),
   (file="fsi_flag.jl",               title="Fluid–structure interaction: a flag behind a cylinder", example="E20_FSI_flag.jl"),
   (file="fsi_flag_stabilised.jl",    title="Fluid–structure interaction with stabilised linear elements", example="E20_FSI_flag.jl"),
+  (file="fsi_flag_staggered.jl",     title="Fluid–structure interaction, field by field", example="E20_FSI_flag.jl"),
 ]
 
 """
