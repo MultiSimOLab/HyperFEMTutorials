@@ -7,10 +7,10 @@
 # below the time a wave needs to cross one element. The tutorial measures that limit, shows what happens
 # above it, and compares the explicit scheme with an implicit one on the same problem.
 #
-# Measured on a Mac (M5 Max, 4 Julia threads, 4 BLAS threads, Julia 1.13.0, HyperFEM 0.3.0, HyperFEMKernels
-# 0.2.6): FAST (404 dofs, 223 explicit steps) 36 s, full (1 604 dofs, 889 explicit steps) 40–42 s, including
-# compilation; after it, 1.3 ms per explicit step (of which 0.03–0.09 ms are the internal forces) and 2–3 ms
-# (FAST) or 3.9 ms (full) per implicit step.
+# Measured on a Mac (M5 Max, 4 Julia threads, Julia 1.13.0, HyperFEM 0.4.3, HyperFEMKernels 0.3.1): FAST (404
+# dofs, 223 explicit steps) 35 s, full (1 604 dofs, 889 explicit steps) 37 s, including compilation; after it,
+# 0.55–0.7 ms per explicit step (of which 0.03–0.06 ms are the internal forces) and about 2 ms (FAST) or 3.3 ms
+# (full) per implicit step.
 #
 # **What you will learn**
 # - `TransientModel` with the explicit `CentralDifference()` scheme and a lumped (diagonal) mass
@@ -243,25 +243,22 @@ wave_run(Newmark(), Δtim, 2Δtim; lumped=false)
 im_run = wave_run(Newmark(), Δtim, 2L / c; lumped=false)
 
 # ## Efficiency
-# `work_summary` of the compiled operators (internal fields of the model: HyperFEM 0.4.0 has no accessor
-# for them, so these lines may change): the volume groups of the stage forms and the mass form take the
+# `work_summary` of the compiled operators (internal fields of the model: HyperFEM has no accessor for them
+# yet, so these lines may change): the volume groups of the stage forms and the mass form take the
 # fast `:linear_maps` path and nothing falls back to Gridap (the traction is a small boundary group on the
 # general `:duals` path). The counters of the explicit run show that at every step the forms are only
 # rebound to the new time of the traction (`update_fast`, one per step), never compiled again
 # (`update_full = 0`).
 #
-# No matrix is assembled or factorised inside the explicit loop: the explicit stage has no stiffness term
-# (its coefficient ``s_K`` is zero), so its tangent is the lumped mass alone, assembled and factorised once
-# for the run (again only if Δt changes), and every step is one evaluation of the internal forces plus one
-# solve with the factors of that diagonal matrix. HyperFEM 0.4.0 does this with the linear solver of `nls`
-# (here `LUSolver`) on a matrix with the sparsity pattern of the stiffness: negligible here, but on a large
-# mesh the factorisation costs as much as many steps (0.6 s for a 3D mesh of 26 000 dofs, about a hundred
-# steps, measured on the same machine), so keep Δt fixed in an explicit run.
+# No matrix is assembled or factorised in the explicit run. The explicit stage has no stiffness term (its
+# coefficient ``s_K`` is zero), so with a lumped mass and no damping its matrix is the diagonal of the mass:
+# every step is one evaluation of the internal forces and one division by that diagonal. The linear solver
+# of `nls` is not used, and a change of Δt costs nothing. Only the residual forms are rebound at every step;
+# the Jacobian, which the explicit stage never evaluates, is not captured again.
 #
 # The time of one evaluation of the internal forces is measured below for comparison: on a mesh this
-# small most of a step is the fixed cost of rebinding the forms to the new time (about a millisecond: the
-# forms are captured again, the Jacobian included, although the explicit stage does not use it); on larger
-# meshes the internal forces take the larger share.
+# small most of a step is still the fixed cost of rebinding the residual forms to the new time of the
+# traction (about half a millisecond); on larger meshes the internal forces take the larger share.
 op = ex_run.m.caches.op.inner                                  # stage forms, internal field
 opM = ex_run.m.caches.opM                                      # mass form, internal field
 fallbacks = 0
@@ -284,17 +281,14 @@ for (name, r) in (("central differences", ex_run), ("Newmark", im_run))
                    r.time_per_step * r.nsteps))
 end
 
-# On this problem the explicit run costs more in all than the implicit one (about 0.3 s against 0.1 s in the
-# FAST case, 1.2 s against 0.7 s in the full one), although it is the more accurate of the two. The reason is
-# the time per step: about 1.3 ms, almost all of it fixed overhead of HyperFEM 0.4.0 (the stage forms,
-# residual and Jacobian, are rebound at every step, and the diagonal mass is solved with the LU factors of a
-# matrix with the pattern of the stiffness), against 0.03–0.09 ms for the internal forces that an explicit
-# step really needs. A 1D bar of a few hundred dofs is also the best case for the implicit scheme: its
-# factorisations are tiny. Explicit integration pays off on large 3D meshes, where a factorisation of the
-# stiffness costs far more than an evaluation of the internal forces, on stiff materials and short events
-# (impacts, waves) that need small steps anyway for accuracy, and on strongly nonlinear problems where
-# Newton struggles; and its advantage grows once the driver divides by the lumped diagonal and skips the
-# unused Jacobian.
+# On this problem the explicit run costs about as much in all as the implicit one (about 0.15 s against
+# 0.1 s in the FAST case, 0.5 s against 0.6 s in the full one), although it is the more accurate of the two.
+# Its time per step, about 0.6 ms, is still mostly the fixed cost of rebinding the forms, against
+# 0.03–0.06 ms for the internal forces that an explicit step really needs; and a 1D bar of a few hundred
+# dofs is the best case for the implicit scheme: its factorisations are tiny. Explicit integration pays off
+# on large 3D meshes, where a factorisation of the stiffness costs far more than an evaluation of the
+# internal forces, on stiff materials and short events (impacts, waves) that need small steps anyway for
+# accuracy, and on strongly nonlinear problems where Newton struggles.
 
 # ## Checks
 # (a) The wave speed from the arrival at the far end, and the final displacement of the far end, against
