@@ -18,4 +18,4 @@ the tip A, drag, lift, min J of the fluid mesh, every 0.01 s to t = 14 s), read 
 long run of the tutorial (`t_end = 14.0`) and again by E20 with `LONG = true`; `fsi_flag_stabilised_fsi2.csv`, the same
 for `fsi_flag_stabilised.jl`, read by the tutorial and by `fsi_flag_staggered.jl`, and written by its long run (`t_end = 14.0`);
 `fsi_flag_staggered_added_mass.csv`, lift of the first 0.5 s of `fsi_flag_staggered.jl` with one pass per step
-(flag densities 1e3, 1e4, 1e5) and with passes until the fields agree, for the figure of the tutorial.
+(flag densities 1e4 and 1e5) and with passes until the fields agree, for the figure of the tutorial.

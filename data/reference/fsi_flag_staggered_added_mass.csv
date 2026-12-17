@@ -1,8 +1,4 @@
 case,t,lift
-one_pass_rho1e3,0.0100,2.8710836743e-03
-one_pass_rho1e3,0.0200,-1.3480204180e-01
-one_pass_rho1e3,0.0300,2.6296308947e+00
-one_pass_rho1e3,0.0400,-5.4137637538e+01
 one_pass_rho1e4,0.0100,2.8710836743e-03
 one_pass_rho1e4,0.0200,-5.0081063253e-03
 one_pass_rho1e4,0.0300,-5.2205440048e-03
