@@ -53,8 +53,7 @@
 # overshoots, changes sign and grows. The liquid moved by the flag is of the order of ``\rho_f`` times its length,
 # ``10^3\cdot 0.35 = 350`` kg/m², against ``\rho_s`` times its thickness, ``10^4\cdot 0.02 = 200`` kg/m², for the
 # flag itself. With one pass per step the lift soon flips sign every step and grows about twice per step until the
-# run stops at ``t = 0.24`` s; a flag ten times lighter fails in the fifth step, one ten times heavier runs through the
-# first second:
+# run stops at ``t = 0.24`` s; a flag ten times heavier runs through the first second:
 #
 #md # ![Size of the lift over the first half second, one pass per step and passes until the fields agree](../assets/fsi_flag_staggered_added_mass.svg)
 #nb # ![Size of the lift over the first half second, one pass per step and passes until the fields agree](https://raw.githubusercontent.com/MultiSimOLab/HyperFEMTutorials/main/docs/src/assets/fsi_flag_staggered_added_mass.svg)
@@ -294,4 +293,8 @@ end
 # - Aitken relaxation instead of IQN-ILS: `relaxation=(:none, Aitken(ω0=0.5), :none)`. The same result with about 11
 #   passes per step in the first second instead of 5.6.
 # - A heavier flag, `ρs = 1e5`, with one pass per step: it does not blow up in the first second (figure above).
+# - A flag as light as the liquid, `ρs = 1e3` (``\rho_s/\rho_f = 1``): with passes until the fields agree it still
+#   needs only about 6 per step and gives the same result as solving everything together, as in tutorial 19 (this
+#   flag does not start to swing in the first 8 s; its tip stays near 2 mm). With one pass per step it fails in the
+#   fifth step.
 # - The whole run: `t_end = 14.0` (about half an hour).

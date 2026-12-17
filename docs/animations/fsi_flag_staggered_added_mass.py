@@ -1,7 +1,7 @@
 """One-off generator of docs/src/assets/fsi_flag_staggered_added_mass.svg for the tutorial fsi_flag_staggered.jl.
 
 Not run by the test suite or the documentation build. It reads `data/reference/fsi_flag_staggered_added_mass.csv`
-(the lift of the first 0.5 s of the tutorial with one pass per step, for three densities of the flag, and with
+(the lift of the first 0.5 s of the tutorial with one pass per step, for two densities of the flag, and with
 passes until the three fields agree) and draws its size on a log scale.
 
     python3 docs/animations/fsi_flag_staggered_added_mass.py data/reference/fsi_flag_staggered_added_mass.csv out.svg
@@ -16,8 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 rows = list(csv.DictReader(open(sys.argv[1])))
-cases = (("one_pass_rho1e3", r"one pass per step, $\rho_s/\rho_f = 1$", dict(color="C3", ls="--")),
-         ("one_pass_rho1e4", r"one pass per step, $\rho_s/\rho_f = 10$ (this flag)", dict(color="C3", ls="-")),
+cases = (("one_pass_rho1e4", r"one pass per step, $\rho_s/\rho_f = 10$ (this flag)", dict(color="C3", ls="-")),
          ("one_pass_rho1e5", r"one pass per step, $\rho_s/\rho_f = 100$", dict(color="C2", ls="-")),
          ("passes_rho1e4", r"passes until they agree, $\rho_s/\rho_f = 10$", dict(color="k", ls="-")))
 fig, ax = plt.subplots(figsize=(7, 3.6))
