@@ -41,9 +41,9 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4.2, HyperFEMKernels 0
 | 15 | [Frequency response of a cantilever](tutorials/harmonic_cantilever.md) | a time-harmonic problem: complex-valued spaces, a frequency sweep, complex fields in the VTK output |
 | 16 | [Geometric multigrid for a bent bar](tutorials/multigrid_bar.md) | a hierarchy of refined meshes and conjugate gradients with geometric multigrid, whose iterations hardly grow with the mesh |
 | 17 | [A pressure wave in a bar](tutorials/wave_in_a_bar.md) | explicit dynamics: central differences, a lumped mass, the critical time step, a traction that changes in time |
-| 18 | [Fluid–structure interaction: Turek–Hron FSI2 with P2/P2/P1 elements](tutorials/fsi_flag.md) | a fluid on a moving mesh (ALE) and a hyperelastic flag in one system: fields on different subdomains, the third medium as mesh motion, forces from the residual |
-| 19 | [Fluid–structure interaction: Turek–Hron FSI2 with stabilised P1/P1/P1 elements](tutorials/fsi_flag_stabilised.md) | the flag of tutorial 18 with linear elements for everything: SUPG, PSPG and LSIC on a moving mesh, the liquid on the predicted geometry (linear in every step), what each term does |
-| 20 | [Fluid–structure interaction: Turek–Hron FSI2, staggered](tutorials/fsi_flag_staggered.md) | the flag of tutorial 19 with liquid, flag and mesh solved one after another: added mass, passes corrected with IQN-ILS, forces passed across the interface |
+| 18 | [Turek–Hron FSI2 monolithic P2/P2/P1](tutorials/fsi_flag.md) | a fluid on a moving mesh (ALE) and a hyperelastic flag in one system: fields on different subdomains, the third medium as mesh motion, forces from the residual |
+| 19 | [Turek–Hron FSI2 monolithic stabilised P1/P1/P1](tutorials/fsi_flag_stabilised.md) | the flag of tutorial 18 with linear elements for everything: SUPG, PSPG and LSIC on a moving mesh, the liquid on the predicted geometry (linear in every step), what each term does |
+| 20 | [Turek–Hron FSI2, staggered stabilised P1/P1/P1](tutorials/fsi_flag_staggered.md) | the flag of tutorial 19 with liquid, flag and mesh solved one after another: added mass, passes corrected with IQN-ILS, forces passed across the interface |
 | 21 | [Brittle fracture of a notched plate with a hole](tutorials/fracture_plate.md) | phase-field fracture: two cracks that appear by themselves, a history field at the integration points, displacement and crack solved in turn |
 
 ## How to cite
