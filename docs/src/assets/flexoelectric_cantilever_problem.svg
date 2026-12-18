@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="460.8pt" height="158.4pt" viewBox="0 0 460.8 158.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T21:10:39.835894</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 158.4 
+L 460.8 158.4 
+L 460.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 129.066667 81.733333 
+L 331.733333 81.733333 
+L 331.733333 41.2 
+L 129.066667 41.2 
+z
+" clip-path="url(#pf5ad2822e6)" style="fill: #dbe7f3; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 120.96 93.893333 
+L 129.066667 93.893333 
+L 129.066667 29.04 
+L 120.96 29.04 
+z
+" clip-path="url(#pf5ad2822e6)" style="fill: url(#hed5dbea17c)"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 129.066667 41.2 
+L 331.733333 41.2 
+" clip-path="url(#pf5ad2822e6)" style="fill: none; stroke: #c0392b; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 129.066667 81.733333 
+L 331.733333 81.733333 
+" clip-path="url(#pf5ad2822e6)" style="fill: none; stroke: #2c3e50; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 129.066667 93.893333 
+L 129.066667 29.04 
+" clip-path="url(#pf5ad2822e6)" style="fill: none; stroke: #000000; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <!-- top electrode: $\varphi = \Lambda V_0$ -->
+    <g style="fill: #c0392b" transform="translate(175.05 32.006667)">
+     <text>
+      <tspan x="0" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">t</tspan>
+      <tspan x="3.920898" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">o</tspan>
+      <tspan x="10.039062" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">p</tspan>
+      <tspan x="16.386719" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b"> </tspan>
+      <tspan x="19.56543" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">e</tspan>
+      <tspan x="25.717773" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">l</tspan>
+      <tspan x="28.496094" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">e</tspan>
+      <tspan x="34.648438" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">c</tspan>
+      <tspan x="40.146484" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">t</tspan>
+      <tspan x="44.067383" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">r</tspan>
+      <tspan x="48.178711" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">o</tspan>
+      <tspan x="54.296875" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">d</tspan>
+      <tspan x="60.644531" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">e</tspan>
+      <tspan x="66.796875" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">:</tspan>
+      <tspan x="70.166016" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b"> </tspan>
+      <tspan x="81.889648" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">=</tspan>
+      <tspan x="92.216797" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">Λ</tspan>
+      <tspan x="73.344727" y="-0.40625" style="font-style: oblique; font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">φ</tspan>
+      <tspan x="99.057617" y="-0.40625" style="font-style: oblique; font-size: 10px; font-family: 'DejaVu Sans'; fill: #c0392b">V</tspan>
+      <tspan x="105.898438" y="1.234375" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #c0392b">0</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_2">
+    <!-- bottom electrode: $\varphi = 0$ -->
+    <g style="fill: #2c3e50" transform="translate(171.2 96.426667)">
+     <text>
+      <tspan x="0" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">b</tspan>
+      <tspan x="6.347656" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">o</tspan>
+      <tspan x="12.46582" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">t</tspan>
+      <tspan x="16.386719" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">t</tspan>
+      <tspan x="20.307617" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">o</tspan>
+      <tspan x="26.425781" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">m</tspan>
+      <tspan x="36.166992" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50"> </tspan>
+      <tspan x="39.345703" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">e</tspan>
+      <tspan x="45.498047" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">l</tspan>
+      <tspan x="48.276367" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">e</tspan>
+      <tspan x="54.428711" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">c</tspan>
+      <tspan x="59.926758" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">t</tspan>
+      <tspan x="63.847656" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">r</tspan>
+      <tspan x="67.958984" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">o</tspan>
+      <tspan x="74.077148" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">d</tspan>
+      <tspan x="80.424805" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">e</tspan>
+      <tspan x="86.577148" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">:</tspan>
+      <tspan x="89.946289" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50"> </tspan>
+      <tspan x="101.669922" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">=</tspan>
+      <tspan x="111.99707" y="-0.40625" style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">0</tspan>
+      <tspan x="93.125" y="-0.40625" style="font-style: oblique; font-size: 10px; font-family: 'DejaVu Sans'; fill: #2c3e50">φ</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end" x="116.906667" y="64.226042" transform="rotate(-0 116.906667 64.226042)">clamped</text>
+   </g>
+   <g id="patch_4">
+    <path d="M 328.838092 124.293333 
+Q 230.399309 124.293333 131.960526 124.293333 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 324.838092 122.293333 
+L 328.838092 124.293333 
+L 324.838092 126.293333 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 135.960526 126.293333 
+L 131.960526 124.293333 
+L 135.960526 122.293333 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="230.4" y="136.958438" transform="rotate(-0 230.4 136.958438)">L = 2 mm</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 339.84 44.098333 
+Q 339.84 61.469169 339.84 78.840004 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 337.84 48.098333 
+L 339.84 44.098333 
+L 341.84 48.098333 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 341.84 74.840004 
+L 339.84 78.840004 
+L 337.84 74.840004 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(343.893333 58.627135)">H = 0.1 mm</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(343.893333 69.824948)">(drawn ×4)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf5ad2822e6">
+   <rect x="73.333333" y="10.8" width="314.133333" height="136.8"/>
+  </clipPath>
+ </defs>
+ <defs>
+  <pattern id="hed5dbea17c" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="none"/>
+   <path d="M -36 36 
+L 36 -36 
+M -33 39 
+L 39 -33 
+M -30 42 
+L 42 -30 
+M -27 45 
+L 45 -27 
+M -24 48 
+L 48 -24 
+M -21 51 
+L 51 -21 
+M -18 54 
+L 54 -18 
+M -15 57 
+L 57 -15 
+M -12 60 
+L 60 -12 
+M -9 63 
+L 63 -9 
+M -6 66 
+L 66 -6 
+M -3 69 
+L 69 -3 
+M 0 72 
+L 72 0 
+M 3 75 
+L 75 3 
+M 6 78 
+L 78 6 
+M 9 81 
+L 81 9 
+M 12 84 
+L 84 12 
+M 15 87 
+L 87 15 
+M 18 90 
+L 90 18 
+M 21 93 
+L 93 21 
+M 24 96 
+L 96 24 
+M 27 99 
+L 99 27 
+M 30 102 
+L 102 30 
+M 33 105 
+L 105 33 
+M 36 108 
+L 108 36 
+" style="fill: #000000; stroke: #000000; stroke-width: 1.0; stroke-linecap: butt; stroke-linejoin: miter"/>
+  </pattern>
+ </defs>
+</svg>
