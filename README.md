@@ -63,6 +63,7 @@ otherwise compete for the cores and become many times slower.
 | 19 | [Fluid–structure interaction: Turek–Hron FSI2 with stabilised P1/P1/P1 elements](tutorials/fsi_flag_stabilised.jl) | the flag of tutorial 18 with linear elements for everything: SUPG, PSPG and LSIC on a moving mesh, the liquid on the predicted geometry (linear in every step), what each term does |
 | 20 | [Fluid–structure interaction: Turek–Hron FSI2, staggered](tutorials/fsi_flag_staggered.jl) | the flag of tutorial 19 with liquid, flag and mesh solved one after another: added mass, passes corrected with IQN-ILS, forces passed across the interface |
 | 21 | [Brittle fracture of a notched plate with a hole](tutorials/fracture_plate.jl) | phase-field fracture: two cracks that appear by themselves, a history field at the integration points, displacement and crack solved in turn |
+| 23 | [Band gaps of a periodic material: waves in a unit cell](tutorials/bloch_floquet.jl) | Bloch–Floquet waves on one periodic cell: periodic mesh, the wavevector inside the integrals, complex spaces, a Hermitian eigenvalue problem, a band gap |
 
 ## Notebooks
 
