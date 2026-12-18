@@ -82,8 +82,11 @@ _, ∂Ψ∂Fp, ∂Ψ∂FFp = MooneyRivlin2D(λ=lame(1000.0, 0.3), μ1=1000.0, μ
 # space of ``\boldsymbol w`` is periodic with no extra work. Quadratic elements avoid the locking of linear triangles
 # in the nearly incompressible matrix.
 #
-# The load factor ``\Lambda`` goes from 0 to 1 and gives ``\lambda = 1 + 0.2\Lambda``. The weak form takes
-# ``\boldsymbol F = \bar{\boldsymbol F}(\Lambda) + \nabla_0\boldsymbol w``: `F̄(Λ) + G` with `G` = ``\nabla_0\boldsymbol w``.
+# The load factor ``\Lambda`` goes from 0 to 1 and gives ``\lambda = 1 + 0.2\Lambda``. `EvolutiveKinematics` is the
+# kinematics of a problem whose ``\boldsymbol F`` changes with ``\Lambda``. It takes a function of ``\Lambda`` that
+# returns ``\boldsymbol F`` as a function of ``\nabla_0\boldsymbol w``, here
+# ``\boldsymbol F = \bar{\boldsymbol F}(\Lambda) + \nabla_0\boldsymbol w``, and `get_Kinematics(kinematics; Λ)` gives that
+# ``\boldsymbol F`` at the load factor ``\Lambda``.
 # After every increment the `PostProcessor` writes ``\boldsymbol w`` and the total displacement
 # ``\boldsymbol u = (\bar{\boldsymbol F} - \boldsymbol I)\boldsymbol X + \boldsymbol w`` for ParaView, and returns
 # ``\bar{\boldsymbol P}`` (the cell has area 1).
@@ -95,7 +98,8 @@ function stretch_cell(name, direction)
 
   λ(Λ) = 1 + 0.2Λ
   F̄(Λ) = direction == :along ? TensorValue(1.0, 0.0, 0.0, λ(Λ)) : TensorValue(λ(Λ), 0.0, 0.0, 1.0)
-  F(Λ) = G -> F̄(Λ) + G
+  kinematics = EvolutiveKinematics(Mechano; F=Λ -> (∇w -> F̄(Λ) + ∇w))
+  F(Λ) = get_Kinematics(kinematics; Λ)[1]
 
   bcs = BoundaryConditions(BoundaryCondition("corners", [0.0, 0.0]))
   reffe = ReferenceFE(lagrangian, VectorValue{2,Float64}, 2)
