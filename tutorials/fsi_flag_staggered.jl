@@ -1,4 +1,4 @@
-# # Turek–Hron FSI2, staggered
+# # Turek–Hron FSI2, staggered stabilised P1/P1/P1
 #
 # The flag of tutorial 19 again: same mesh, same linear stabilised elements, same equations. This time the liquid,
 # the flag and the mesh are three separate problems, solved one after another inside every time step until they

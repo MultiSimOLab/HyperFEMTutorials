@@ -36,9 +36,9 @@ const SHORT_TUTORIALS = [
   (file="harmonic_cantilever.jl",    title="Frequency response of a cantilever",         example="E15_Elastodynamics.jl"),
   (file="multigrid_bar.jl",          title="Geometric multigrid for a bent bar",         example="E14_Multigrid.jl"),
   (file="wave_in_a_bar.jl",          title="A pressure wave in a bar",                   example="E18_Explicit_wave_propagation.jl"),
-  (file="fsi_flag.jl",               title="Turek–Hron FSI2 with P2/P2/P1 elements", example="E20_FSI_flag.jl"),
-  (file="fsi_flag_stabilised.jl",    title="Turek–Hron FSI2 with stabilised P1/P1/P1 elements", example="E20_FSI_flag.jl"),
-  (file="fsi_flag_staggered.jl",     title="Turek–Hron FSI2, staggered", example="E20_FSI_flag.jl"),
+  (file="fsi_flag.jl",               title="Turek–Hron FSI2 monolithic P2/P2/P1", example="E20_FSI_flag.jl"),
+  (file="fsi_flag_stabilised.jl",    title="Turek–Hron FSI2 monolithic stabilised P1/P1/P1", example="E20_FSI_flag.jl"),
+  (file="fsi_flag_staggered.jl",     title="Turek–Hron FSI2, staggered stabilised P1/P1/P1", example="E20_FSI_flag.jl"),
   (file="fracture_plate.jl",         title="Brittle fracture of a notched plate with a hole", example="E09_hMRE_vacuum_staggered.jl"),
 ]
 
