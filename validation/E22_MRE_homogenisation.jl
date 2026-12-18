@@ -13,7 +13,7 @@
 #
 # **What you will learn**
 # - periodic cells from HyperRVE read with GridapGmsh (the periodicity is in the mesh);
-# - a mean deformation inside the weak form, through the load factor.
+# - a mean deformation inside the weak form, through the load factor (`EvolutiveKinematics`).
 
 using HyperRVE
 using Gridap
@@ -48,7 +48,8 @@ function stretch_cell(name, direction, particles)
   dΩp = Measure(Triangulation(model, tags="particles"), 4)
   λ(Λ) = 1 + 0.2Λ
   F̄(Λ) = direction == :along ? TensorValue(1.0, 0.0, 0.0, λ(Λ)) : TensorValue(λ(Λ), 0.0, 0.0, 1.0)
-  F(Λ) = G -> F̄(Λ) + G
+  kinematics = EvolutiveKinematics(Mechano; F=Λ -> (∇w -> F̄(Λ) + ∇w))
+  F(Λ) = get_Kinematics(kinematics; Λ)[1]
   bcs = BoundaryConditions(BoundaryCondition("corners", [0.0, 0.0]))
   V = TestFESpace(Ω, ReferenceFE(lagrangian, VectorValue{2,Float64}, 2), bcs, conformity=:H1)
   W = TrialFESpace(V, bcs, 0.0)
