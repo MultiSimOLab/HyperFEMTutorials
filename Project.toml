@@ -10,10 +10,14 @@ GridapGmsh = "3025c34a-b394-11e9-2a55-3fee550c04c8"
 GridapPETSc = "bcdc36c2-0c3e-11ea-095a-c9dadae499f1"
 HyperFEM = "ddbf423a-3df4-409e-9685-3dc416cae46c"
 HyperFEMKernels = "c52e38e0-a033-47df-8a03-a6c4ac881830"
+HyperRVE = "1c830c4e-91c4-4b43-9943-9e359d57f5e1"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 PETSc_jll = "8fa3689e-f0b9-5420-9873-adf6ccf46f2d"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+
+[sources]
+HyperRVE = {url = "https://github.com/MultiSimOLab/HyperRVE.jl", rev = "main"}
 
 [compat]
 AlgebraicMultigrid = "2"
@@ -22,6 +26,7 @@ GridapGmsh = "0.7"
 GridapPETSc = "0.5"
 HyperFEM = "0.4.3"
 HyperFEMKernels = "0.3.1"
+HyperRVE = "0.1"
 PETSc_jll = "=3.22.1"
 LinearAlgebra = "1"
 Printf = "1"

@@ -36,10 +36,12 @@ const SHORT_TUTORIALS = [
   (file="harmonic_cantilever.jl",    title="Frequency response of a cantilever",         example="E15_Elastodynamics.jl"),
   (file="multigrid_bar.jl",          title="Geometric multigrid for a bent bar",         example="E14_Multigrid.jl"),
   (file="wave_in_a_bar.jl",          title="A pressure wave in a bar",                   example="E18_Explicit_wave_propagation.jl"),
-  (file="fsi_flag.jl",               title="Fluid–structure interaction: Turek–Hron FSI2 with P2/P2/P1 elements", example="E20_FSI_flag.jl"),
-  (file="fsi_flag_stabilised.jl",    title="Fluid–structure interaction: Turek–Hron FSI2 with stabilised P1/P1/P1 elements", example="E20_FSI_flag.jl"),
-  (file="fsi_flag_staggered.jl",     title="Fluid–structure interaction: Turek–Hron FSI2, staggered", example="E20_FSI_flag.jl"),
+  (file="fsi_flag.jl",               title="Turek–Hron FSI2 monolithic P2/P2/P1", example="E20_FSI_flag.jl"),
+  (file="fsi_flag_stabilised.jl",    title="Turek–Hron FSI2 monolithic stabilised P1/P1/P1", example="E20_FSI_flag.jl"),
+  (file="fsi_flag_staggered.jl",     title="Turek–Hron FSI2, staggered stabilised P1/P1/P1", example="E20_FSI_flag.jl"),
   (file="fracture_plate.jl",         title="Brittle fracture of a notched plate with a hole", example="E09_hMRE_vacuum_staggered.jl"),
+  (file="bloch_floquet.jl",          title="Band gaps of a periodic material: waves in a unit cell", example="E21_Bloch_Floquet.jl"),
+  (file="mre_homogenisation.jl",     title="Homogenisation of a magnetorheological elastomer: chains against random particles", example="E22_MRE_homogenisation.jl"),
 ]
 
 """
@@ -69,6 +71,8 @@ const TUTORIALS = [
   (number=18, file="E18_Explicit_wave_propagation.jl",   title="Explicit dynamics: wave propagation in a bar",        group=:dynamics),
   (number=19, file="E19_Constitutive_models.jl",         title="Constitutive models: energies, stresses and tangents", group=:basics),
   (number=20, file="E20_FSI_flag.jl",                    title="Fluid–structure interaction: the Turek–Hron flag (monolithic ALE)", group=:fluids),
+  (number=21, file="E21_Bloch_Floquet.jl",               title="Bloch–Floquet waves on a periodic unit cell",         group=:dynamics),
+  (number=22, file="E22_MRE_homogenisation.jl",          title="Homogenisation of a particle-filled elastomer on a periodic cell", group=:basics),
 ]
 
 """
@@ -82,7 +86,7 @@ function tutorial_path(n)
   end
   ts = n isa Integer ? filter(t -> t.number == n, TUTORIALS) : filter(t -> startswith(t.file, n), TUTORIALS)
   length(ts) == 1 || throw(ArgumentError("no single script for $(repr(n)): tutorials " *
-    join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E20 (number or prefix)"))
+    join((splitext(t.file)[1] for t in SHORT_TUTORIALS), ", ") * "; validation examples E01…E22 (number or prefix)"))
   joinpath(dirname(@__DIR__), "validation", only(ts).file)
 end
 
