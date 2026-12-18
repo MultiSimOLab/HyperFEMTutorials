@@ -64,6 +64,7 @@ otherwise compete for the cores and become many times slower.
 | 20 | [Turek–Hron FSI2, staggered stabilised P1/P1/P1](tutorials/fsi_flag_staggered.jl) | the flag of tutorial 19 with liquid, flag and mesh solved one after another: added mass, passes corrected with IQN-ILS, forces passed across the interface |
 | 21 | [Brittle fracture of a notched plate with a hole](tutorials/fracture_plate.jl) | phase-field fracture: two cracks that appear by themselves, a history field at the integration points, displacement and crack solved in turn |
 | 23 | [Band gaps of a periodic material: waves in a unit cell](tutorials/bloch_floquet.jl) | Bloch–Floquet waves on one periodic cell: periodic mesh, the wavevector inside the integrals, complex spaces, a Hermitian eigenvalue problem, a band gap |
+| 24 | [Homogenisation of a magnetorheological elastomer: chains against random particles](tutorials/mre_homogenisation.jl) | a periodic cell built with HyperRVE: mean deformation plus a periodic fluctuation, the mean stress of the cell, particles in chains stiffen the material along them |
 
 ## Notebooks
 
