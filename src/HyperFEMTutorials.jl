@@ -40,6 +40,7 @@ const SHORT_TUTORIALS = [
   (file="fsi_flag_stabilised.jl",    title="Turek–Hron FSI2 monolithic stabilised P1/P1/P1", example="E20_FSI_flag.jl"),
   (file="fsi_flag_staggered.jl",     title="Turek–Hron FSI2, staggered stabilised P1/P1/P1", example="E20_FSI_flag.jl"),
   (file="fracture_plate.jl",         title="Brittle fracture of a notched plate with a hole", example="E09_hMRE_vacuum_staggered.jl"),
+  (file="fracture_plate_adaptive.jl", title="Brittle fracture with an adaptive mesh", example="E09_hMRE_vacuum_staggered.jl"),
   (file="bloch_floquet.jl",          title="Band gaps of a periodic material: waves in a unit cell", example="E21_Bloch_Floquet.jl"),
   (file="mre_homogenisation.jl",     title="Homogenisation of a magnetorheological elastomer: chains against random particles", example="E22_MRE_homogenisation.jl"),
 ]
