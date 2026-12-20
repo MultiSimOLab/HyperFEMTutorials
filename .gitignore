@@ -26,3 +26,4 @@ notebooks/
 **/.DS_Store
 .vscode/
 data/models/notched_plate_h*.msh
+!data/models/notched_plate_h2.0.msh
