@@ -47,6 +47,7 @@ The tutorials need Julia 1.12 or later and use HyperFEM 0.4.2, HyperFEMKernels 0
 | 21 | [Brittle fracture of a notched plate with a hole](tutorials/fracture_plate.md) | phase-field fracture: two cracks that appear by themselves, a history field at the integration points, displacement and crack solved in turn |
 | 23 | [Band gaps of a periodic material: waves in a unit cell](tutorials/bloch_floquet.md) | Bloch–Floquet waves on one periodic cell: periodic mesh, the wavevector inside the integrals, complex spaces, a Hermitian eigenvalue problem, a band gap |
 | 24 | [Homogenisation of a magnetorheological elastomer: chains against random particles](tutorials/mre_homogenisation.md) | a periodic cell built with HyperRVE: mean deformation plus a periodic fluctuation, the mean stress of the cell, particles in chains stiffen the material along them |
+| 25 | [A travelling pulse on a mesh that follows it](tutorials/wave_adaptive.md) | a mesh that changes during a time run: refined in front of a pulse and coarsened behind it, the whole time history carried to every new mesh |
 
 ## How to cite
 
